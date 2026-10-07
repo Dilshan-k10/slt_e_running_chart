@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="ReportsDS" targetNamespace="http://tempuri.org/ReportsDS.xsd" xmlns:mstns="http://tempuri.org/ReportsDS.xsd" xmlns="http://tempuri.org/ReportsDS.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="ReportsDS" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_DataSetName="ReportsDS" msprop:Generator_UserDSName="ReportsDS">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="RPT_RUNNING_CHART" msprop:Generator_TableClassName="RPT_RUNNING_CHARTDataTable" msprop:Generator_TableVarName="tableRPT_RUNNING_CHART" msprop:Generator_RowChangedName="RPT_RUNNING_CHARTRowChanged" msprop:Generator_TablePropName="RPT_RUNNING_CHART" msprop:Generator_RowDeletingName="RPT_RUNNING_CHARTRowDeleting" msprop:Generator_RowChangingName="RPT_RUNNING_CHARTRowChanging" msprop:Generator_RowEvHandlerName="RPT_RUNNING_CHARTRowChangeEventHandler" msprop:Generator_RowDeletedName="RPT_RUNNING_CHARTRowDeleted" msprop:Generator_RowClassName="RPT_RUNNING_CHARTRow" msprop:Generator_UserTableName="RPT_RUNNING_CHART" msprop:Generator_RowEvArgName="RPT_RUNNING_CHARTRowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="VEHICLENO" msprop:Generator_ColumnVarNameInTable="columnVEHICLENO" msprop:Generator_ColumnPropNameInRow="VEHICLENO" msprop:Generator_ColumnPropNameInTable="VEHICLENOColumn" msprop:Generator_UserColumnName="VEHICLENO" type="xs:string" minOccurs="0" />
+              <xs:element name="EVENT_DATE" msprop:Generator_ColumnVarNameInTable="columnEVENT_DATE" msprop:Generator_ColumnPropNameInRow="EVENT_DATE" msprop:Generator_ColumnPropNameInTable="EVENT_DATEColumn" msprop:Generator_UserColumnName="EVENT_DATE" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="START_TIME" msprop:Generator_ColumnVarNameInTable="columnSTART_TIME" msprop:Generator_ColumnPropNameInRow="START_TIME" msprop:Generator_ColumnPropNameInTable="START_TIMEColumn" msprop:Generator_UserColumnName="START_TIME" type="xs:string" minOccurs="0" />
+              <xs:element name="END_TIME" msprop:Generator_ColumnVarNameInTable="columnEND_TIME" msprop:Generator_ColumnPropNameInRow="END_TIME" msprop:Generator_ColumnPropNameInTable="END_TIMEColumn" msprop:Generator_UserColumnName="END_TIME" type="xs:string" minOccurs="0" />
+              <xs:element name="START_LOCATION" msprop:Generator_ColumnVarNameInTable="columnSTART_LOCATION" msprop:Generator_ColumnPropNameInRow="START_LOCATION" msprop:Generator_ColumnPropNameInTable="START_LOCATIONColumn" msprop:Generator_UserColumnName="START_LOCATION" type="xs:string" minOccurs="0" />
+              <xs:element name="END_LOCATION" msprop:Generator_ColumnVarNameInTable="columnEND_LOCATION" msprop:Generator_ColumnPropNameInRow="END_LOCATION" msprop:Generator_ColumnPropNameInTable="END_LOCATIONColumn" msprop:Generator_UserColumnName="END_LOCATION" type="xs:string" minOccurs="0" />
+              <xs:element name="MILEAGE" msprop:Generator_ColumnVarNameInTable="columnMILEAGE" msprop:Generator_ColumnPropNameInRow="MILEAGE" msprop:Generator_ColumnPropNameInTable="MILEAGEColumn" msprop:Generator_UserColumnName="MILEAGE" type="xs:string" minOccurs="0" />
+              <xs:element name="DRIVING_DURATION" msprop:Generator_ColumnVarNameInTable="columnDRIVING_DURATION" msprop:Generator_ColumnPropNameInRow="DRIVING_DURATION" msprop:Generator_ColumnPropNameInTable="DRIVING_DURATIONColumn" msprop:Generator_UserColumnName="DRIVING_DURATION" type="xs:string" minOccurs="0" />
+              <xs:element name="ORDER_NO" msprop:Generator_ColumnVarNameInTable="columnORDER_NO" msprop:Generator_ColumnPropNameInRow="ORDER_NO" msprop:Generator_ColumnPropNameInTable="ORDER_NOColumn" msprop:Generator_UserColumnName="ORDER_NO" type="xs:string" minOccurs="0" />
+              <xs:element name="APPROVEDBY" msprop:Generator_ColumnVarNameInTable="columnAPPROVEDBY" msprop:Generator_ColumnPropNameInRow="APPROVEDBY" msprop:Generator_ColumnPropNameInTable="APPROVEDBYColumn" msprop:Generator_UserColumnName="APPROVEDBY" type="xs:string" minOccurs="0" />
+              <xs:element name="PURPOSE" msprop:Generator_ColumnVarNameInTable="columnPURPOSE" msprop:Generator_ColumnPropNameInRow="PURPOSE" msprop:Generator_ColumnPropNameInTable="PURPOSEColumn" msprop:Generator_UserColumnName="PURPOSE" type="xs:string" minOccurs="0" />
+              <xs:element name="COMMENTS" msprop:Generator_ColumnVarNameInTable="columnCOMMENTS" msprop:Generator_ColumnPropNameInRow="COMMENTS" msprop:Generator_ColumnPropNameInTable="COMMENTSColumn" msprop:Generator_UserColumnName="COMMENTS" type="xs:string" minOccurs="0" />
+              <xs:element name="DRIVER_NAME" msprop:Generator_ColumnVarNameInTable="columnDRIVER_NAME" msprop:Generator_ColumnPropNameInRow="DRIVER_NAME" msprop:Generator_ColumnPropNameInTable="DRIVER_NAMEColumn" msprop:Generator_UserColumnName="DRIVER_NAME" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="RPT_PARA" msprop:Generator_TableClassName="RPT_PARADataTable" msprop:Generator_TableVarName="tableRPT_PARA" msprop:Generator_TablePropName="RPT_PARA" msprop:Generator_RowDeletingName="RPT_PARARowDeleting" msprop:Generator_RowChangingName="RPT_PARARowChanging" msprop:Generator_RowEvHandlerName="RPT_PARARowChangeEventHandler" msprop:Generator_RowDeletedName="RPT_PARARowDeleted" msprop:Generator_UserTableName="RPT_PARA" msprop:Generator_RowChangedName="RPT_PARARowChanged" msprop:Generator_RowEvArgName="RPT_PARARowChangeEvent" msprop:Generator_RowClassName="RPT_PARARow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TITLE" msprop:Generator_ColumnVarNameInTable="columnTITLE" msprop:Generator_ColumnPropNameInRow="TITLE" msprop:Generator_ColumnPropNameInTable="TITLEColumn" msprop:Generator_UserColumnName="TITLE" type="xs:string" minOccurs="0" />
+              <xs:element name="OFFICE" msdata:Caption="REGION" msprop:Generator_ColumnVarNameInTable="columnOFFICE" msprop:Generator_ColumnPropNameInRow="OFFICE" msprop:Generator_ColumnPropNameInTable="OFFICEColumn" msprop:Generator_UserColumnName="OFFICE" type="xs:string" minOccurs="0" />
+              <xs:element name="VEHICLENO" msdata:Caption="PROVINCE" msprop:Generator_ColumnVarNameInTable="columnVEHICLENO" msprop:Generator_ColumnPropNameInRow="VEHICLENO" msprop:Generator_ColumnPropNameInTable="VEHICLENOColumn" msprop:Generator_UserColumnName="VEHICLENO" type="xs:string" minOccurs="0" />
+              <xs:element name="FROM_DATE" msprop:Generator_ColumnVarNameInTable="columnFROM_DATE" msprop:Generator_ColumnPropNameInRow="FROM_DATE" msprop:Generator_ColumnPropNameInTable="FROM_DATEColumn" msprop:Generator_UserColumnName="FROM_DATE" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="TO_DATE" msprop:Generator_ColumnVarNameInTable="columnTO_DATE" msprop:Generator_ColumnPropNameInRow="TO_DATE" msprop:Generator_ColumnPropNameInTable="TO_DATEColumn" msprop:Generator_UserColumnName="TO_DATE" type="xs:dateTime" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="RPT_FUELSLIP" msprop:Generator_TableClassName="RPT_FUELSLIPDataTable" msprop:Generator_TableVarName="tableRPT_FUELSLIP" msprop:Generator_TablePropName="RPT_FUELSLIP" msprop:Generator_RowDeletingName="RPT_FUELSLIPRowDeleting" msprop:Generator_RowChangingName="RPT_FUELSLIPRowChanging" msprop:Generator_RowEvHandlerName="RPT_FUELSLIPRowChangeEventHandler" msprop:Generator_RowDeletedName="RPT_FUELSLIPRowDeleted" msprop:Generator_UserTableName="RPT_FUELSLIP" msprop:Generator_RowChangedName="RPT_FUELSLIPRowChanged" msprop:Generator_RowEvArgName="RPT_FUELSLIPRowChangeEvent" msprop:Generator_RowClassName="RPT_FUELSLIPRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="VEHICLENO" msprop:Generator_ColumnVarNameInTable="columnVEHICLENO" msprop:Generator_ColumnPropNameInRow="VEHICLENO" msprop:Generator_ColumnPropNameInTable="VEHICLENOColumn" msprop:Generator_UserColumnName="VEHICLENO" type="xs:string" minOccurs="0" />
+              <xs:element name="PUMPED_LITERS" msprop:Generator_ColumnVarNameInTable="columnPUMPED_LITERS" msprop:Generator_ColumnPropNameInRow="PUMPED_LITERS" msprop:Generator_ColumnPropNameInTable="PUMPED_LITERSColumn" msprop:Generator_UserColumnName="PUMPED_LITERS" type="xs:string" minOccurs="0" />
+              <xs:element name="PUMPED_VALUE" msprop:Generator_ColumnVarNameInTable="columnPUMPED_VALUE" msprop:Generator_ColumnPropNameInRow="PUMPED_VALUE" msprop:Generator_ColumnPropNameInTable="PUMPED_VALUEColumn" msprop:Generator_UserColumnName="PUMPED_VALUE" type="xs:string" minOccurs="0" />
+              <xs:element name="FUEL_TYPE" msprop:Generator_ColumnVarNameInTable="columnFUEL_TYPE" msprop:Generator_ColumnPropNameInRow="FUEL_TYPE" msprop:Generator_ColumnPropNameInTable="FUEL_TYPEColumn" msprop:Generator_UserColumnName="FUEL_TYPE" type="xs:string" minOccurs="0" />
+              <xs:element name="PUMPED_ON" msprop:Generator_ColumnVarNameInTable="columnPUMPED_ON" msprop:Generator_ColumnPropNameInRow="PUMPED_ON" msprop:Generator_ColumnPropNameInTable="PUMPED_ONColumn" msprop:Generator_UserColumnName="PUMPED_ON" type="xs:string" minOccurs="0" />
+              <xs:element name="INVOICENO" msprop:Generator_ColumnVarNameInTable="columnINVOICENO" msprop:Generator_ColumnPropNameInRow="INVOICENO" msprop:Generator_ColumnPropNameInTable="INVOICENOColumn" msprop:Generator_UserColumnName="INVOICENO" type="xs:string" minOccurs="0" />
+              <xs:element name="FUEL_SUPPLIER" msprop:Generator_ColumnVarNameInTable="columnFUEL_SUPPLIER" msprop:Generator_ColumnPropNameInRow="FUEL_SUPPLIER" msprop:Generator_ColumnPropNameInTable="FUEL_SUPPLIERColumn" msprop:Generator_UserColumnName="FUEL_SUPPLIER" type="xs:string" minOccurs="0" />
+              <xs:element name="UPDATEDBY" msprop:Generator_ColumnVarNameInTable="columnUPDATEDBY" msprop:Generator_ColumnPropNameInRow="UPDATEDBY" msprop:Generator_ColumnPropNameInTable="UPDATEDBYColumn" msprop:Generator_UserColumnName="UPDATEDBY" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

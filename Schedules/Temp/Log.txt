@@ -1,0 +1,30 @@
+13/09/2018 14:03:02 - OVER_QUERY_LIMIT
+19/09/2018 11:03:45 - REQUEST_DENIED
+05/12/2018 15:07:51 - OVER_QUERY_LIMIT
+05/12/2018 15:07:51 - OVER_QUERY_LIMIT
+05/12/2018 15:16:47 - OVER_QUERY_LIMIT
+12/12/2018 10:36:16 - The request channel timed out while waiting for a reply after 00:00:59.9433680. Increase the timeout value passed to the call to Request or increase the SendTimeout value on the Binding. The time allotted to this operation may have been a portion of a longer timeout.
+12/12/2018 10:50:08 - The request channel timed out while waiting for a reply after 00:00:59.9545330. Increase the timeout value passed to the call to Request or increase the SendTimeout value on the Binding. The time allotted to this operation may have been a portion of a longer timeout.
+31/12/2018 12:29:16 - ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-01000: maximum open cursors exceeded
+
+04/01/2019 12:46:46 - (Address lookup failed: ) The request was aborted: Could not create SSL/TLS secure channel.
+07/01/2019 15:47:45 - Index and length must refer to a location within the string.
+Parameter name: length
+07/01/2019 16:22:57 - ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-01000: maximum open cursors exceeded
+
+07/01/2019 16:23:40 - ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-00604: error occurred at recursive SQL level 1
+ORA-01000: maximum open cursors exceeded
+ORA-01000: maximum open cursors exceeded
+
+08/01/2019 09:38:02 - Index and length must refer to a location within the string.
+Parameter name: length

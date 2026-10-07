@@ -1,0 +1,2 @@
+7/27/2020 3:35:10 PM - ORA-01843: not a valid month
+
