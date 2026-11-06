@@ -1,0 +1,19 @@
+# Local build tools and generated backend output
+.tools/
+backend/**/bin/
+backend/**/obj/
+backend/**/TestResults/
+backend/**/coverage/
+
+# IDE and local settings
+.vs/
+.idea/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+backend/**/appsettings.Local.json
+
+# Local database backups
+*.[dD][mM][pP]
