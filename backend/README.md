@@ -13,20 +13,18 @@ Install the .NET 10 SDK, then run from the repository root:
 
 ```powershell
 cd backend
-dotnet restore ERunningChart.sln
-dotnet build ERunningChart.sln
-dotnet run --project src/ERunningChart.Api --launch-profile http
+dotnet run
 ```
 
 ## Settings
 
 | Setting | Default | Configuration file |
 | --- | --- | --- |
-| Environment | `Development` | `src/ERunningChart.Api/Properties/launchSettings.json` |
-| API URL | `http://localhost:5180` | `src/ERunningChart.Api/Properties/launchSettings.json` |
-| Development frontend origins | `http://localhost:5173`, `http://localhost:3000` | `src/ERunningChart.Api/appsettings.Development.json` |
-| Frontend origins in other environments | None | `src/ERunningChart.Api/appsettings.json` |
-| Logging levels | `Information`; `Microsoft.AspNetCore`: `Warning` | `src/ERunningChart.Api/appsettings.json` |
+| Environment | `Development` | `Properties/launchSettings.json` |
+| API URL | `http://localhost:5180` | `Properties/launchSettings.json` |
+| Development frontend origins | `http://localhost:5173`, `http://localhost:3000` | `appsettings.Development.json` |
+| Frontend origins in other environments | None | `appsettings.json` |
+| Logging levels | `Information`; `Microsoft.AspNetCore`: `Warning` | `appsettings.json` |
 
 Update `Cors:AllowedOrigins` to match the frontend URL. An environment variable can also set an allowed origin:
 

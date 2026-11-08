@@ -6,9 +6,9 @@ To run the API with the .NET 10 SDK:
 
 ```powershell
 cd backend
-dotnet run --project src/ERunningChart.Api --launch-profile http
+dotnet run
 ```
 
 API liveness: `http://localhost:5180/api/v1/health`.
 
-See the [backend setup guide](backend/README.md) for restore, build, tests, OpenAPI, and frontend configuration.
+See the [backend setup guide](backend/README.md) for .NET version and configuration settings.

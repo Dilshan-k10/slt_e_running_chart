@@ -1,9 +1,12 @@
+using ERunningChart.Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 const string frontendCorsPolicy = "Frontend";
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<IHealthService, HealthService>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -27,7 +30,6 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
-
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -44,7 +46,3 @@ app.UseCors(frontendCorsPolicy);
 app.MapControllers();
 
 app.Run();
-
-public partial class Program
-{
-}
