@@ -6,7 +6,7 @@ const string frontendCorsPolicy = "Frontend";
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IHealthService, HealthService>();
+builder.Services.AddScoped<HealthService>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

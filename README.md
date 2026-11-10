@@ -1,14 +1,23 @@
-# slt_e_running_chart
+# e-Running Chart API
 
-The existing ASP.NET Web Forms application is in the repository root. The new standalone API backend is under [`backend`](backend/README.md).
+## .NET version
 
-To run the API with the .NET 10 SDK:
+- .NET SDK: **10.0.100 or a later stable 10.0 SDK**.
+- Target framework: `net10.0`.
+
+## Setup
+
+Install the .NET 10 SDK, then run from the repository root:
 
 ```powershell
 cd backend
 dotnet run
 ```
 
-API liveness: `http://localhost:5180/api/v1/health`.
+## Settings
 
-See the [backend setup guide](backend/README.md) for .NET version and configuration settings.
+- Environment: `Development`.
+- API URL: `http://localhost:5180`.
+- Health endpoint: `http://localhost:5180/api/v1/health`.
+
+See the [backend setup guide](backend/README.md) for frontend CORS and configuration settings.
