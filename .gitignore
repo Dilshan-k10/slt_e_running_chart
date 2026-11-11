@@ -1,0 +1,20 @@
+# Local build tools and generated output
+.tools/
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+
+# IDE and local settings
+.vs/
+.idea/
+.history/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+
+# Local database backups
+*.[dD][mM][pP]
