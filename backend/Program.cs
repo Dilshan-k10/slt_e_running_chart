@@ -1,12 +1,20 @@
 using ERunningChart.Api.Services;
+using ERunningChart.Api.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
+        .AddEnvironmentVariables().AddCommandLine(args);
 
 const string frontendCorsPolicy = "Frontend";
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();
+builder.Services.AddScoped<DailyTripRepository>();
+builder.Services.AddScoped<CurrentUserService>();
+builder.Services.AddHttpClient<HrService>().RemoveAllLoggers();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
