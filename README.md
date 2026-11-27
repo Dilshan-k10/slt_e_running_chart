@@ -1,4 +1,4 @@
-# e-Running chart backed
+# e-Running Chart API
 
 ## Requirements
 
@@ -27,11 +27,4 @@ Start the API from `backend`:
 dotnet run
 ```
 
-The API runs at `http://localhost:5180`.
-
-## Test endpoints
-
-| Method | URL | Purpose |
-| --- | --- | --- |
-| GET | `http://localhost:5180/api/v1/health` | Check that the API is running |
-| GET | `http://localhost:5180/api/v1/lookups/fuel-types` | Read fuel types from Oracle |
+The default development URL is `http://localhost:5180`.
