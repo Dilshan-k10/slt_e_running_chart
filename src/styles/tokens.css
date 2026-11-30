@@ -1,0 +1,81 @@
+/*
+ * Design tokens — colours, fonts, easing, animation timeline, layers.
+ * Shared by everyone. Sizes live in fluid.css, not here.
+ */
+:root {
+  /* Brand colours */
+  --navy: #0b2d50;
+  --blue: #1677e8;
+  --ice: #bfe0ff;
+  --green: #7ed321;
+
+  /* Surfaces */
+  --hero-bg: #0a3591;
+  --page-bg: #07245f;
+  --text: #fff;
+  --text-muted: rgb(255 255 255 / 0.88);
+
+  /* Shade over the hero image (rgb channels so alpha can vary) */
+  --shade-rgb: 3 18 66;
+
+  /* Glass (brand badge + feature cards) */
+  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-bg-strong: rgb(255 255 255 / 0.16);
+  --glass-border: rgb(255 255 255 / 0.24);
+  --glass-border-strong: rgb(255 255 255 / 0.3);
+  --glass-blur: 10px;
+
+  /* Feature cards */
+  --card-icon-color: #cdf08f;
+  --card-hover-bg: rgb(126 211 33 / 0.28);
+  --card-hover-border: rgb(190 240 120 / 0.8);
+  --card-shine: rgb(255 255 255 / 0.38);
+
+  /* Enter Dashboard button */
+  --btn-gradient: linear-gradient(135deg, #5cc21a, #2f9e44);
+  --btn-glow: 0 18px 34px -14px rgb(60 170 40 / 0.9);
+  --btn-hover-bg: #fff;
+  --btn-hover-text: var(--hero-bg);
+  --btn-skew: -12deg;
+
+  /* Dashboard overlay */
+  --overlay-gradient: linear-gradient(135deg, #0a2b7a, #0a58c8);
+
+  /* Text shadow for the headline */
+  --headline-shadow: 0 8px 30px rgb(0 10 50 / 0.5);
+
+  /* Fonts */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-push: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-card: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Entrance timeline (delays). Per-item steps are multiplied by --i. */
+  --t-nav: 0.2s;
+  --t-headline: 0.4s;
+  --t-headline-step: 0.14s;
+  --t-tagline: 0.95s;
+  --t-desc: 1.1s;
+  --t-cta: 1.3s;
+  --t-cards: 1.5s;
+  --t-card-step: 0.28s;
+  --t-card-shine: 3s;
+
+  /* Durations */
+  --d-bg-push: 9s;
+  --d-fade: 1s;
+  --d-slide: 0.95s;
+  --d-card-in: 1.5s;
+  --d-card-shine: 0.9s;
+  --d-overlay: 0.5s;
+
+  /* Layers */
+  --z-bg: 0;
+  --z-shade: 1;
+  --z-content: 3;
+  --z-nav: 4;
+  --z-overlay: 20;
+}

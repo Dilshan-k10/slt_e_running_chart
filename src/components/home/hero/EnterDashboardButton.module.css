@@ -1,0 +1,74 @@
+.enter {
+  display: inline-block;
+  animation: global(slide-in) 0.9s var(--ease-out) var(--t-cta) both;
+}
+
+.btn {
+  --unskew: calc(var(--btn-skew) * -1);
+
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: var(--fs-btn);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--btn-gradient);
+  box-shadow: var(--btn-glow);
+  transform: skewX(var(--btn-skew));
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+
+/* White panel that sweeps in on hover */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--btn-hover-bg);
+  transform: translateX(-101%);
+  transition: transform 0.45s var(--ease-out);
+}
+
+/* Text and arrow are counter-skewed so they read upright */
+.label,
+.arrow {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: skewX(var(--unskew));
+  transition:
+    color 0.3s,
+    transform 0.3s;
+}
+
+.btn:hover {
+  transform: skewX(var(--btn-skew)) translateY(-3px);
+}
+
+.btn:hover::before {
+  transform: none;
+}
+
+.btn:hover .label,
+.btn:hover .arrow {
+  color: var(--btn-hover-text);
+}
+
+.btn:hover .arrow {
+  transform: skewX(var(--unskew)) translateX(6px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
