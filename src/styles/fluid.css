@@ -66,5 +66,51 @@
     --fs-desc: clamp(12px, min(3.6vw, 2vh), 15px);
     --strip-width: 100%;
     --strip-bottom: clamp(14px, 4vh, 36px);
+
+    /* Compact 3 × 2 cards */
+    --strip-gap: 8px;
+    --card-pad-y: clamp(7px, 1.4vh, 12px);
+    --card-pad-x: 6px;
+    --card-radius: 12px;
+    --card-icon: clamp(18px, 2.8vh, 24px);
+    --fs-card: clamp(9.5px, 1.35vh, 11px);
+    --card-label-gap: clamp(4px, 0.8vh, 7px);
+  }
+}
+
+/* Short screens (small laptops, short phones): tighter frame, smaller cards */
+@media (max-height: 700px) {
+  :root {
+    --copy-pad-top: clamp(4px, 4vh, 40px);
+    --strip-bottom: clamp(12px, 5vh, 40px);
+    --card-pad-y: clamp(6px, 1.3vh, 10px);
+    --card-icon: clamp(16px, 2.8vh, 20px);
+    --card-label-gap: 4px;
+  }
+}
+
+/*
+ * Very short landscape phones: one row of icon-only cards (labels are
+ * visually hidden in FeatureCard.module.css under the same query) and a
+ * tighter copy block so text and cards never meet.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --nav-pad-y: 10px;
+    --copy-pad-top: 0px;
+    --fs-h1: clamp(28px, 8.5vh, 44px);
+    --space-tagline: 8px;
+    --space-desc: 6px;
+    --space-cta: 12px;
+    --desc-max-width: 620px;
+    --btn-pad-y: 10px;
+
+    --strip-cols: 6;
+    --strip-width: min(420px, 100%);
+    --strip-gap: 8px;
+    --strip-bottom: 12px;
+    --card-pad-y: 9px;
+    --card-icon: 20px;
+    --card-radius: 10px;
   }
 }
