@@ -1,20 +1,12 @@
 import { useEffect, type RefObject } from 'react'
 
 interface ParallaxOptions {
-  /** Max horizontal shift in px (applied in both directions). */
-  x?: number
-  /** Max vertical shift in px (applied in both directions). */
-  y?: number
+   x?: number
+   y?: number
 }
 
-/** Only devices with a real pointer, and only if the user allows motion. */
 const PARALLAX_QUERY = '(hover: hover) and (prefers-reduced-motion: no-preference)'
 
-/**
- * Moves an element slightly opposite to the mouse position.
- * Uses the CSS `translate` property, so it does not fight any
- * `transform` animation on the same element.
- */
 export function useParallax<T extends HTMLElement>(
   ref: RefObject<T | null>,
   { x = 18, y = 10 }: ParallaxOptions = {},

@@ -1,7 +1,3 @@
-/*
- * Design tokens — colours, fonts, easing, animation timeline, layers.
- * Shared by everyone. Sizes live in fluid.css, not here.
- */
 :root {
   /* Brand colours */
   --navy: #0b2d50;

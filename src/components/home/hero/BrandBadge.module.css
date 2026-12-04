@@ -1,28 +1,13 @@
 .badge {
   display: flex;
   align-items: center;
-  gap: var(--brand-gap);
-  font-size: var(--fs-brand);
-  font-weight: 600;
   animation: global(fade-in) var(--d-fade) ease var(--t-nav) both;
 }
 
-.tile {
+/* Height from fluid.css; width follows the image's aspect ratio */
+.logo {
+  display: block;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--brand-icon-box);
-  height: var(--brand-icon-box);
-  border-radius: 10px;
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border-strong);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.icon {
-  width: var(--brand-icon-size);
-  height: var(--brand-icon-size);
-  color: #fff;
-  stroke-width: 1.8;
+  height: var(--brand-logo-h);
+  width: auto;
 }

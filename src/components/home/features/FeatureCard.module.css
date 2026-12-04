@@ -3,9 +3,24 @@
  *
  * Fill-mode is `backwards`, not `both`: the last `cin` frame is
  * transform: none, and a filled animation would block the hover lift.
+ *
+ * After-settle loops (start at --w, once every card has landed):
+ *   - wav: cards rise and fall in a wave. Uses the `translate` property,
+ *     so it stacks with the fly-in and the hover lift (both `transform`).
+ *   - ::before: a light beam orbits the border (conic-gradient, @property).
+ *   - .icon: breathes (scale + green glow).
+ * Reduced motion: global.css turns every animation off, so none of these
+ * loops run and the beam stays at opacity 0.
  */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .card {
   --dx: 85vw;
+  --w: 5.4s;
 
   position: relative;
   overflow: hidden;
@@ -26,9 +41,45 @@
     transform 0.3s,
     background 0.3s,
     border-color 0.3s;
-  animation: cin var(--d-card-in) linear backwards;
-  animation-delay: calc(var(--t-cards) + var(--i, 0) * var(--t-card-step));
-  will-change: transform, opacity;
+  animation:
+    cin var(--d-card-in) linear backwards,
+    wav 3.2s linear infinite;
+  animation-delay:
+    calc(var(--t-cards) + var(--i, 0) * var(--t-card-step)),
+    calc(var(--w) + var(--i, 0) * 0.22s);
+  will-change: transform, opacity, translate;
+}
+
+/* Light beam orbiting the border: a conic gradient masked to a 1.5px ring */
+.card::before {
+  --beam-angle: calc(var(--i, 0) * 60deg);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 62%,
+    rgb(126 211 33 / 0.15) 72%,
+    var(--green) 86%,
+    #fff 92%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation:
+    beam-on 0.8s ease forwards,
+    orb 3.2s linear infinite;
+  animation-delay: calc(var(--w) + var(--i, 0) * 0.12s);
 }
 
 .card:hover {
@@ -58,6 +109,8 @@
   height: var(--card-icon);
   color: var(--card-icon-color);
   stroke-width: 1.7;
+  animation: br 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--w) + var(--i, 0) * 0.4s);
 }
 
 .label {
@@ -120,5 +173,45 @@
   }
   to {
     left: 130%;
+  }
+}
+
+/* After-settle loops */
+@keyframes beam-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes orb {
+  to {
+    --beam-angle: calc(var(--i, 0) * 60deg + 360deg);
+  }
+}
+
+@keyframes wav {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  }
+  18% {
+    translate: 0 -8px;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.45, 1);
+  }
+  40%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes br {
+  0%,
+  100% {
+    filter: none;
+    transform: none;
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgb(160 240 80 / 0.95));
+    transform: scale(1.1);
   }
 }
