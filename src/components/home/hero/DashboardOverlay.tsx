@@ -7,11 +7,6 @@ interface DashboardOverlayProps {
   onClose: () => void
 }
 
-/**
- * Full-screen "Opening your dashboard…" overlay with a loading bar.
- * After OVERLAY_DURATION_MS it navigates to DASHBOARD_URL. If no URL is
- * configured it switches to preview mode with a "Back" button.
- */
 export default function DashboardOverlay({ open, onClose }: DashboardOverlayProps) {
   const [preview, setPreview] = useState(false)
 

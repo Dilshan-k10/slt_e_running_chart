@@ -3,10 +3,6 @@ import heroBg from '../../../assets/hero-bg.jpg'
 import { useParallax } from '../../../hooks/useParallax'
 import styles from './HeroBackground.module.css'
 
-/**
- * Full-bleed hero image with a slow zoom-out ("push"), a gradient shade
- * for text contrast, and a subtle mouse parallax.
- */
 export default function HeroBackground() {
   const imgRef = useRef<HTMLImageElement>(null)
   useParallax(imgRef, { x: 18, y: 10 })

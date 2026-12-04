@@ -1,14 +1,17 @@
-import { CarIcon } from './icons'
+import sltLogo from '../../../assets/slt-logo.png'
 import styles from './BrandBadge.module.css'
 
-/** Glass icon tile + portal name, top-left of the hero. */
 export default function BrandBadge() {
   return (
     <div className={styles.badge}>
-      <span className={styles.tile}>
-        <CarIcon className={styles.icon} />
-      </span>
-      e-Running Chart Portal
+      <img
+        className={styles.logo}
+        src={sltLogo}
+        alt="SLT-MOBITEL – The Connection"
+        width={1907}
+        height={748}
+        decoding="async"
+      />
     </div>
   )
 }

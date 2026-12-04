@@ -9,7 +9,6 @@ interface FeatureCardProps {
   index: number
 }
 
-/** One glass card: flies in from the right in 3D, then a shine sweeps across. */
 export default function FeatureCard({ feature, index }: FeatureCardProps) {
   return (
     <li className={styles.card} style={{ '--i': index } as CSSProperties} title={feature.title}>

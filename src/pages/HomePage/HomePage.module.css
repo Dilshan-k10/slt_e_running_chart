@@ -1,10 +1,3 @@
-/*
- * Page frame — owned by Dev B after the foundation merge.
- *
- * Exactly one screen: 100vw × 100dvh, overflow hidden. Three grid rows
- * (nav / copy / features) so the cards can never overlap the text.
- * The background is absolutely positioned behind all rows.
- */
 .hero {
   position: relative;
   isolation: isolate;

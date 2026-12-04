@@ -3,7 +3,6 @@ import styles from './HeroCopy.module.css'
 
 const HEADLINE_LINES = ['Smarter', 'Vehicle', 'Management.'] as const
 
-/** Headline (lines slide in one by one, last line green), tagline and description. */
 export default function HeroCopy() {
   return (
     <>

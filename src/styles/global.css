@@ -1,7 +1,3 @@
-/*
- * Global styles: reset, full-screen no-scroll frame, shared keyframes,
- * reduced-motion override. Fonts are imported in main.tsx (@fontsource).
- */
 @import './tokens.css';
 @import './fluid.css';
 

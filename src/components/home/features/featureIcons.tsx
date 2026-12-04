@@ -1,7 +1,6 @@
 import type { ReactNode, SVGProps } from 'react'
 import type { FeatureIconName } from '../../../types/feature'
 
-/** Inner shapes of each 24×24 line icon (stroke = currentColor). */
 const ICON_PATHS: Record<FeatureIconName, ReactNode> = {
   vehicle: <path d="M4 15v-3l2-5h12l2 5v3M4 15h16M7 18v-3M17 18v-3" />,
   location: (
@@ -35,7 +34,6 @@ interface FeatureIconProps extends SVGProps<SVGSVGElement> {
   name: FeatureIconName
 }
 
-/** Line icon for a feature card, picked by name. Decorative (aria-hidden). */
 export function FeatureIcon({ name, ...props }: FeatureIconProps) {
   return (
     <svg
