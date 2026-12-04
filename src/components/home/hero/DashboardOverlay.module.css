@@ -1,0 +1,88 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--overlay-gradient);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-overlay);
+}
+
+.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bar {
+  width: min(220px, 60vw);
+  height: 4px;
+  margin: 18px auto 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #fff;
+}
+
+.open .bar i {
+  animation: load var(--bar-duration, 1.4s) ease forwards;
+}
+
+@keyframes load {
+  to {
+    width: 100%;
+  }
+}
+
+.note {
+  max-width: 320px;
+  margin: 14px auto 0;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.note code {
+  font-size: 11px;
+}
+
+.back {
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  background: none;
+  color: #fff;
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+}
+
+.back:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* With animations off, show the bar full instead of empty. */
+@media (prefers-reduced-motion: reduce) {
+  .open .bar i {
+    width: 100%;
+  }
+}

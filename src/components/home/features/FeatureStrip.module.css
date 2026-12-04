@@ -1,0 +1,8 @@
+/* Column count, width and gap come from fluid.css (--strip-*). */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(var(--strip-cols), minmax(0, 1fr));
+  gap: var(--strip-gap);
+  padding: 0;
+  perspective: 1200px;
+}

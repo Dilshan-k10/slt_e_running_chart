@@ -1,0 +1,45 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--hero-bg);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.nav {
+  position: relative;
+  z-index: var(--z-nav);
+  padding: var(--nav-pad-y) var(--hero-pad-x);
+}
+
+.copy {
+  position: relative;
+  z-index: var(--z-content);
+  min-height: 0;
+  max-width: calc(var(--copy-max-width) + var(--hero-pad-x));
+  padding: var(--copy-pad-top) 0 0 var(--hero-pad-x);
+}
+
+.cta {
+  margin-top: var(--space-cta);
+}
+
+.features {
+  position: relative;
+  z-index: var(--z-content);
+  width: calc(var(--strip-width) + var(--hero-pad-x));
+  max-width: 100%;
+  padding: 0 var(--hero-pad-x) var(--strip-bottom);
+}
+
+@media (max-width: 860px) {
+  .copy {
+    padding-right: var(--hero-pad-x);
+  }
+}

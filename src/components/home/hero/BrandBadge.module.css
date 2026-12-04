@@ -1,0 +1,13 @@
+.badge {
+  display: flex;
+  align-items: center;
+  animation: global(fade-in) var(--d-fade) ease var(--t-nav) both;
+}
+
+/* Height from fluid.css; width follows the image's aspect ratio */
+.logo {
+  display: block;
+  flex: none;
+  height: var(--brand-logo-h);
+  width: auto;
+}

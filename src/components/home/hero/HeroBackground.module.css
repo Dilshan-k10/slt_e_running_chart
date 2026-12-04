@@ -1,0 +1,66 @@
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-bg);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * The image is 12px larger than the screen on every side so the
+ * parallax shift (max ±9px × ±5px) never reveals an edge.
+ */
+.image {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  max-width: none;
+  object-fit: cover;
+  object-position: 72% 55%;
+  animation: push var(--d-bg-push) var(--ease-push) both;
+  will-change: transform, translate;
+}
+
+@keyframes push {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-shade);
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--shade-rgb) / 0.62) 0,
+      rgb(var(--shade-rgb) / 0.3) 34%,
+      transparent 56%
+    ),
+    linear-gradient(0deg, rgb(var(--shade-rgb) / 0.35), transparent 30%);
+}
+
+/*
+ * Mobile: the image stays full-screen behind everything, so the text
+ * (top) and cards (bottom) both sit on the photo. Darken top and bottom.
+ */
+@media (max-width: 860px) {
+  .image {
+    object-position: 70% 60%;
+  }
+
+  .shade {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--shade-rgb) / 0.72) 0,
+      rgb(var(--shade-rgb) / 0.42) 45%,
+      rgb(var(--shade-rgb) / 0.55) 70%,
+      rgb(var(--shade-rgb) / 0.8) 100%
+    );
+  }
+}
