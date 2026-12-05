@@ -17,3 +17,10 @@
 
   --spacing-sidebar: 254px;
 }
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
