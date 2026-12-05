@@ -17,7 +17,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to={dashboardPages[0].path} replace /> },
       ...dashboardPages.map((page) => ({
         path: page.path,
-        element: <PlaceholderPage key={page.path} title={page.label} />,
+        element: <PlaceholderPage />,
       })),
     ],
   },
