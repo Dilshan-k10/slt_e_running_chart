@@ -48,38 +48,6 @@
   }
 }
 
-.note {
-  max-width: 320px;
-  margin: 14px auto 0;
-  font-size: 12px;
-  line-height: 1.5;
-  opacity: 0.85;
-}
-
-.note code {
-  font-size: 11px;
-}
-
-.back {
-  margin-top: 14px;
-  padding: 8px 16px;
-  border-radius: 99px;
-  border: 1px solid rgb(255 255 255 / 0.4);
-  background: none;
-  color: #fff;
-  font: 600 12px var(--font-body);
-  cursor: pointer;
-}
-
-.back:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.back:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-
 /* With animations off, show the bar full instead of empty. */
 @media (prefers-reduced-motion: reduce) {
   .open .bar i {

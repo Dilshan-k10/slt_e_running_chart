@@ -29,7 +29,7 @@ export default function HomePage() {
         <FeatureStrip />
       </section>
 
-      <DashboardOverlay open={overlayOpen} onClose={() => setOverlayOpen(false)} />
+      <DashboardOverlay open={overlayOpen} />
     </main>
   )
 }
