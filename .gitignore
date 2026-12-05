@@ -28,3 +28,7 @@ dist-ssr
 
 # Design reference files (local only)
 design-reference/
+
+# Claude Code and MCP config (local only)
+.claude/
+.mcp.json

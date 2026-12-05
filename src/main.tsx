@@ -9,12 +9,15 @@ import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
+import '@fontsource/plus-jakarta-sans/600.css'
 
+import { RouterProvider } from 'react-router'
 import './styles/global.css'
-import App from './App.tsx'
+import './styles/tailwind.css'
+import { router } from './router'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 )

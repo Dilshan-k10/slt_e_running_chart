@@ -1,0 +1,107 @@
+import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router'
+import { sidebarMenu } from '../../config/sidebarMenu'
+import { ROUTES } from '../../constants/routes'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import Button from '../ui/Button'
+import IconButton from '../ui/IconButton'
+import IconTile from '../ui/IconTile'
+import CloseIcon from '../ui/icons/CloseIcon'
+import SignOutIcon from '../ui/icons/SignOutIcon'
+import SidebarBrand from './SidebarBrand'
+import SidebarGroup from './SidebarGroup'
+import SidebarItem from './SidebarItem'
+
+export interface SidebarProps {
+  open: boolean
+  onClose: () => void
+}
+
+export default function Sidebar({ open, onClose }: SidebarProps) {
+  const navigate = useNavigate()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isDrawerOpen = open && !isDesktop
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isDrawerOpen) return
+
+    closeButtonRef.current?.focus()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isDrawerOpen, onClose])
+
+  const handleSignOut = () => {
+    onClose()
+    navigate(ROUTES.home)
+  }
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className={`fixed inset-0 z-30 bg-black/50 transition-opacity duration-200 lg:hidden ${
+          isDrawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      />
+
+      <aside
+        id="dashboard-sidebar"
+        aria-label="Main navigation"
+        role={isDesktop ? undefined : 'dialog'}
+        aria-modal={isDrawerOpen || undefined}
+        inert={!isDesktop && !open}
+        className={[
+          'fixed inset-y-0 left-0 z-40 flex w-sidebar max-w-[85vw] flex-col bg-sidebar py-4',
+          'transition-transform duration-200 ease-out lg:static lg:z-auto lg:max-w-none lg:translate-x-0',
+          open ? 'translate-x-0 shadow-2xl lg:shadow-none' : '-translate-x-full',
+        ].join(' ')}
+      >
+        <div className="pt-10 pl-3.5 lg:pt-[62px]">
+          <SidebarBrand />
+          <IconButton
+            ref={closeButtonRef}
+            label="Close menu"
+            icon={<CloseIcon className="size-5" />}
+            onClick={onClose}
+            className="absolute top-2 right-2 text-sidebar-text hover:text-white lg:hidden"
+          />
+        </div>
+
+        <nav className="flex-1 overflow-y-auto pt-6 pr-[34px] pb-6 lg:pt-[51px]">
+          <ul className="flex list-none flex-col gap-2 pl-0">
+            {sidebarMenu.map((item) => (
+              <li key={item.label}>
+                {item.type === 'group' ? (
+                  <SidebarGroup label={item.label} items={item.children} onNavigate={onClose} />
+                ) : (
+                  <SidebarItem to={item.path} label={item.label} onNavigate={onClose} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="pb-[21px]">
+          <Button
+            variant="ghost"
+            align="start"
+            onClick={handleSignOut}
+            leftIcon={
+              <IconTile>
+                <SignOutIcon className="size-[18px]" />
+              </IconTile>
+            }
+            className="w-[177px] font-inter text-sidebar-text hover:text-white"
+          >
+            Sign Out
+          </Button>
+        </div>
+      </aside>
+    </>
+  )
+}

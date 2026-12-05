@@ -1,3 +1,8 @@
-export const DASHBOARD_URL: string = import.meta.env.VITE_DASHBOARD_URL ?? ''
+export const ROUTES = {
+  home: '/',
+  dashboard: '/dashboard',
+} as const
+
+export const dashboardPath = (segment: string) => `${ROUTES.dashboard}/${segment}`
 
 export const OVERLAY_DURATION_MS = 1500
