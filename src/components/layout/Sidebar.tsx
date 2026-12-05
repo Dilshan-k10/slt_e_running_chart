@@ -72,7 +72,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           />
         </div>
 
-        <nav className="flex-1 overflow-y-auto pt-6 pr-[34px] pb-6 lg:pt-[51px]">
+        <nav className="scrollbar-none flex-1 overflow-y-auto pt-6 pr-[34px] pb-6 lg:pt-[51px]">
           <ul className="flex list-none flex-col gap-2 pl-0">
             {sidebarMenu.map((item) => (
               <li key={item.label}>
