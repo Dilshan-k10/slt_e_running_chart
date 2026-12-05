@@ -9,6 +9,9 @@
   --color-sidebar-muted: rgb(255 255 255 / 0.7);
   --color-accent: #50b748;
   --color-brand-green: #00a859;
+  --color-content-bg: #f4f4f4;
+  --color-avatar: #0066ff;
+  --color-user-meta: #0a3b74;
 
   --font-inter: 'Inter', system-ui, sans-serif;
   --font-jakarta: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -16,6 +19,7 @@
   --text-shadow-glow: 0 0 10px rgb(80 183 72 / 0.8);
 
   --spacing-sidebar: 254px;
+  --spacing-topbar: 70px;
 }
 
 @utility scrollbar-none {
