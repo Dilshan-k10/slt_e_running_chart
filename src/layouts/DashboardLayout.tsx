@@ -1,15 +1,28 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Outlet } from 'react-router'
 import CurrentUserSlot from '../components/layout/CurrentUserSlot'
 import MobileTopBar from '../components/layout/MobileTopBar'
 import Sidebar from '../components/layout/Sidebar'
 import TopBar from '../components/layout/TopBar'
-import { useCurrentUser } from '../hooks/useCurrentUser'
+import { MOCK_MODE_ENABLED } from '../config/mockMode'
+import CurrentUserProvider from '../context/CurrentUserProvider'
+import { useCurrentUserContext } from '../context/currentUserContext'
+
+const MockUserSwitcher =
+  import.meta.env.DEV && MOCK_MODE_ENABLED ? lazy(() => import('../components/dev/MockUserSwitcher')) : null
 
 export default function DashboardLayout() {
+  return (
+    <CurrentUserProvider>
+      <DashboardShell />
+    </CurrentUserProvider>
+  )
+}
+
+function DashboardShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
-  const { user, isLoading, error } = useCurrentUser()
+  const { user, isLoading, error } = useCurrentUserContext()
 
   return (
     <div className="flex h-full bg-content-bg font-inter text-slate-900">
@@ -25,6 +38,11 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+      {MockUserSwitcher && (
+        <Suspense fallback={null}>
+          <MockUserSwitcher />
+        </Suspense>
+      )}
     </div>
   )
 }

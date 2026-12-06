@@ -1,10 +1,14 @@
 import { dashboardPath } from '../constants/routes'
 import type { NavItem, NavLinkItem } from '../types/navigation'
+import type { Permission } from '../types/permission'
+import type { User } from '../types/user'
+import { hasAnyPermission } from '../utils/permissions'
 
-const link = (label: string, segment: string): NavLinkItem => ({
+const link = (label: string, segment: string, ...requires: Permission[]): NavLinkItem => ({
   type: 'link',
   label,
   path: dashboardPath(segment),
+  requires,
 })
 
 export const sidebarMenu: NavItem[] = [
@@ -12,39 +16,54 @@ export const sidebarMenu: NavItem[] = [
     type: 'group',
     label: 'Approve Running Chart',
     children: [
-      link('Approve Daily Trips', 'approve-running-chart/daily-trips'),
-      link('Approve Monthly Trips', 'approve-running-chart/monthly-trips'),
-      link('Manual Trip Info', 'approve-running-chart/manual-trip-info'),
-      link('Approving Officers', 'approve-running-chart/approving-officers'),
-      link('Remove Monthly Summary', 'approve-running-chart/remove-monthly-summary'),
+      link('Approve Daily Trips', 'approve-running-chart/daily-trips', 'approveDailyTrips', 'removeTripData'),
+      link('Approve Monthly Trips', 'approve-running-chart/monthly-trips', 'approveMonthlyTrips'),
+      link('Manual Trip Info', 'approve-running-chart/manual-trip-info', 'manualTrips'),
+      link('Approving Officers', 'approve-running-chart/approving-officers', 'viewApprovingOfficers'),
+      link('Remove Monthly Summary', 'approve-running-chart/remove-monthly-summary', 'removeMonthlySummary'),
     ],
   },
-  link('View Running Chart', 'view-running-chart'),
+  link('View Running Chart', 'view-running-chart', 'viewRunningChart'),
   {
     type: 'group',
     label: 'Fuel Reconcile',
     children: [
-      link('Balance in Tank', 'fuel-reconcile/balance-in-tank'),
-      link('Fuel Pumps', 'fuel-reconcile/fuel-pumps'),
+      link('Balance in Tank', 'fuel-reconcile/balance-in-tank', 'fuelReconcile'),
+      link('Fuel Pumps', 'fuel-reconcile/fuel-pumps', 'fuelReconcile'),
     ],
   },
   {
     type: 'group',
     label: 'Reports',
-    children: [link('Monthly Summary Not Approved', 'reports/monthly-summary-not-approved')],
+    children: [
+      link('Monthly Summary Not Approved', 'reports/monthly-summary-not-approved', 'viewReports'),
+      link('Status Report', 'reports/status-report', 'statusReport'),
+    ],
+  },
+  {
+    type: 'group',
+    label: 'Administration',
+    children: [link('Users', 'administration/users', 'manageUsers')],
   },
   {
     type: 'group',
     label: 'Help & Workflows',
     children: [
-      link('Process Summary', 'help/process-summary'),
-      link('Vehicle Trip Details', 'help/vehicle-trip-details'),
-      link('Fuel Pumps', 'help/fuel-pumps'),
-      link('Monthly Summary', 'help/monthly-summary'),
-      link('Restart e-Running Chart process after a Lapse', 'help/restart-after-lapse'),
+      link('Process Summary', 'help/process-summary', 'viewHelp'),
+      link('Vehicle Trip Details', 'help/vehicle-trip-details', 'viewHelp'),
+      link('Fuel Pumps', 'help/fuel-pumps', 'viewHelp'),
+      link('Monthly Summary', 'help/monthly-summary', 'viewHelp'),
+      link('Restart e-Running Chart process after a Lapse', 'help/restart-after-lapse', 'viewHelp'),
     ],
   },
 ]
 
 export const flattenNavLinks = (items: NavItem[]): NavLinkItem[] =>
   items.flatMap((item) => (item.type === 'group' ? item.children : [item]))
+
+export const filterNavItemsForUser = (items: NavItem[], user: User | null): NavItem[] =>
+  items.flatMap((item): NavItem[] => {
+    if (item.type === 'link') return hasAnyPermission(user, item.requires) ? [item] : []
+    const children = item.children.filter((child) => hasAnyPermission(user, child.requires))
+    return children.length > 0 ? [{ ...item, children }] : []
+  })

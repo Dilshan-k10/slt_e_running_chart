@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router'
-import { sidebarMenu } from '../../config/sidebarMenu'
-import { ROUTES } from '../../constants/routes'
+import { useEffect, useMemo, useRef } from 'react'
+import { filterNavItemsForUser, sidebarMenu } from '../../config/sidebarMenu'
+import { useCurrentUserContext } from '../../context/currentUserContext'
+import { useAuth } from '../../auth/authContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
@@ -18,10 +18,12 @@ export interface SidebarProps {
 }
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
-  const navigate = useNavigate()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const isDrawerOpen = open && !isDesktop
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const { user } = useCurrentUserContext()
+  const { signOut } = useAuth()
+  const menuItems = useMemo(() => filterNavItemsForUser(sidebarMenu, user), [user])
 
   useEffect(() => {
     if (!isDrawerOpen) return
@@ -36,7 +38,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
   const handleSignOut = () => {
     onClose()
-    navigate(ROUTES.home)
+    signOut()
   }
 
   return (
@@ -74,7 +76,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
         <nav className="scrollbar-none flex-1 overflow-y-auto pt-6 pr-[34px] pb-6 lg:pt-[51px]">
           <ul className="flex list-none flex-col gap-2 pl-0">
-            {sidebarMenu.map((item) => (
+            {menuItems.map((item) => (
               <li key={item.label}>
                 {item.type === 'group' ? (
                   <SidebarGroup label={item.label} items={item.children} onNavigate={onClose} />

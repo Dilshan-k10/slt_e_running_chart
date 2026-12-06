@@ -1,4 +1,10 @@
+import type { Permission } from './permission'
+
+export type AccessLevel = 'superUser' | 'administrator' | 'normalUser' | 'viewOnly'
+
 export interface User {
-  name: string
   serviceNumber: string
+  name: string
+  accessLevel: AccessLevel
+  permissions: Permission[]
 }
