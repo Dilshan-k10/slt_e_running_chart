@@ -1,3 +1,5 @@
+import { getAccessToken } from '../auth/getAccessToken'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 
 export class ApiError extends Error {
@@ -14,10 +16,6 @@ export class ApiError extends Error {
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   json?: unknown
-}
-
-function getAuthToken(): string | null {
-  return null
 }
 
 async function parseBody(response: Response): Promise<unknown> {
@@ -46,7 +44,7 @@ export async function apiRequest<T>(path: string, { json, headers, ...init }: Ap
   requestHeaders.set('Accept', 'application/json')
   if (json !== undefined) requestHeaders.set('Content-Type', 'application/json')
 
-  const token = getAuthToken()
+  const token = await getAccessToken()
   if (token) requestHeaders.set('Authorization', `Bearer ${token}`)
 
   const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`

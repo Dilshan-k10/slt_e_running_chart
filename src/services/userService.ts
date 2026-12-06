@@ -1,14 +1,19 @@
+import { MOCK_MODE_ENABLED } from '../config/mockMode'
 import type { User } from '../types/user'
-import { apiClient } from './apiClient'
+import { ApiError, apiClient } from './apiClient'
 
-const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false'
-
-const MOCK_CURRENT_USER: User = {
-  name: 'Nimesha Jayathilaka',
-  serviceNumber: '019781',
+async function getMockCurrentUser(): Promise<User> {
+  const [{ MOCK_USERS }, { getMockSessionKey }] = await Promise.all([
+    import('../mocks/mockUsers'),
+    import('../mocks/mockUserSelection'),
+  ])
+  const key = getMockSessionKey()
+  if (!key) throw new ApiError(401, 'You are not signed in.', null)
+  const mockUser: User = MOCK_USERS[key]
+  return { ...mockUser, permissions: [...mockUser.permissions] }
 }
 
 export function getCurrentUser(signal?: AbortSignal): Promise<User> {
-  if (USE_MOCK_API) return Promise.resolve({ ...MOCK_CURRENT_USER })
+  if (import.meta.env.DEV && MOCK_MODE_ENABLED) return getMockCurrentUser()
   return apiClient.get<User>('/api/users/me', { signal })
 }

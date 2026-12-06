@@ -9,7 +9,7 @@ export default function EnterDashboardButton({ onEnter }: EnterDashboardButtonPr
     // The entrance animation sits on this wrapper, so it never overrides the button's skew.
     <span className={styles.enter}>
       <button type="button" className={styles.btn} onClick={onEnter}>
-        <span className={styles.label}>View Dashboard</span>
+        <span className={styles.label}>Access Portal</span>
         <span className={styles.arrow} aria-hidden="true">
           →
         </span>

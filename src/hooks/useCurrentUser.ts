@@ -9,11 +9,17 @@ export interface CurrentUserState {
   reload: () => void
 }
 
-export function useCurrentUser(): CurrentUserState {
+export function useCurrentUser(accountId: string | null): CurrentUserState {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
   const [requestId, setRequestId] = useState(0)
+  const [loadedAccountId, setLoadedAccountId] = useState(accountId)
+
+  if (loadedAccountId !== accountId) {
+    setLoadedAccountId(accountId)
+    setIsLoading(true)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -34,7 +40,7 @@ export function useCurrentUser(): CurrentUserState {
       })
 
     return () => controller.abort()
-  }, [requestId])
+  }, [requestId, accountId])
 
   const reload = useCallback(() => {
     setIsLoading(true)
