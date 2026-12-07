@@ -1,16 +1,25 @@
+import type { ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './components/auth/RequirePermission'
 import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
-import { ROUTES } from './constants/routes'
+import { DAILY_TRIPS_PATH, ROUTES } from './constants/routes'
 import DashboardLayout from './layouts/DashboardLayout'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import DashboardIndexRedirect from './pages/dashboard/DashboardIndexRedirect'
 import PlaceholderPage from './pages/dashboard/PlaceholderPage'
+import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily-trips/ApproveDailyTripsPage'
+import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
 
 const dashboardPages = flattenNavLinks(sidebarMenu)
+
+const pageElements: Record<string, ReactNode> = {
+  [DAILY_TRIPS_PATH]: <ApproveDailyTripsPage />,
+}
+
+const dailyTripsRequires = dashboardPages.find((page) => page.path === DAILY_TRIPS_PATH)?.requires ?? []
 
 export const router = createBrowserRouter([
   { path: ROUTES.home, element: <HomePage /> },
@@ -27,10 +36,18 @@ export const router = createBrowserRouter([
             path: page.path,
             element: (
               <RequirePermission anyOf={page.requires}>
-                <PlaceholderPage />
+                {pageElements[page.path] ?? <PlaceholderPage />}
               </RequirePermission>
             ),
           })),
+          {
+            path: `${DAILY_TRIPS_PATH}/:vehicleNo/:date`,
+            element: (
+              <RequirePermission anyOf={dailyTripsRequires}>
+                <TripInformationPage />
+              </RequirePermission>
+            ),
+          },
         ],
       },
     ],

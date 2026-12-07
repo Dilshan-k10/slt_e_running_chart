@@ -1,4 +1,4 @@
-import { dashboardPath } from '../constants/routes'
+import { DASHBOARD_SEGMENTS, dashboardPath } from '../constants/routes'
 import type { NavItem, NavLinkItem } from '../types/navigation'
 import type { Permission } from '../types/permission'
 import type { User } from '../types/user'
@@ -16,7 +16,7 @@ export const sidebarMenu: NavItem[] = [
     type: 'group',
     label: 'Approve Running Chart',
     children: [
-      link('Approve Daily Trips', 'approve-running-chart/daily-trips', 'approveDailyTrips', 'removeTripData'),
+      link('Approve Daily Trips', DASHBOARD_SEGMENTS.dailyTrips, 'approveDailyTrips', 'removeTripData'),
       link('Approve Monthly Trips', 'approve-running-chart/monthly-trips', 'approveMonthlyTrips'),
       link('Manual Trip Info', 'approve-running-chart/manual-trip-info', 'manualTrips'),
       link('Approving Officers', 'approve-running-chart/approving-officers', 'viewApprovingOfficers'),
@@ -50,7 +50,7 @@ export const sidebarMenu: NavItem[] = [
     label: 'Help & Workflows',
     children: [
       link('Process Summary', 'help/process-summary', 'viewHelp'),
-      link('Vehicle Trip Details', 'help/vehicle-trip-details', 'viewHelp'),
+      link('Vehicle Trip Details', DASHBOARD_SEGMENTS.helpVehicleTripDetails, 'viewHelp'),
       link('Fuel Pumps', 'help/fuel-pumps', 'viewHelp'),
       link('Monthly Summary', 'help/monthly-summary', 'viewHelp'),
       link('Restart e-Running Chart process after a Lapse', 'help/restart-after-lapse', 'viewHelp'),

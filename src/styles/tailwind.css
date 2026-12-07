@@ -12,9 +12,38 @@
   --color-content-bg: #f4f4f4;
   --color-avatar: #0066ff;
   --color-user-meta: #0a3b74;
+  --color-navy: #062347;
+  --color-heading: #0a3b74;
+  --color-label: #5c6b8e;
+  --color-body-text: #334155;
+  --color-muted-text: #64748b;
+  --color-card: #ffffff;
+  --color-field-bg: #f8faff;
+  --color-field-border: rgb(12 26 54 / 0.12);
+  --color-table-head: #f1f5f9;
+  --color-table-border: #e2e8f0;
+  --color-success: #00a859;
+  --color-success-soft: #dcfce7;
+  --color-success-border: #86efac;
+  --color-success-text: #175d32;
+  --color-warning-soft: #fef3c7;
+  --color-warning-border: #fde68a;
+  --color-warning-text: #bc9d20;
+  --color-danger-soft: #f6b3ad;
+  --color-danger-border: #fb867b;
+  --color-danger-text: #bc2d20;
+  --color-danger-faint: #fef2f2;
+  --color-match: #fef08a;
 
   --font-inter: 'Inter', system-ui, sans-serif;
   --font-jakarta: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: Consolas, ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Liberation Mono', monospace;
+
+  --radius-card: 10px;
+
+  --shadow-field: 0 2px 4px 0 rgb(0 0 0 / 0.01);
+  --shadow-button: 0 4px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-chip: 0 1px 1px 0 rgb(0 0 0 / 0.05);
 
   --text-shadow-glow: 0 0 10px rgb(80 183 72 / 0.8);
 
