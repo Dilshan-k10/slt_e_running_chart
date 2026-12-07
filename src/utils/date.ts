@@ -1,0 +1,28 @@
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+function parseIsoDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const [year, month, day] = match.slice(1).map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date : null
+}
+
+export const isIsoDate = (value: string): boolean => parseIsoDate(value) !== null
+
+export const isIsoMonth = (value: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+
+export const weekdayOf = (isoDate: string): string => {
+  const date = parseIsoDate(isoDate)
+  return date ? WEEKDAYS[date.getUTCDay()] : ''
+}
+
+export const currentIsoMonth = (now = new Date()): string => `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+
+export const monthOf = (isoDate: string): string => isoDate.slice(0, 7)
+
+export const formatIsoDate = (value: string | null): string => (value ? value.slice(0, 10) : '—')
+
+export const formatKm = (value: number): string => value.toFixed(2)

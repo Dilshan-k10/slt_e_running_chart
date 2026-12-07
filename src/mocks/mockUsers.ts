@@ -56,6 +56,12 @@ export const MOCK_USERS = {
       'viewHelp',
     ],
   },
+  tripRemover: {
+    serviceNumber: '990007',
+    name: 'Test Trip Remover',
+    accessLevel: 'normalUser',
+    permissions: ['removeTripData', 'viewRunningChart', 'viewApprovingOfficers', 'viewHelp'],
+  },
   noAccess: {
     serviceNumber: '990006',
     name: 'Test No Access',
