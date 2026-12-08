@@ -1,0 +1,6 @@
+@slt_e_running_chart_HostAddress = http://localhost:5129
+
+GET {{slt_e_running_chart_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
