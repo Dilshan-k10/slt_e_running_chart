@@ -1,4 +1,4 @@
-namespace ERunningChart.Api.Authorization;
+namespace slt_e_running_chart.Authorization;
 
 /// <summary>
 /// Defines authorization policy names and human-readable access descriptions for each role.

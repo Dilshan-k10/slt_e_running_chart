@@ -1,4 +1,4 @@
-namespace ERunningChart.Api.DTOs;
+namespace slt_e_running_chart.DTOs;
 
 /// <summary>
 /// JSON response returned by role-protected test endpoints.

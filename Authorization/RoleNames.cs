@@ -1,4 +1,4 @@
-namespace ERunningChart.Api.Authorization;
+namespace slt_e_running_chart.Authorization;
 
 /// <summary>
 /// Defines the application role names used for role-based access control.

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace ERunningChart.Api.Extensions;
+namespace slt_e_running_chart.Extensions;
 
 /// <summary>
 /// Configures ASP.NET Core cookie-based session authentication without JWT or refresh tokens.

@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using ERunningChart.Api.Authorization;
-using ERunningChart.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using slt_e_running_chart.Authorization;
+using slt_e_running_chart.DTOs;
 
-namespace ERunningChart.Api.Controllers;
+namespace slt_e_running_chart.Controllers;
 
 /// <summary>
 /// Provides role-protected endpoints to verify cookie authentication and role-based authorization.

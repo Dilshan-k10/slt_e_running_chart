@@ -1,4 +1,4 @@
-namespace ERunningChart.Api.Authorization;
+namespace slt_e_running_chart.Authorization;
 
 /// <summary>
 /// Registers role-based authorization policies in the dependency injection container.
