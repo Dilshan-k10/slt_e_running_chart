@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import CaretDownIcon from './icons/CaretDownIcon'
-import CheckIcon from './icons/CheckIcon'
 import CloseIcon from './icons/CloseIcon'
 import { fieldClasses } from './fieldStyles'
+import { ListboxOption, ListboxPanel } from './Listbox'
 import { findMatch, normalizeSearchText } from './searchMatch'
 import type { SelectOption } from './Select'
 
@@ -69,11 +69,6 @@ export default function SearchableSelect({
       })
     : options.map((option) => ({ option, match: null }))
   const activeOption = open ? filtered[activeIndex] : undefined
-
-  useEffect(() => {
-    if (!open || activeIndex < 0) return
-    document.getElementById(`${listboxId}-option-${activeIndex}`)?.scrollIntoView({ block: 'nearest' })
-  }, [open, activeIndex, listboxId])
 
   const openList = () => {
     if (disabled || open) return
@@ -186,50 +181,32 @@ export default function SearchableSelect({
         className={`pointer-events-none absolute top-1/2 right-5 size-2 -translate-y-1/2 text-label transition-transform ${open ? 'rotate-180' : ''}`}
       />
 
-      <div
-        hidden={!open}
-        onMouseDown={(event) => event.preventDefault()}
-        className="absolute top-full left-0 z-30 mt-1 w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-card shadow-xl ring-1 ring-table-border"
+      <ListboxPanel
+        open={open}
+        anchorRef={rootRef}
+        listboxId={listboxId}
+        aria-label={listLabel}
+        footer={
+          filtered.length === 0 && (
+            <p role="status" className="px-4 py-3 font-inter text-xs text-muted-text">
+              {emptyMessage}
+            </p>
+          )
+        }
       >
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label={listLabel}
-          tabIndex={-1}
-          className="m-0 max-h-[min(16rem,50vh)] list-none overflow-y-auto overscroll-contain p-1"
-        >
-          {open &&
-            filtered.map(({ option, match }, index) => {
-              const isSelected = option.value === value
-              return (
-                <li
-                  key={option.value}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => selectOption(option)}
-                  onMouseMove={() => {
-                    if (index !== activeIndex) setActiveIndex(index)
-                  }}
-                  className={[
-                    'flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 font-jakarta text-xs leading-4 font-bold text-heading max-sm:py-3 max-sm:text-sm',
-                    index === activeIndex ? 'bg-table-head' : '',
-                  ].join(' ')}
-                >
-                  <span className="min-w-0 truncate">
-                    <HighlightedLabel label={option.label} match={match} />
-                  </span>
-                  {isSelected && <CheckIcon className="size-3.5 shrink-0 text-success" />}
-                </li>
-              )
-            })}
-        </ul>
-        {open && filtered.length === 0 && (
-          <p role="status" className="px-4 py-3 font-inter text-xs text-muted-text">
-            {emptyMessage}
-          </p>
-        )}
-      </div>
+        {filtered.map(({ option, match }, index) => (
+          <ListboxOption
+            key={option.value}
+            id={optionId(index)}
+            selected={option.value === value}
+            active={index === activeIndex}
+            onSelect={() => selectOption(option)}
+            onActivate={() => setActiveIndex(index)}
+          >
+            <HighlightedLabel label={option.label} match={match} />
+          </ListboxOption>
+        ))}
+      </ListboxPanel>
     </div>
   )
 }

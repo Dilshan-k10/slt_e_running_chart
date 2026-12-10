@@ -1,5 +1,5 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'navy' | 'success' | 'danger-soft'
-export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'compact'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'navy' | 'success' | 'success-outline' | 'danger-soft'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'compact' | 'tag'
 
 export interface ButtonStyleOptions {
   variant?: ButtonVariant
@@ -15,6 +15,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost: 'bg-transparent hover:bg-current/10',
   navy: 'bg-navy text-white shadow-button hover:brightness-150 active:brightness-95',
   success: 'bg-success text-white shadow-chip hover:brightness-110 active:brightness-95',
+  'success-outline': 'bg-card text-success ring-1 ring-success ring-inset hover:bg-success-soft',
   'danger-soft': 'bg-danger-soft text-danger-text ring-1 ring-danger-border ring-inset hover:brightness-105',
 }
 
@@ -25,6 +26,7 @@ const sizeClasses: Record<ButtonSize, string> = {
   lg: 'gap-3 rounded-xl px-5 py-3 font-inter text-base font-semibold',
   icon: 'size-10 rounded-xl font-inter font-semibold',
   compact: 'gap-2 rounded-lg py-[7px] pr-[13px] pl-[17px] font-jakarta text-xs leading-4 font-bold',
+  tag: 'gap-1 rounded px-1.5 py-1 font-inter text-xs leading-4 font-medium whitespace-nowrap',
 }
 
 export function buttonClasses({

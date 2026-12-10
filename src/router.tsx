@@ -3,7 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './components/auth/RequirePermission'
 import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
-import { DAILY_TRIPS_PATH, ROUTES } from './constants/routes'
+import { DAILY_TRIPS_PATH, MONTHLY_TRIPS_PATH, ROUTES } from './constants/routes'
 import DashboardLayout from './layouts/DashboardLayout'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -12,11 +12,13 @@ import DashboardIndexRedirect from './pages/dashboard/DashboardIndexRedirect'
 import PlaceholderPage from './pages/dashboard/PlaceholderPage'
 import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily-trips/ApproveDailyTripsPage'
 import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
+import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
 
 const dashboardPages = flattenNavLinks(sidebarMenu)
 
 const pageElements: Record<string, ReactNode> = {
   [DAILY_TRIPS_PATH]: <ApproveDailyTripsPage />,
+  [MONTHLY_TRIPS_PATH]: <ApproveMonthlyTripsPage />,
 }
 
 const dailyTripsRequires = dashboardPages.find((page) => page.path === DAILY_TRIPS_PATH)?.requires ?? []

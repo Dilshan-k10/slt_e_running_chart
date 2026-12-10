@@ -58,6 +58,8 @@ export default function TripApprovalTable({
         options={purposeOptions}
         placeholder=""
         disabled={!canEdit}
+        clearable
+        clearLabel="Clear purpose for all trips"
         className="w-28 normal-case"
       />
     ),
@@ -70,6 +72,8 @@ export default function TripApprovalTable({
         options={purposeOptions}
         placeholder=""
         disabled={!canEdit}
+        clearable
+        clearLabel={`Clear purpose of trip starting ${trip.startTime}`}
         invalid={purposeMissing.includes(trip.tripId)}
         className="w-28"
       />
