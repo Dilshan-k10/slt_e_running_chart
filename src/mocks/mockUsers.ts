@@ -62,6 +62,12 @@ export const MOCK_USERS = {
     accessLevel: 'normalUser',
     permissions: ['removeTripData', 'viewRunningChart', 'viewApprovingOfficers', 'viewHelp'],
   },
+  summaryRemover: {
+    serviceNumber: '990008',
+    name: 'Test Summary Remover',
+    accessLevel: 'normalUser',
+    permissions: ['removeMonthlySummary', 'viewRunningChart', 'viewApprovingOfficers', 'viewHelp'],
+  },
   noAccess: {
     serviceNumber: '990006',
     name: 'Test No Access',
