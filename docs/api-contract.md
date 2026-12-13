@@ -278,12 +278,18 @@ The latest approved month for each of the user's vehicles. Shown in the "View La
 
 ### `POST /api/monthly-summaries/{year}/{month}/approval`
 
-Not called by the UI yet (see open question 1). `saveMonthlyApproval` in the service is ready for it.
+Called by the "Approved & Save Changes" button after the user confirms. The request lists only the vehicles whose YES/NO toggle the user changed; vehicles that are not listed keep their current state. `approved: false` sets an approved vehicle back to not approved (see open question 4). Blocked vehicles (`approvable: false`) are never sent by the UI.
 
-Request: the vehicles set to YES. Vehicles of the month that are not listed are treated as NO.
+Request:
 
 ```json
-{ "vehicleNos": ["TST-1001", "TST-2001"] }
+{
+  "approvals": [
+    { "vehicleNo": "TST-1001", "approved": true },
+    { "vehicleNo": "TST-2001", "approved": true },
+    { "vehicleNo": "TST-3002", "approved": false }
+  ]
+}
 ```
 
 Response `200`: the month's summaries after saving (same shape as `GET /api/monthly-summaries`).
@@ -291,8 +297,10 @@ Response `200`: the month's summaries after saving (same shape as `GET /api/mont
 Rules the backend must enforce:
 
 - `403` if the user does not have `approveMonthlyTrips` or the vehicle is not theirs.
-- `422` if a listed vehicle has no summary for the month or has `approvable: false`.
-- For each listed vehicle, insert or update the `RUN_MONTHLY_SUMMARY` row with `STATUS = 'APPROVED'`, `APPROVEDBY` = the user's service number and `APPROVEDON` = today.
+- `422` if `approvals` is empty, a vehicle is listed more than once, a listed vehicle has no summary for the month, or a listed vehicle has `approvable: false`.
+- `approved: true`: insert or update the `RUN_MONTHLY_SUMMARY` row with `STATUS = 'APPROVED'`, `APPROVEDBY` = the user's service number and `APPROVEDON` = today.
+- `approved: false`: the vehicle's month is no longer approved, so the next `GET` returns it with `status: null`, `approvedBy: null` and `approvedOn: null`. How to store this (delete the row, or keep it with another `STATUS`) depends on open question 4.
+- Apply all changes in one transaction: if one vehicle fails, save none.
 
 ## Column mapping (`RUN_MONTHLY_SUMMARY`)
 
@@ -320,7 +328,8 @@ Rules the backend must enforce:
 
 ## Open questions for the BA
 
-1. **Saving.** The design has no save button. How is the approval saved: one button for the whole month, saving each toggle as it changes, or something else? The YES/NO choices are only kept on the page until this is decided.
+1. **Saving.** The design has no save button. The frontend added an "Approved & Save Changes" button at the top right of the results table (only for users with `approveMonthlyTrips`, and only when there are results). It saves every changed toggle of the month at once after a confirmation. Confirm this is the intended flow.
 2. **"Already Done" and "Status (True/False)".** What does each column mean? For now "Already Done" shows "Approved" when the month is stored as `APPROVED`, and "Status" shows whether the vehicle can be approved (`approvable`).
-3. **Blocked vehicles.** Can a vehicle with missing mandatory data (for example, "Not all daily journeys for the month are approved for the vehicle") ever be set to YES, or is it always blocked? The UI blocks it for now. Also: can an already approved month be set back to NO?
-4. **"View Last Approved Summary Months".** What should this show (columns, which vehicles, how many months)? For now it lists the latest approved month for each of the user's vehicles.
+3. **Blocked vehicles.** Can a vehicle with missing mandatory data (for example, "Not all daily journeys for the month are approved for the vehicle") ever be set to YES, or is it always blocked? The UI blocks it for now.
+4. **Setting an approved month back to NO.** Can an already approved month be set back to not approved? The UI allows it for now and sends `approved: false`. If yes, should the `RUN_MONTHLY_SUMMARY` row be deleted or kept with another `STATUS`?
+5. **"View Last Approved Summary Months".** What should this show (columns, which vehicles, how many months)? For now it lists the latest approved month for each of the user's vehicles.

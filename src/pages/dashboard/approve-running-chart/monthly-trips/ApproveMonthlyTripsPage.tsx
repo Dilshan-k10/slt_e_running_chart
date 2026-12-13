@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import Alert, { type AlertTone } from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
+import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
 import { HELP_MONTHLY_SUMMARY_PATH } from '../../../../constants/routes'
 import { useCurrentUserContext } from '../../../../context/currentUserContext'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
-import { getMonthlySummaries } from '../../../../services/monthlyTripService'
-import type { MonthlySummary } from '../../../../types/monthlyTrip'
+import { getMonthlySummaries, saveMonthlyApproval } from '../../../../services/monthlyTripService'
+import type { MonthlyApprovalChange, MonthlySummary } from '../../../../types/monthlyTrip'
+import { MONTH_NAMES } from '../../../../utils/date'
+import { errorMessage, plural } from '../../../../utils/messages'
 import { hasAnyPermission } from '../../../../utils/permissions'
 import LastApprovedMonthsDialog from './LastApprovedMonthsDialog'
 import { lastMonthOf, monthOptions, parsePeriod, yearOptions } from './monthlyPeriod'
@@ -17,6 +21,19 @@ import MonthlyTripsTable from './MonthlyTripsTable'
 
 const emptyApprovals: ReadonlyMap<string, boolean> = new Map()
 const emptyExpanded: ReadonlySet<string> = new Set()
+
+interface Flash {
+  tone: AlertTone
+  message: string
+}
+
+function confirmMessage(changes: readonly MonthlyApprovalChange[]): string {
+  const approved = changes.filter((change) => change.approved).length
+  const notApproved = changes.length - approved
+  if (notApproved === 0) return `${plural(approved, 'vehicle')} will be approved.`
+  if (approved === 0) return `${plural(notApproved, 'vehicle')} will be set to not approved.`
+  return `${plural(approved, 'vehicle')} will be approved and ${notApproved} will be set to not approved.`
+}
 
 export default function ApproveMonthlyTripsPage() {
   const { user } = useCurrentUserContext()
@@ -30,12 +47,16 @@ export default function ApproveMonthlyTripsPage() {
   const [draft, setDraft] = useState({ year: queryYear, month: queryMonth })
   const [approvals, setApprovals] = useState(emptyApprovals)
   const [expanded, setExpanded] = useState(emptyExpanded)
+  const [confirming, setConfirming] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [flash, setFlash] = useState<Flash | null>(null)
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey)
   if (syncedQueryKey !== queryKey) {
     setSyncedQueryKey(queryKey)
     setDraft({ year: queryYear, month: queryMonth })
     setApprovals(emptyApprovals)
     setExpanded(emptyExpanded)
+    setFlash(null)
   }
 
   const [lastApprovedOpen, setLastApprovedOpen] = useState(false)
@@ -75,6 +96,36 @@ export default function ApproveMonthlyTripsPage() {
 
   const isApproved = (summary: MonthlySummary) => approvals.get(summary.vehicleNo) ?? summary.status === 'APPROVED'
 
+  const changes: MonthlyApprovalChange[] = (summaries.data ?? []).flatMap((summary) => {
+    const approved = approvals.get(summary.vehicleNo)
+    return summary.approvable && approved !== undefined && approved !== (summary.status === 'APPROVED')
+      ? [{ vehicleNo: summary.vehicleNo, approved }]
+      : []
+  })
+
+  const requestSave = () => {
+    setFlash(null)
+    setConfirming(true)
+  }
+
+  const save = async () => {
+    setSaving(true)
+    try {
+      await saveMonthlyApproval(Number(queryYear), Number(queryMonth), { approvals: changes })
+      setApprovals(emptyApprovals)
+      setFlash({
+        tone: 'success',
+        message: `Monthly approvals for ${MONTH_NAMES[Number(queryMonth) - 1]} ${queryYear} were saved.`,
+      })
+      summaries.reload()
+    } catch (reason) {
+      setFlash({ tone: 'error', message: `The approvals were not saved: ${errorMessage(reason)}` })
+    } finally {
+      setSaving(false)
+      setConfirming(false)
+    }
+  }
+
   const renderResults = () => {
     if (!period) {
       return (
@@ -112,14 +163,29 @@ export default function ApproveMonthlyTripsPage() {
         {summaries.data.length === 0 ? (
           <EmptyState message="No monthly summaries for this month" />
         ) : (
-          <MonthlyTripsTable
-            summaries={summaries.data}
-            isApproved={isApproved}
-            onApprovedChange={handleApprovedChange}
-            canApprove={canApprove}
-            expandedVehicles={expanded}
-            onToggleExpanded={handleToggleExpanded}
-          />
+          <div className="flex flex-col gap-4">
+            {canApprove && (
+              <div className="flex justify-end">
+                <Button
+                  variant="navy"
+                  size="compact"
+                  onClick={requestSave}
+                  disabled={summaries.isLoading || saving || changes.length === 0}
+                  className="whitespace-nowrap"
+                >
+                  Approved &amp; Save Changes
+                </Button>
+              </div>
+            )}
+            <MonthlyTripsTable
+              summaries={summaries.data}
+              isApproved={isApproved}
+              onApprovedChange={handleApprovedChange}
+              canApprove={canApprove}
+              expandedVehicles={expanded}
+              onToggleExpanded={handleToggleExpanded}
+            />
+          </div>
         )}
       </Card>
     )
@@ -127,6 +193,12 @@ export default function ApproveMonthlyTripsPage() {
 
   return (
     <div className="flex w-full flex-col gap-2.5">
+      {flash && (
+        <Alert tone={flash.tone} onDismiss={() => setFlash(null)}>
+          {flash.message}
+        </Alert>
+      )}
+
       <Card aria-label="Search monthly trips" className="flex flex-col gap-[22px]">
         <PageHeader
           title="Approve Monthly Trips"
@@ -148,6 +220,17 @@ export default function ApproveMonthlyTripsPage() {
       {renderResults()}
 
       <LastApprovedMonthsDialog open={lastApprovedOpen} onClose={() => setLastApprovedOpen(false)} />
+
+      <ConfirmDialog
+        open={confirming}
+        title="Approve and save changes?"
+        message={confirmMessage(changes)}
+        confirmLabel="Approve & Save"
+        busy={saving}
+        busyLabel="Saving…"
+        onConfirm={save}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   )
 }

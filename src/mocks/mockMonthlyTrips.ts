@@ -137,21 +137,25 @@ export async function mockSaveMonthlyApproval(
   await mockDelay(signal)
   if (!approver.canApprove) throw new ApiError(403, 'You are not allowed to approve monthly summaries.', null)
 
+  if (request.approvals.length === 0) throw new ApiError(422, 'No approval changes were sent.', null)
+
   const summaries = getStore().get(yearMonOf(year, month)) ?? []
-  const selected = new Set(request.vehicleNos)
   const byVehicle = new Map(summaries.map((summary) => [summary.vehicleNo, summary]))
-  for (const vehicleNo of selected) {
+  const seen = new Set<string>()
+  for (const { vehicleNo } of request.approvals) {
     const summary = byVehicle.get(vehicleNo)
     if (!summary) throw new ApiError(422, `Vehicle ${vehicleNo} has no summary for this month.`, null)
     if (!summary.approvable) throw new ApiError(422, `${vehicleNo}: ${summary.blockReason}`, null)
+    if (seen.has(vehicleNo)) throw new ApiError(422, `Vehicle ${vehicleNo} is listed more than once.`, null)
+    seen.add(vehicleNo)
   }
 
   const today = toIsoDate(new Date())
-  for (const summary of summaries) {
-    const approve = selected.has(summary.vehicleNo)
-    summary.status = approve ? 'APPROVED' : null
-    summary.approvedBy = approve ? approver.serviceNo : null
-    summary.approvedOn = approve ? today : null
+  for (const { vehicleNo, approved } of request.approvals) {
+    const summary = byVehicle.get(vehicleNo)!
+    summary.status = approved ? 'APPROVED' : null
+    summary.approvedBy = approved ? approver.serviceNo : null
+    summary.approvedOn = approved ? today : null
   }
   return summaries.map((summary) => ({ ...summary }))
 }
