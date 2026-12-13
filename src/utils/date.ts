@@ -47,3 +47,14 @@ export const padMonth = (month: number): string => pad(month)
 export const formatSlashDate = (value: string | null): string => (value ? value.slice(0, 10).replace(/-/g, '/') : '—')
 
 export const formatAmount = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(2))
+
+export const toIsoDate = (year: number, monthIndex: number, day: number): string =>
+  `${year}-${pad(monthIndex + 1)}-${pad(day)}`
+
+export const todayIsoDate = (now = new Date()): string => toIsoDate(now.getFullYear(), now.getMonth(), now.getDate())
+
+export const formatDmyDate = (value: string | null): string => {
+  if (!value || !isIsoDate(value)) return ''
+  const [year, month, day] = value.split('-')
+  return `${day}/${month}/${year}`
+}

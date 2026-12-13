@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips and Approve Monthly Trips
+# API contract: Approve Daily Trips, Approve Monthly Trips and Manual Trip Info
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -36,9 +36,10 @@ Vehicles the signed-in user can open on the Approve Daily Trips page.
 {
   "vehicleNo": "TST-1001",
   "costCentre": "CC-TEST-01",
-  "costCentreName": "OPMC_Testville",
+  "costCentreName": "OPMC_Panadura",
   "category": "CAR",
   "owner": "SLT",
+  "hired": false,
   "allocationDate": "2025-03-15"
 }
 ```
@@ -49,6 +50,7 @@ Vehicles the signed-in user can open on the Approve Daily Trips page.
 | `costCentreName` | `VDB_CC.COSTCENTRENAME`, else `VDB_COSTCENTRES.USERSECTION`, else HR API | `null` if not found; the UI then shows `costCentre` |
 | `category` | `VDB_ALLVEHICLES.CATEGORY` | nullable |
 | `owner` | unknown, see open questions | nullable; the UI hides it when `null` |
+| `hired` | unknown, to be confirmed | `true` for hired vehicles. Used by Manual Trip Info: the driver is not required for hired vehicles |
 | `allocationDate` | `VDB_ALLCURALLO.ALLOCATION_STARTDATE` | nullable |
 
 ### `GET /api/daily-trips?vehicleNo={vehicleNo}&month={YYYY-MM}`
@@ -93,9 +95,9 @@ The day summary (same shape as above) plus its trips, sorted by start time. `404
     {
       "tripId": 1,
       "startTime": "08:49:45",
-      "startLocation": "Sample Road, Testville",
+      "startLocation": "Galle Road, Panadura",
       "endTime": "10:02:05",
-      "endLocation": "Demo Junction, Mockford",
+      "endLocation": "Main Street, Kalutara",
       "mileageKm": 12.06,
       "drivingDuration": "00:32:05",
       "approvalStatus": "PENDING",
@@ -324,3 +326,106 @@ Rules the backend must enforce:
 2. **"Already Done" and "Status (True/False)".** What does each column mean? For now "Already Done" shows "Approved" when the month is stored as `APPROVED`, and "Status" shows whether the vehicle can be approved (`approvable`).
 3. **Blocked vehicles.** Can a vehicle with missing mandatory data (for example, "Not all daily journeys for the month are approved for the vehicle") ever be set to YES, or is it always blocked? The UI blocks it for now. Also: can an already approved month be set back to NO?
 4. **"View Last Approved Summary Months".** What should this show (columns, which vehicles, how many months)? For now it lists the latest approved month for each of the user's vehicles.
+
+# Manual Trip Info
+
+Frontend: `src/services/manualTripService.ts`, mock data in `src/mocks/mockManualTrips.ts`. The rules that are not confirmed yet are in `src/config/manualTripConfig.ts`. The general rules at the top of this document apply. The page also uses `GET /api/vehicles/approvable?type=daily` (vehicle list), `GET /api/vehicles/{vehicleNo}` (`hired`), `GET /api/trip-purposes` and `GET /api/employees/{serviceNo}` (driver check).
+
+Manual trips are rows in `RUN_CONSOLIDATED_TRIPINFO` with `ENTRYTYPE = 'MANUAL'` (GPS trips have an empty `ENTRYTYPE`). The table has no ID column, so a trip is identified by `VEHICLENO` + `EVENT_DATE` + `ORDER_NO`.
+
+## Endpoints
+
+### `GET /api/manual-trips?vehicleNo={vehicleNo}`
+
+Manual trips of the vehicle, newest first.
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "eventDate": "2026-10-05",
+    "orderNo": 1,
+    "mileageKm": 23.56,
+    "startLocation": "Galle Road, Panadura",
+    "tripInfo": "Panadura, Kalutara, Beruwala",
+    "purpose": "Field Visit",
+    "driverServiceNo": "880001",
+    "driverName": "Test Driver One",
+    "remarks": null,
+    "approvalStatus": "APPROVED",
+    "approvedBy": "889001",
+    "approvedOn": "2026-10-07",
+    "entryType": "MANUAL"
+  }
+]
+```
+
+- `403` if the user may not see the vehicle, `404` if the vehicle is unknown.
+
+### `POST /api/manual-trips`
+
+Needs the `manualTrips` permission.
+
+```json
+{
+  "vehicleNo": "TST-1001",
+  "eventDate": "2026-12-01",
+  "mileageKm": 12.5,
+  "startLocation": "Galle Road, Panadura",
+  "tripInfo": "Panadura, Kalutara",
+  "purpose": "Field Visit",
+  "driverServiceNo": "880001",
+  "remarks": null
+}
+```
+
+Returns the saved trip (same shape as in the list) with `201` or `200`.
+
+Rules the backend must enforce:
+
+- `403` if the user does not have `manualTrips` or the vehicle is not theirs.
+- `422` if:
+  - `eventDate` is missing or in the future
+  - `mileageKm` is not more than 0, or has more than 3 decimal places (`MILEAGE` is `NUMBER(10,3)`)
+  - `startLocation` or `tripInfo` is longer than 200 characters
+  - `purpose` is not in `RUN_TRIP_PURPOSE`
+  - `remarks` is longer than 100 characters
+  - `driverServiceNo` is missing for a non-hired vehicle, or the HR system doesn't know it
+- Insert with `ENTRYTYPE = 'MANUAL'`, `APPROVAL_STATUS = 'PENDING'` and `ORDER_NO` = the next number for that vehicle and date.
+
+### `DELETE /api/manual-trips/{vehicleNo}/{eventDate}/{orderNo}`
+
+`eventDate` is `YYYY-MM-DD`. Returns `204`.
+
+- `403` if the user does not have `removeTripData` (the executive officer, per the BRD use case diagram).
+- `404` if no manual trip has this key. Only rows with `ENTRYTYPE = 'MANUAL'` may be deleted.
+- `409` if the trip is approved (assumed for now, see open questions).
+
+## Column mapping (`RUN_CONSOLIDATED_TRIPINFO`)
+
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | part of the key |
+| `eventDate` | `EVENT_DATE` | part of the key, `YYYY-MM-DD` |
+| `orderNo` | `ORDER_NO` | part of the key |
+| `mileageKm` | `MILEAGE` | shown as "Run (Km)" / "Total Run (Km)" |
+| `startLocation` | `START_LOCATION` | max 200 characters |
+| `tripInfo` | `END_LOCATION` | to be confirmed. Places separated by commas, max 200 characters |
+| `purpose` | `PURPOSE` | the purpose text from `RUN_TRIP_PURPOSE`, max 50 characters |
+| `remarks` | `COMMENTS` | max 100 characters |
+| `approvalStatus` | `APPROVAL_STATUS` | |
+| `approvedBy` | `APPROVEDBY` | service number |
+| `approvedOn` | `APPROVEDON` | `YYYY-MM-DD` |
+| `entryType` | `ENTRYTYPE` | always `"MANUAL"` here |
+| `driverServiceNo` | not in this table | see open questions. For daily trips the driver is stored per day in `RUN_MILEAGEINFO` |
+| `driverName` | HR system | looked up from `driverServiceNo` |
+
+## Open questions for the backend team and BA
+
+1. **Driver.** Where is the driver of a manual trip stored? `RUN_CONSOLIDATED_TRIPINFO` has no driver column. For daily trips the driver is stored per day in `RUN_MILEAGEINFO`.
+2. **Trip Info.** Is Trip Info stored in `END_LOCATION`?
+3. **Delete.** Who can delete manual trips (the frontend uses `removeTripData`), and can approved trips be deleted (the frontend says no)?
+4. **Purpose.** Is Purpose a list from `RUN_TRIP_PURPOSE` (the frontend uses a list) or free text?
+5. **Driver check.** Does the driver check need a button, or is it enough to check when the field loses focus (the frontend checks on blur)?
+6. **Vehicle list.** Should this page use the same vehicle list as Approve Daily Trips (`/api/vehicles/approvable?type=daily`) or a different one?
+7. **Hired vehicles.** Which column says that a vehicle is hired (`hired` in `GET /api/vehicles/{vehicleNo}`)?
