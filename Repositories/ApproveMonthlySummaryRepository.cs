@@ -58,33 +58,41 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-            SELECT a.VEHICLENO,
-                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
-                   m.APPROVED_KMRUN,
-                   m.NOT_APPROVED_KMRUN,
-                   m.TOTAL_FUEL_PUMPS,
-                   m.TANK_BALANCE_BOM,
-                   m.TOTAL_FUEL_CONSUMED,
-                   m.TANK_BALANCE_EOM,
-                   m.KMPL,
-                   m.APPROVEDBY,
-                   m.APPROVEDON,
-                   m.REMARKS,
-                   m.STATUS,
-                   m.ACTUAL_KMRUN,
-                   m.YEARMON
-            FROM MONICA.VDB_ALLCURALLO a
-            INNER JOIN MONICA.RUN_MONTHLY_SUMMARY m
-                   ON m.APPROVEDBY = a.usersvcno
-                  AND m.SUMMARY_YEAR = :year
-                  AND m.SUMMARY_MONTH = :month
-            WHERE a.STATUS <> 'DISPOSED'
-              AND (:groupId = '0'
-                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
-                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
-                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
-                   OR UPPER(a.EXOFFSVCNO) = UPPER(:userId))
-            ORDER BY a.VEHICLENO
+                            SELECT m.VEHICLENO,
+                            COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                            m.APPROVED_KMRUN,
+                            m.NOT_APPROVED_KMRUN,
+                            m.TOTAL_FUEL_PUMPS,
+                            m.TANK_BALANCE_BOM,
+                            m.TOTAL_FUEL_CONSUMED,
+                            m.TANK_BALANCE_EOM,
+                            m.KMPL,
+                            m.APPROVEDBY,
+                            m.APPROVEDON,
+                            m.REMARKS,
+                            m.STATUS,
+                            m.ACTUAL_KMRUN,
+                            m.YEARMON
+                        FROM MONICA.RUN_MONTHLY_SUMMARY m
+                        JOIN MONICA.VDB_ALLCURALLO a
+                            ON a.VEHICLENO = m.VEHICLENO
+                        WHERE m.SUMMARY_YEAR = :year
+                        AND m.SUMMARY_MONTH = :month
+                        AND a.STATUS <> 'DISPOSED'
+                        AND (
+                            :groupId = '0'
+                            OR EXISTS (
+                                SELECT 1
+                                FROM MONICA.VDB_ALLOCATIONS alloc
+                                WHERE alloc.VEHICLENO = m.VEHICLENO
+                                    AND (
+                                        UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                                        OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                                        OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
+                                    )
+                            )
+                        )
+                        ORDER BY m.VEHICLENO
             """;
 
         command.Parameters.Add("year", OracleDbType.Int32).Value = year;
