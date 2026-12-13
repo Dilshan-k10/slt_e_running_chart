@@ -55,9 +55,9 @@ public class ApproveMonthlySummaryController(
             await service.SaveApprovalsAsync(user, request, cancellationToken);
             return NoContent();
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {

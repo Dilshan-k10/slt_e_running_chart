@@ -74,8 +74,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                    m.ACTUAL_KMRUN,
                    m.YEARMON
             FROM MONICA.VDB_ALLCURALLO a
-            LEFT JOIN MONICA.RUN_MONTHLY_SUMMARY m
-                   ON m.VEHICLENO = a.VEHICLENO
+            INNER JOIN MONICA.RUN_MONTHLY_SUMMARY m
+                   ON m.APPROVEDBY = a.usersvcno
                   AND m.SUMMARY_YEAR = :year
                   AND m.SUMMARY_MONTH = :month
             WHERE a.STATUS <> 'DISPOSED'
