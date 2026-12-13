@@ -1,4 +1,4 @@
-import sltMark from '../../assets/slt-logo-sidebar-mark.svg'
+import SltLogo from '../ui/SltLogo'
 import ShieldIcon from '../ui/icons/ShieldIcon'
 
 const FEATURES = ['Daily & monthly trip approval', 'Fuel reconciliation', 'Running chart reports']
@@ -15,8 +15,8 @@ export default function LoginBrandPanel() {
       <div aria-hidden="true" className="mt-[84px] hidden h-px bg-white/15 md:block" />
 
       <div className="flex items-center gap-4 md:mt-4 md:block">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 md:size-[58px]">
-          <img src={sltMark} alt="SLT-MOBITEL" className="h-auto w-8 md:w-9" />
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 md:size-16">
+          <SltLogo className="h-7 md:h-8" />
         </div>
         <div className="min-w-0">
           <p className="font-jakarta text-base leading-tight font-bold md:mt-[18px] md:text-[18px]">
