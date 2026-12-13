@@ -48,7 +48,7 @@
   --text-shadow-glow: 0 0 10px rgb(80 183 72 / 0.8);
 
   --spacing-sidebar: 254px;
-  --spacing-topbar: 70px;
+  --spacing-topbar: 51px;
 }
 
 @utility scrollbar-none {
