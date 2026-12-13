@@ -108,7 +108,7 @@
   overflow-wrap: break-word;
 }
 
-/* Short landscape phones: keep this breakpoint in sync with fluid.css. */
+/* Keep this breakpoint in sync with the matching one in fluid.css. */
 @media (max-height: 500px) and (orientation: landscape) {
   .label {
     position: absolute;
