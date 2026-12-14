@@ -34,8 +34,8 @@ public record MonthlySummaryResponseDto(
 public record MonthlySummaryApprovalDecisionDto(
     string VehicleNo,
     bool Approved,
-    string? Remarks = null
-    );
+    string? Remarks = null,
+    decimal? ActualKmRun = null);
 
 public record SaveMonthlySummaryApprovalRequest(
     int Year,
@@ -52,4 +52,3 @@ public record MonthlySummaryHistoryDto(
     decimal TotalFuelConsumed,
     DateTime? LastApprovedOn,
     string? LastApprovedBy);
-

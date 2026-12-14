@@ -12,12 +12,7 @@ public class ApproveMonthlySummaryService(
     {
         string? userId = null;
 
-        if (environment.IsDevelopment())
-        {
-            userId = configuration["LocalTesting:UserId"];
-        }
-
-        if (string.IsNullOrWhiteSpace(userId) && httpContext.Request.Headers.TryGetValue("X-User-Id", out var headerUserId))
+        if (httpContext.Request.Headers.TryGetValue("X-User-Id", out var headerUserId))
         {
             userId = headerUserId.ToString();
         }
@@ -25,6 +20,11 @@ public class ApproveMonthlySummaryService(
         if (string.IsNullOrWhiteSpace(userId) && httpContext.User.Identity?.IsAuthenticated == true)
         {
             userId = httpContext.User.Identity.Name;
+        }
+
+        if (string.IsNullOrWhiteSpace(userId) && environment.IsDevelopment())
+        {
+            userId = configuration["LocalTesting:UserId"];
         }
 
         if (string.IsNullOrWhiteSpace(userId))
@@ -39,6 +39,21 @@ public class ApproveMonthlySummaryService(
         int month,
         CancellationToken cancellationToken) =>
         repository.GetMonthlySummaryAsync(user, year, month, cancellationToken);
+
+    public Task<MonthlySummaryItemDto?> GetVehicleMonthlySummaryAsync(
+        CurrentUserDto user,
+        string vehicleNo,
+        int year,
+        int month,
+        CancellationToken cancellationToken) =>
+        repository.GetVehicleMonthlySummaryAsync(user, vehicleNo, year, month, cancellationToken);
+
+    public Task<List<MonthlySummaryItemDto>> GetVehicleMonthlySummariesAsync(
+        CurrentUserDto user,
+        string vehicleNo,
+        bool approvedOnly,
+        CancellationToken cancellationToken) =>
+        repository.GetVehicleMonthlySummariesAsync(user, vehicleNo, approvedOnly, cancellationToken);
 
     public Task SaveApprovalsAsync(
         CurrentUserDto user,

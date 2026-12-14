@@ -5,6 +5,9 @@ namespace slt_e_running_chart.Repositories;
 
 public class ApproveMonthlySummaryRepository(IConfiguration configuration)
 {
+    private const decimal MinActualKmRun = 0m;
+    private const decimal MaxActualKmRun = 99999.99m;
+
     private OracleConnection CreateConnection() =>
         new(configuration.GetConnectionString("Oracle")
             ?? throw new InvalidOperationException("Oracle connection string is not configured."));
@@ -58,41 +61,45 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-                            SELECT m.VEHICLENO,
-                            COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
-                            m.APPROVED_KMRUN,
-                            m.NOT_APPROVED_KMRUN,
-                            m.TOTAL_FUEL_PUMPS,
-                            m.TANK_BALANCE_BOM,
-                            m.TOTAL_FUEL_CONSUMED,
-                            m.TANK_BALANCE_EOM,
-                            m.KMPL,
-                            m.APPROVEDBY,
-                            m.APPROVEDON,
-                            m.REMARKS,
-                            m.STATUS,
-                            m.ACTUAL_KMRUN,
-                            m.YEARMON
-                        FROM MONICA.RUN_MONTHLY_SUMMARY m
-                        JOIN MONICA.VDB_ALLCURALLO a
-                            ON a.VEHICLENO = m.VEHICLENO
-                        WHERE m.SUMMARY_YEAR = :year
-                        AND m.SUMMARY_MONTH = :month
-                        AND a.STATUS <> 'DISPOSED'
+            SELECT m.VEHICLENO,
+                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                   m.APPROVED_KMRUN,
+                   m.NOT_APPROVED_KMRUN,
+                   m.TOTAL_FUEL_PUMPS,
+                   m.TANK_BALANCE_BOM,
+                   m.TOTAL_FUEL_CONSUMED,
+                   m.TANK_BALANCE_EOM,
+                   m.KMPL,
+                   m.APPROVEDBY,
+                   m.APPROVEDON,
+                   m.REMARKS,
+                   m.STATUS,
+                   m.ACTUAL_KMRUN,
+                   m.YEARMON
+            FROM MONICA.RUN_MONTHLY_SUMMARY m
+            JOIN MONICA.VDB_ALLCURALLO a
+                ON a.VEHICLENO = m.VEHICLENO
+            WHERE m.SUMMARY_YEAR = :year
+              AND m.SUMMARY_MONTH = :month
+              AND a.STATUS <> 'DISPOSED'
+              AND (
+                  :groupId = '0'
+                  OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
+                  OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM MONICA.VDB_ALLOCATIONS alloc
+                      WHERE alloc.VEHICLENO = m.VEHICLENO
                         AND (
-                            :groupId = '0'
-                            OR EXISTS (
-                                SELECT 1
-                                FROM MONICA.VDB_ALLOCATIONS alloc
-                                WHERE alloc.VEHICLENO = m.VEHICLENO
-                                    AND (
-                                        UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
-                                        OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
-                                        OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
-                                    )
-                            )
+                            UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
                         )
-                        ORDER BY m.VEHICLENO
+                  )
+              )
+            ORDER BY m.VEHICLENO
             """;
 
         command.Parameters.Add("year", OracleDbType.Int32).Value = year;
@@ -106,29 +113,156 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            decimal? GetDec(int idx) => reader.IsDBNull(idx) ? null : reader.GetDecimal(idx);
-            string? GetStr(int idx) => reader.IsDBNull(idx) ? null : reader.GetString(idx);
+            items.Add(MapMonthlySummaryItem(reader, year, month, defaultYearMon));
+        }
 
-            var status = GetStr(12);
-            items.Add(new MonthlySummaryItemDto(
-                reader.GetString(0),
-                GetStr(1),
-                year,
-                month,
-                GetStr(14) ?? defaultYearMon,
-                GetDec(2),
-                GetDec(3),
-                GetDec(13),
-                GetDec(4),
-                GetDec(5),
-                GetDec(6),
-                GetDec(7),
-                GetDec(8),
-                status,
-                string.Equals(status, "APPROVED", StringComparison.OrdinalIgnoreCase),
-                GetStr(11),
-                GetStr(9),
-                reader.IsDBNull(10) ? null : reader.GetDateTime(10)));
+        return items;
+    }
+
+    public async Task<MonthlySummaryItemDto?> GetVehicleMonthlySummaryAsync(
+        CurrentUserDto user,
+        string vehicleNo,
+        int year,
+        int month,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(vehicleNo))
+            return null;
+
+        var normalizedVehicleNo = vehicleNo.Trim().ToUpperInvariant();
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = connection.CreateCommand();
+        command.BindByName = true;
+        command.CommandText = """
+            SELECT m.VEHICLENO,
+                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                   m.APPROVED_KMRUN,
+                   m.NOT_APPROVED_KMRUN,
+                   m.TOTAL_FUEL_PUMPS,
+                   m.TANK_BALANCE_BOM,
+                   m.TOTAL_FUEL_CONSUMED,
+                   m.TANK_BALANCE_EOM,
+                   m.KMPL,
+                   m.APPROVEDBY,
+                   m.APPROVEDON,
+                   m.REMARKS,
+                   m.STATUS,
+                   m.ACTUAL_KMRUN,
+                   m.YEARMON
+            FROM MONICA.RUN_MONTHLY_SUMMARY m
+            JOIN MONICA.VDB_ALLCURALLO a
+                ON a.VEHICLENO = m.VEHICLENO
+            WHERE UPPER(m.VEHICLENO) = :vehicleNo
+              AND m.SUMMARY_YEAR = :year
+              AND m.SUMMARY_MONTH = :month
+              AND a.STATUS <> 'DISPOSED'
+              AND (
+                  :groupId = '0'
+                  OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
+                  OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM MONICA.VDB_ALLOCATIONS alloc
+                      WHERE alloc.VEHICLENO = m.VEHICLENO
+                        AND (
+                            UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
+                        )
+                  )
+              )
+            """;
+
+        command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
+        command.Parameters.Add("year", OracleDbType.Int32).Value = year;
+        command.Parameters.Add("month", OracleDbType.Int32).Value = month;
+        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
+
+        var defaultYearMon = $"{month:D2}";
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        return await reader.ReadAsync(cancellationToken)
+            ? MapMonthlySummaryItem(reader, year, month, defaultYearMon)
+            : null;
+    }
+
+    public async Task<List<MonthlySummaryItemDto>> GetVehicleMonthlySummariesAsync(
+        CurrentUserDto user,
+        string vehicleNo,
+        bool approvedOnly,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(vehicleNo))
+            return [];
+
+        var normalizedVehicleNo = vehicleNo.Trim().ToUpperInvariant();
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = connection.CreateCommand();
+        command.BindByName = true;
+        command.CommandText = """
+            SELECT m.VEHICLENO,
+                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                   m.APPROVED_KMRUN,
+                   m.NOT_APPROVED_KMRUN,
+                   m.TOTAL_FUEL_PUMPS,
+                   m.TANK_BALANCE_BOM,
+                   m.TOTAL_FUEL_CONSUMED,
+                   m.TANK_BALANCE_EOM,
+                   m.KMPL,
+                   m.APPROVEDBY,
+                   m.APPROVEDON,
+                   m.REMARKS,
+                   m.STATUS,
+                   m.ACTUAL_KMRUN,
+                   m.YEARMON,
+                   m.SUMMARY_YEAR,
+                   m.SUMMARY_MONTH
+            FROM MONICA.RUN_MONTHLY_SUMMARY m
+            JOIN MONICA.VDB_ALLCURALLO a
+                ON a.VEHICLENO = m.VEHICLENO
+            WHERE UPPER(m.VEHICLENO) = :vehicleNo
+              AND a.STATUS <> 'DISPOSED'
+              AND (:approvedOnly = 0 OR UPPER(NVL(m.STATUS, '')) = 'APPROVED')
+              AND (
+                  :groupId = '0'
+                  OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
+                  OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM MONICA.VDB_ALLOCATIONS alloc
+                      WHERE alloc.VEHICLENO = m.VEHICLENO
+                        AND (
+                            UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
+                        )
+                  )
+              )
+            ORDER BY m.SUMMARY_YEAR DESC, m.SUMMARY_MONTH DESC
+            """;
+
+        command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
+        command.Parameters.Add("approvedOnly", OracleDbType.Int32).Value = approvedOnly ? 1 : 0;
+        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
+
+        var items = new List<MonthlySummaryItemDto>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var y = Convert.ToInt32(reader.GetValue(15));
+            var m = Convert.ToInt32(reader.GetValue(16));
+            items.Add(MapMonthlySummaryItem(reader, y, m, $"{y:D4}-{m:D2}"));
         }
 
         return items;
@@ -148,9 +282,19 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         if (distinctDecisions.Count == 0)
             throw new InvalidOperationException("At least one vehicle decision is required.");
 
+        foreach (var decision in distinctDecisions)
+        {
+            if (decision.ActualKmRun is < MinActualKmRun or > MaxActualKmRun)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(decision.ActualKmRun),
+                    $"Actual km run for {decision.VehicleNo} must be between {MinActualKmRun} and {MaxActualKmRun}.");
+            }
+        }
+
         await using var connection = CreateConnection();
         await connection.OpenAsync(cancellationToken);
-        using var transaction = connection.BeginTransaction();
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         try
         {
@@ -160,16 +304,28 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             await using (var authCmd = connection.CreateCommand())
             {
                 authCmd.BindByName = true;
-                authCmd.Transaction = transaction;
+                authCmd.Transaction = (OracleTransaction)transaction;
                 authCmd.CommandText = """
-                    SELECT VEHICLENO, VEHICLETYPE
-                    FROM MONICA.VDB_ALLCURALLO
-                    WHERE STATUS <> 'DISPOSED'
-                      AND (:groupId = '0'
-                           OR UPPER(RC_APPR1_SVCNO) = UPPER(:userId)
-                           OR UPPER(RC_APPR2_SVCNO) = UPPER(:userId)
-                           OR UPPER(LEVEL1_VIEWER) = UPPER(:userId)
-                           OR UPPER(EXOFFSVCNO) = UPPER(:userId))
+                    SELECT a.VEHICLENO, a.VEHICLETYPE
+                    FROM MONICA.VDB_ALLCURALLO a
+                    WHERE a.STATUS <> 'DISPOSED'
+                      AND (
+                          :groupId = '0'
+                          OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
+                          OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
+                          OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
+                          OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
+                          OR EXISTS (
+                              SELECT 1
+                              FROM MONICA.VDB_ALLOCATIONS alloc
+                              WHERE alloc.VEHICLENO = a.VEHICLENO
+                                AND (
+                                    UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                                    OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                                    OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
+                                )
+                          )
+                      )
                     """;
                 authCmd.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
                 authCmd.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
@@ -177,13 +333,13 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 await using var reader = await authCmd.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
                 {
-                    var vNo = reader.GetString(0).Trim();
+                    var vNo = reader.GetString(0).Trim().ToUpperInvariant();
                     authorizedVehicles.Add(vNo);
                     vehicleTypes[vNo] = reader.IsDBNull(1) ? null : reader.GetString(1);
                 }
             }
 
-            if (distinctDecisions.Any(d => !authorizedVehicles.Contains(d.VehicleNo.Trim())))
+            if (distinctDecisions.Any(d => !authorizedVehicles.Contains(d.VehicleNo.Trim().ToUpperInvariant())))
                 throw new UnauthorizedAccessException("One or more vehicles are not assigned to the current user.");
 
             var yearMon = $"{request.Year:D4}-{request.Month:D2}";
@@ -194,9 +350,38 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 var vNo = decision.VehicleNo.Trim().ToUpperInvariant();
                 var vType = vehicleTypes.GetValueOrDefault(vNo);
 
+                if (decision.Approved)
+                {
+                    await using var checkCmd = connection.CreateCommand();
+                    checkCmd.BindByName = true;
+                    checkCmd.Transaction = (OracleTransaction)transaction;
+                    checkCmd.CommandText = """
+                        SELECT REMARKS
+                        FROM MONICA.RUN_MONTHLY_SUMMARY
+                        WHERE VEHICLENO = :vehicleNo
+                          AND SUMMARY_YEAR = :year
+                          AND SUMMARY_MONTH = :month
+                        """;
+                    checkCmd.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = vNo;
+                    checkCmd.Parameters.Add("year", OracleDbType.Int32).Value = request.Year;
+                    checkCmd.Parameters.Add("month", OracleDbType.Int32).Value = request.Month;
+
+                    var existingRemarksObj = await checkCmd.ExecuteScalarAsync(cancellationToken);
+                    var existingRemarks = existingRemarksObj is null or DBNull
+                        ? null
+                        : Convert.ToString(existingRemarksObj);
+
+                    if (!string.IsNullOrWhiteSpace(existingRemarks) &&
+                        existingRemarks.Contains("Not all daily journeys", StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidOperationException(
+                            $"Vehicle {vNo} cannot be approved because not all daily journeys for {yearMon} are approved.");
+                    }
+                }
+
                 await using var upsertCmd = connection.CreateCommand();
                 upsertCmd.BindByName = true;
-                upsertCmd.Transaction = transaction;
+                upsertCmd.Transaction = (OracleTransaction)transaction;
                 upsertCmd.CommandText = """
                     MERGE INTO MONICA.RUN_MONTHLY_SUMMARY tgt
                     USING (
@@ -213,6 +398,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                     WHEN MATCHED THEN
                         UPDATE SET
                             tgt.STATUS = :status,
+                            tgt.ACTUAL_KMRUN = COALESCE(:actualKmRun, tgt.ACTUAL_KMRUN),
                             tgt.APPROVEDBY = :approvedBy,
                             tgt.APPROVEDON = :approvedOn,
                             tgt.REMARKS = COALESCE(:remarks, tgt.REMARKS),
@@ -220,11 +406,11 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                     WHEN NOT MATCHED THEN
                         INSERT (
                             VEHICLENO, VEHICLETYPE, SUMMARY_YEAR, SUMMARY_MONTH, YEARMON,
-                            STATUS, APPROVEDBY, APPROVEDON, REMARKS
+                            ACTUAL_KMRUN, STATUS, APPROVEDBY, APPROVEDON, REMARKS
                         )
                         VALUES (
                             :vehicleNo, :vehicleType, :year, :month, :yearMon,
-                            :status, :approvedBy, :approvedOn, :remarks
+                            :actualKmRun, :status, :approvedBy, :approvedOn, :remarks
                         )
                     """;
 
@@ -233,6 +419,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 upsertCmd.Parameters.Add("year", OracleDbType.Int32).Value = request.Year;
                 upsertCmd.Parameters.Add("month", OracleDbType.Int32).Value = request.Month;
                 upsertCmd.Parameters.Add("yearMon", OracleDbType.Varchar2).Value = yearMon;
+                upsertCmd.Parameters.Add("actualKmRun", OracleDbType.Decimal).Value =
+                    decision.ActualKmRun.HasValue ? decision.ActualKmRun.Value : DBNull.Value;
                 upsertCmd.Parameters.Add("status", OracleDbType.Varchar2).Value = decision.Approved ? "APPROVED" : "PENDING";
                 upsertCmd.Parameters.Add("approvedBy", OracleDbType.Varchar2).Value =
                     decision.Approved ? (object?)user.UserId ?? DBNull.Value : DBNull.Value;
@@ -244,11 +432,11 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 await upsertCmd.ExecuteNonQueryAsync(cancellationToken);
             }
 
-            transaction.Commit();
+            await transaction.CommitAsync(cancellationToken);
         }
         catch
         {
-            try { transaction.Rollback(); } catch { }
+            try { await transaction.RollbackAsync(cancellationToken); } catch { }
             throw;
         }
     }
@@ -268,18 +456,30 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                    MAX(COALESCE(m.YEARMON, TO_CHAR(m.SUMMARY_YEAR, 'FM0000') || '-' || TO_CHAR(m.SUMMARY_MONTH, 'FM00'))) AS YEARMON,
                    COUNT(*) AS TOTAL_RECORDS,
                    SUM(CASE WHEN UPPER(NVL(m.STATUS, '')) = 'APPROVED' THEN 1 ELSE 0 END) AS APPROVED_COUNT,
-                   NVL(SUM(CASE WHEN UPPER(NVL(m.STATUS, '')) = 'APPROVED' THEN m.APPROVED_KMRUN ELSE 0 END), 0) AS TOTAL_APPROVED_KMRUN,
+                   NVL(SUM(CASE WHEN UPPER(NVL(m.STATUS, '')) = 'APPROVED' THEN COALESCE(m.ACTUAL_KMRUN, m.APPROVED_KMRUN) ELSE 0 END), 0) AS TOTAL_APPROVED_KMRUN,
                    NVL(SUM(m.TOTAL_FUEL_CONSUMED), 0) AS TOTAL_FUEL_CONSUMED,
                    MAX(m.APPROVEDON) AS LAST_APPROVED_ON,
                    MAX(m.APPROVEDBY) KEEP (DENSE_RANK LAST ORDER BY m.APPROVEDON NULLS FIRST) AS LAST_APPROVED_BY
             FROM MONICA.RUN_MONTHLY_SUMMARY m
             JOIN MONICA.VDB_ALLCURALLO a ON a.VEHICLENO = m.VEHICLENO
             WHERE a.STATUS <> 'DISPOSED'
-              AND (:groupId = '0'
-                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
-                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
-                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
-                   OR UPPER(a.EXOFFSVCNO) = UPPER(:userId))
+              AND (
+                  :groupId = '0'
+                  OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
+                  OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
+                  OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
+                  OR EXISTS (
+                      SELECT 1
+                      FROM MONICA.VDB_ALLOCATIONS alloc
+                      WHERE alloc.VEHICLENO = m.VEHICLENO
+                        AND (
+                            UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
+                            OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
+                        )
+                  )
+              )
             GROUP BY m.SUMMARY_YEAR, m.SUMMARY_MONTH
             ORDER BY m.SUMMARY_YEAR DESC, m.SUMMARY_MONTH DESC
             """;
@@ -306,5 +506,36 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         }
 
         return list;
+    }
+
+    private static MonthlySummaryItemDto MapMonthlySummaryItem(
+        OracleDataReader reader,
+        int year,
+        int month,
+        string defaultYearMon)
+    {
+        decimal? GetDec(int idx) => reader.IsDBNull(idx) ? null : reader.GetDecimal(idx);
+        string? GetStr(int idx) => reader.IsDBNull(idx) ? null : reader.GetString(idx);
+
+        var status = GetStr(12);
+        return new MonthlySummaryItemDto(
+            reader.GetString(0),
+            GetStr(1),
+            year,
+            month,
+            GetStr(14) ?? defaultYearMon,
+            GetDec(2),
+            GetDec(3),
+            GetDec(13),
+            GetDec(4),
+            GetDec(5),
+            GetDec(6),
+            GetDec(7),
+            GetDec(8),
+            status,
+            string.Equals(status, "APPROVED", StringComparison.OrdinalIgnoreCase),
+            GetStr(11),
+            GetStr(9),
+            reader.IsDBNull(10) ? null : reader.GetDateTime(10));
     }
 }
