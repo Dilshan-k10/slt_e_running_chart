@@ -40,7 +40,7 @@ The websuite UI remains an ASP.NET Web Forms application in `legacy-webforms/`. 
 2. In Visual Studio, choose **File > Open > Web Site...**, select `legacy-webforms/`, then run it with IIS Express.
 3. Sign in through the websuite. It calls the API at `http://localhost:5129`, configured by `AuthApiBaseUrl` in `legacy-webforms/Web.config`.
 
-The websuite currently permits `SUPER_ADMIN` and `ADMIN` roles. Its legacy data pages also require local Oracle connection strings in `legacy-webforms/Web.config`; do not commit credentials.
+The websuite currently permits `SUPER_ADMIN` and `ADMIN` roles. Its data pages use the local Oracle connection string in `legacy-webforms/Web.Local.config`; do not commit credentials.
 
 ## Authentication
 
@@ -59,3 +59,5 @@ The password stored in `USERS.PASSWORD_HASH` must use the ASP.NET Core Identity 
 | --- | --- | --- |
 | GET | `/api/v1/health` | Check that the API is running |
 | GET | `/weatherforecast` | Sample forecast endpoint |
+
+The previous `dev-backend` README also listed `/api/v1/lookups/fuel-types`. That route is not implemented in the current API yet.
