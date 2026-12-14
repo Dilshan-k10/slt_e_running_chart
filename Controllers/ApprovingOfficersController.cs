@@ -15,4 +15,14 @@ public class ApprovingOfficersController(MonthlySummaryRepository repository, Mo
         if (userId is null) return Unauthorized();
         return Ok(await repository.GetApproversAsync(userId, cancellationToken));
     }
+
+    [HttpGet("all-vehicles")]
+    public async Task<IActionResult> GetAllVehicles(CancellationToken cancellationToken)
+    {
+        var userId = service.GetUserId(HttpContext);
+        if (userId is null) return Unauthorized();
+        var group = await service.GetGroupAsync(userId, cancellationToken);
+        if (group != "0") return StatusCode(StatusCodes.Status403Forbidden);
+        return Ok(await repository.GetAllVehicleApproversAsync(cancellationToken));
+    }
 }

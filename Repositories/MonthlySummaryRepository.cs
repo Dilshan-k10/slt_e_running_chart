@@ -44,6 +44,29 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
         return result;
     }
 
+    public async Task<List<ApprovingOfficerDto>> GetAllVehicleApproversAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = factory.Create();
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT v.VEHICLENO, a.RC_APPR1_SVCNO, a.RC_APPR1_NAME, a.RC_APPR2_SVCNO,
+                   a.RC_APPR2_NAME, a.EXOFFSVCNO, a.EXOFFNAME
+            FROM MONICA.VDB_ALLVEHICLES v
+            LEFT JOIN MONICA.VDB_ALLOCATIONS a
+              ON a.VEHICLENO = v.VEHICLENO AND a.ALLOCATION_ENDDATE IS NULL
+            ORDER BY v.VEHICLENO, a.ALLOCATION_STARTDATE DESC, a.ALCODE
+            """;
+        var result = new List<ApprovingOfficerDto>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            string? Text(int index) => reader.IsDBNull(index) ? null : reader.GetString(index);
+            result.Add(new ApprovingOfficerDto(reader.GetString(0), Text(1), Text(2), Text(3), Text(4), Text(5), Text(6)));
+        }
+        return result;
+    }
+
     public async Task<List<RemovalVehicleDto>> GetRemovalVehiclesAsync(string userId, string group, CancellationToken cancellationToken)
     {
         await using var connection = factory.Create();
