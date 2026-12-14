@@ -33,5 +33,8 @@ The API runs at `http://localhost:5180`.
 
 | Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `http://localhost:5180/api/v1/health` | Check that the API is running |
-| GET | `http://localhost:5180/api/v1/lookups/fuel-types` | Read fuel types from Oracle |
+
+| GET | `http://localhost:5129/api/monthly-summary/` |
+| GET | `http://localhost:5129/api/monthly-summary/history` |
+
+
