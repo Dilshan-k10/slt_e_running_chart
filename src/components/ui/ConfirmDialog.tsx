@@ -11,6 +11,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string
   confirmVariant?: ButtonVariant
   busy?: boolean
+  busyLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
@@ -23,6 +24,7 @@ export default function ConfirmDialog({
   cancelLabel = 'Cancel',
   confirmVariant = 'navy',
   busy = false,
+  busyLabel = 'Saving…',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -38,7 +40,7 @@ export default function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button variant={confirmVariant} onClick={onConfirm} disabled={busy} aria-busy={busy}>
-            {busy ? 'Saving…' : confirmLabel}
+            {busy ? busyLabel : confirmLabel}
           </Button>
         </>
       }

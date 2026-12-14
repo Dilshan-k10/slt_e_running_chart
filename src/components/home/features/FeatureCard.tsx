@@ -5,7 +5,6 @@ import styles from './FeatureCard.module.css'
 
 interface FeatureCardProps {
   feature: Feature
-  /** Position in the strip; staggers the fly-in and shine delays. */
   index: number
 }
 

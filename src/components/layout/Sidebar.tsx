@@ -3,6 +3,7 @@ import { filterNavItemsForUser, sidebarMenu } from '../../config/sidebarMenu'
 import { useCurrentUserContext } from '../../context/currentUserContext'
 import { useAuth } from '../../auth/authContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useScrollEdges } from '../../hooks/useScrollEdges'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import IconTile from '../ui/IconTile'
@@ -24,6 +25,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
   const { user } = useCurrentUserContext()
   const { signOut } = useAuth()
   const menuItems = useMemo(() => filterNavItemsForUser(sidebarMenu, user), [user])
+  const { ref: menuRef, canScrollUp, canScrollDown } = useScrollEdges<HTMLElement>()
 
   useEffect(() => {
     if (!isDrawerOpen) return
@@ -63,7 +65,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           open ? 'translate-x-0 shadow-2xl lg:shadow-none' : '-translate-x-full',
         ].join(' ')}
       >
-        <div className="pt-10 pl-3.5 lg:pt-[62px]">
+        <div className="pt-10 pl-3.5 lg:pt-6">
           <SidebarBrand />
           <IconButton
             ref={closeButtonRef}
@@ -74,21 +76,35 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           />
         </div>
 
-        <nav className="scrollbar-none flex-1 overflow-y-auto pt-6 pr-[34px] pb-6 lg:pt-[51px]">
-          <ul className="flex list-none flex-col gap-2 pl-0">
-            {menuItems.map((item) => (
-              <li key={item.label}>
-                {item.type === 'group' ? (
-                  <SidebarGroup label={item.label} items={item.children} onNavigate={onClose} />
-                ) : (
-                  <SidebarItem to={item.path} label={item.label} onNavigate={onClose} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="relative mt-3 min-h-0 flex-1">
+          <nav ref={menuRef} className="scrollbar-none h-full overflow-y-auto pt-5 pr-[34px] pb-6">
+            <ul className="flex list-none flex-col gap-2 pl-0">
+              {menuItems.map((item) => (
+                <li key={item.label}>
+                  {item.type === 'group' ? (
+                    <SidebarGroup label={item.label} items={item.children} onNavigate={onClose} />
+                  ) : (
+                    <SidebarItem to={item.path} label={item.label} onNavigate={onClose} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-8 bg-linear-to-b from-sidebar to-transparent transition-opacity duration-150 ${
+              canScrollUp ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-sidebar to-transparent transition-opacity duration-150 ${
+              canScrollDown ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </div>
 
-        <div className="pb-[21px]">
+        <div>
           <Button
             variant="ghost"
             align="start"

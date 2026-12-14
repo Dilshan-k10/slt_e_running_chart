@@ -6,12 +6,9 @@
   pointer-events: none;
 }
 
-/*
- * The image is 12px larger than the screen on every side so the
- * parallax shift (max ±9px × ±5px) never reveals an edge.
- */
 .image {
   position: absolute;
+  /* Larger than the screen so the parallax shift never shows an empty edge. */
   inset: -12px;
   width: calc(100% + 24px);
   height: calc(100% + 24px);
@@ -45,10 +42,6 @@
     linear-gradient(0deg, rgb(var(--shade-rgb) / 0.35), transparent 30%);
 }
 
-/*
- * Mobile: the image stays full-screen behind everything, so the text
- * (top) and cards (bottom) both sit on the photo. Darken top and bottom.
- */
 @media (max-width: 860px) {
   .image {
     object-position: 70% 60%;

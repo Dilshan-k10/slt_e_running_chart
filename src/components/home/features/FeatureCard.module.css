@@ -1,17 +1,3 @@
-/*
- * Glass feature card. All sizes come from fluid.css (--card-*, --fs-card).
- *
- * Fill-mode is `backwards`, not `both`: the last `cin` frame is
- * transform: none, and a filled animation would block the hover lift.
- *
- * After-settle loops (start at --w, once every card has landed):
- *   - wav: cards rise and fall in a wave. Uses the `translate` property,
- *     so it stacks with the fly-in and the hover lift (both `transform`).
- *   - ::before: a light beam orbits the border (conic-gradient, @property).
- *   - .icon: breathes (scale + green glow).
- * Reduced motion: global.css turns every animation off, so none of these
- * loops run and the beam stays at opacity 0.
- */
 @property --beam-angle {
   syntax: '<angle>';
   inherits: false;
@@ -123,11 +109,7 @@
   overflow-wrap: break-word;
 }
 
-/*
- * Very short landscape phones: icons only. The label stays in the
- * accessibility tree (visually hidden); the card's title shows it on hover.
- * Keep this query in sync with the matching block in fluid.css.
- */
+/* Keep this breakpoint in sync with the matching one in fluid.css. */
 @media (max-height: 500px) and (orientation: landscape) {
   .label {
     position: absolute;

@@ -10,12 +10,18 @@ export const OVERLAY_DURATION_MS = 1500
 
 export const DASHBOARD_SEGMENTS = {
   dailyTrips: 'approve-running-chart/daily-trips',
+  monthlyTrips: 'approve-running-chart/monthly-trips',
   helpVehicleTripDetails: 'help/vehicle-trip-details',
+  helpMonthlySummary: 'help/monthly-summary',
 } as const
 
 export const DAILY_TRIPS_PATH = dashboardPath(DASHBOARD_SEGMENTS.dailyTrips)
 
+export const MONTHLY_TRIPS_PATH = dashboardPath(DASHBOARD_SEGMENTS.monthlyTrips)
+
 export const HELP_VEHICLE_TRIP_DETAILS_PATH = dashboardPath(DASHBOARD_SEGMENTS.helpVehicleTripDetails)
+
+export const HELP_MONTHLY_SUMMARY_PATH = dashboardPath(DASHBOARD_SEGMENTS.helpMonthlySummary)
 
 export const dailyTripsPath = (query?: { vehicleNo: string; month: string }) =>
   query ? `${DAILY_TRIPS_PATH}?${new URLSearchParams(query)}` : DAILY_TRIPS_PATH

@@ -17,7 +17,7 @@ export const sidebarMenu: NavItem[] = [
     label: 'Approve Running Chart',
     children: [
       link('Approve Daily Trips', DASHBOARD_SEGMENTS.dailyTrips, 'approveDailyTrips', 'removeTripData'),
-      link('Approve Monthly Trips', 'approve-running-chart/monthly-trips', 'approveMonthlyTrips'),
+      link('Approve Monthly Trips', DASHBOARD_SEGMENTS.monthlyTrips, 'approveMonthlyTrips', 'removeMonthlySummary'),
       link('Manual Trip Info', 'approve-running-chart/manual-trip-info', 'manualTrips'),
       link('Approving Officers', 'approve-running-chart/approving-officers', 'viewApprovingOfficers'),
       link('Remove Monthly Summary', 'approve-running-chart/remove-monthly-summary', 'removeMonthlySummary'),
@@ -52,7 +52,7 @@ export const sidebarMenu: NavItem[] = [
       link('Process Summary', 'help/process-summary', 'viewHelp'),
       link('Vehicle Trip Details', DASHBOARD_SEGMENTS.helpVehicleTripDetails, 'viewHelp'),
       link('Fuel Pumps', 'help/fuel-pumps', 'viewHelp'),
-      link('Monthly Summary', 'help/monthly-summary', 'viewHelp'),
+      link('Monthly Summary', DASHBOARD_SEGMENTS.helpMonthlySummary, 'viewHelp'),
       link('Restart e-Running Chart process after a Lapse', 'help/restart-after-lapse', 'viewHelp'),
     ],
   },

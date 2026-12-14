@@ -5,6 +5,7 @@ export interface ToggleSwitchProps {
   offLabel?: string
   disabled?: boolean
   'aria-label': string
+  'aria-describedby'?: string
 }
 
 export default function ToggleSwitch({
@@ -14,6 +15,7 @@ export default function ToggleSwitch({
   offLabel = 'NO',
   disabled = false,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
 }: ToggleSwitchProps) {
   return (
     <button
@@ -21,6 +23,7 @@ export default function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={[

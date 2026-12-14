@@ -1,6 +1,6 @@
-# API contract: Approve Daily Trips
+# API contract: Approve Daily Trips and Approve Monthly Trips
 
-Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`) that follows this contract.
+Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
 ## General rules
 
@@ -192,3 +192,144 @@ What the old database holds:
 4. **Locked.** Confirm when a day becomes `locked`. The frontend assumes: once the monthly summary for that vehicle and month is approved (`RUN_MONTHLY_SUMMARY`).
 5. **Day totals when trips are disapproved.** Should `RUN_MILEAGEINFO.MILEAGE` / `DRIVING_DURATION` include only approved trips, or all trips?
 6. **Purpose ID.** `RUN_TRIP_PURPOSE` has no key, so the purpose text is used as `id`. Add a real ID column if purposes can be renamed.
+
+---
+
+# Approve Monthly Trips
+
+Page: `/dashboard/approve-running-chart/monthly-trips`. Open to users with `approveMonthlyTrips` (can change the YES/NO toggles) or `removeMonthlySummary` (view-only). The same [general rules](#general-rules) apply.
+
+## Endpoints
+
+### `GET /api/monthly-summaries?year={yyyy}&month={1-12}`
+
+One summary per vehicle of the signed-in user for that month, sorted by `vehicleNo`. Returns `[]` when there is nothing for the month.
+
+- For an approved month, return the stored `RUN_MONTHLY_SUMMARY` row.
+- For a month that is not approved yet there is no row, so calculate the summary (same fields) from the month's daily data, with `status: null`, `approvedBy: null`, `approvedOn: null`.
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "vehicleType": "Owned",
+    "actualKmRun": 562.14,
+    "approvedKmRun": 550.9,
+    "notApprovedKmRun": 11.24,
+    "totalFuelPumps": 61,
+    "tankBalanceBom": 10,
+    "totalFuelConsumed": 57.99,
+    "tankBalanceEom": 13.01,
+    "kmpl": 9.5,
+    "approvedBy": "990004",
+    "approvedOn": "2026-10-03",
+    "summaryYear": 2026,
+    "summaryMonth": 9,
+    "yearMon": "2026-09",
+    "remarks": "Monthly summary checked",
+    "status": "APPROVED",
+    "approvable": true,
+    "blockReason": null
+  },
+  {
+    "vehicleNo": "TST-1002",
+    "vehicleType": "Hired",
+    "actualKmRun": 1320.04,
+    "approvedKmRun": 1082.43,
+    "notApprovedKmRun": 237.61,
+    "totalFuelPumps": 120,
+    "tankBalanceBom": 12,
+    "totalFuelConsumed": 113.94,
+    "tankBalanceEom": 18.06,
+    "kmpl": 9.5,
+    "approvedBy": null,
+    "approvedOn": null,
+    "summaryYear": 2026,
+    "summaryMonth": 11,
+    "yearMon": "2026-11",
+    "remarks": null,
+    "status": null,
+    "approvable": false,
+    "blockReason": "Not all daily journeys for the month are approved for the vehicle"
+  }
+]
+```
+
+- `approvable`: `false` when mandatory data is missing (for example, not every daily journey of the month is approved, or the end-of-month tank balance is missing). The UI disables the YES toggle and shows `blockReason` in Remarks and as a tooltip.
+- `blockReason`: required when `approvable` is `false`, otherwise `null`. At most 100 characters (it is shown in the Remarks column).
+
+### `GET /api/monthly-summaries/last-approved`
+
+The latest approved month for each of the user's vehicles. Shown in the "View Last Approved Summary Months" dialog.
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "vehicleType": "Owned",
+    "summaryYear": 2026,
+    "summaryMonth": 10,
+    "yearMon": "2026-10",
+    "approvedBy": "990004",
+    "approvedOn": "2026-11-03"
+  }
+]
+```
+
+### `POST /api/monthly-summaries/{year}/{month}/approval`
+
+Called by the "Approved & Save Changes" button after the user confirms. The request lists only the vehicles whose YES/NO toggle the user changed; vehicles that are not listed keep their current state. `approved: false` sets an approved vehicle back to not approved (see open question 4). Blocked vehicles (`approvable: false`) are never sent by the UI.
+
+Request:
+
+```json
+{
+  "approvals": [
+    { "vehicleNo": "TST-1001", "approved": true },
+    { "vehicleNo": "TST-2001", "approved": true },
+    { "vehicleNo": "TST-3002", "approved": false }
+  ]
+}
+```
+
+Response `200`: the month's summaries after saving (same shape as `GET /api/monthly-summaries`).
+
+Rules the backend must enforce:
+
+- `403` if the user does not have `approveMonthlyTrips` or the vehicle is not theirs.
+- `422` if `approvals` is empty, a vehicle is listed more than once, a listed vehicle has no summary for the month, or a listed vehicle has `approvable: false`.
+- `approved: true`: insert or update the `RUN_MONTHLY_SUMMARY` row with `STATUS = 'APPROVED'`, `APPROVEDBY` = the user's service number and `APPROVEDON` = today.
+- `approved: false`: the vehicle's month is no longer approved, so the next `GET` returns it with `status: null`, `approvedBy: null` and `approvedOn: null`. How to store this (delete the row, or keep it with another `STATUS`) depends on open question 4.
+- Apply all changes in one transaction: if one vehicle fails, save none.
+
+## Column mapping (`RUN_MONTHLY_SUMMARY`)
+
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | |
+| `vehicleType` | `VEHICLETYPE` | nullable |
+| `actualKmRun` | `ACTUAL_KMRUN` | |
+| `approvedKmRun` | `APPROVED_KMRUN` | |
+| `notApprovedKmRun` | `NOT_APPROVED_KMRUN` | |
+| `totalFuelPumps` | `TOTAL_FUEL_PUMPS` | shown as "Total Fuel Pumped" in the table |
+| `tankBalanceBom` | `TANK_BALANCE_BOM` | |
+| `totalFuelConsumed` | `TOTAL_FUEL_CONSUMED` | |
+| `tankBalanceEom` | `TANK_BALANCE_EOM` | |
+| `kmpl` | `KMPL` | one decimal |
+| `approvedBy` | `APPROVEDBY` | service number |
+| `approvedOn` | `APPROVEDON` | `YYYY-MM-DD` |
+| `summaryYear` | `SUMMARY_YEAR` | |
+| `summaryMonth` | `SUMMARY_MONTH` | 1–12 |
+| `yearMon` | `YEARMON` | `YYYY-MM` |
+| `remarks` | `REMARKS` | max 100 characters |
+| `status` | `STATUS` | only `'APPROVED'` exists; `null` when no row is stored yet. Shown as "Already Done" ("Approved") |
+| `approvable` | — | calculated by the backend. Shown as "Status" (True/False) for now |
+| `blockReason` | — | calculated by the backend |
+
+## Open questions for the BA
+
+1. **Saving.** The design has no save button. The frontend added an "Approved & Save Changes" button at the top right of the results table (only for users with `approveMonthlyTrips`, and only when there are results). It saves every changed toggle of the month at once after a confirmation. Confirm this is the intended flow.
+2. **"Already Done" and "Status (True/False)".** What does each column mean? For now "Already Done" shows "Approved" when the month is stored as `APPROVED`, and "Status" shows whether the vehicle can be approved (`approvable`).
+3. **Blocked vehicles.** Can a vehicle with missing mandatory data (for example, "Not all daily journeys for the month are approved for the vehicle") ever be set to YES, or is it always blocked? The UI blocks it for now.
+4. **Setting an approved month back to NO.** Can an already approved month be set back to not approved? The UI allows it for now and sends `approved: false`. If yes, should the `RUN_MONTHLY_SUMMARY` row be deleted or kept with another `STATUS`?
+5. **"View Last Approved Summary Months".** What should this show (columns, which vehicles, how many months)? For now it lists the latest approved month for each of the user's vehicles.

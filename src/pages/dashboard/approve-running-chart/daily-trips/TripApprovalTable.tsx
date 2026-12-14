@@ -56,22 +56,26 @@ export default function TripApprovalTable({
         value={sharedPurpose}
         onChange={(value) => onPurposeChangeAll(value || null)}
         options={purposeOptions}
-        placeholder=""
+        placeholder="Set for all"
         disabled={!canEdit}
+        clearable
+        clearLabel="Clear purpose for all trips"
         className="w-28 normal-case"
       />
     ),
     cell: (trip) => (
       <Select
         size="sm"
-        aria-label={`Purpose of trip starting ${trip.startTime}`}
+        aria-label={`Purpose of trip starting at ${trip.startTime}`}
         value={drafts[trip.tripId].purposeId ?? ''}
         onChange={(value) => onPurposeChange(trip.tripId, value || null)}
         options={purposeOptions}
-        placeholder=""
+        placeholder="Select purpose"
         disabled={!canEdit}
+        clearable
+        clearLabel={`Clear purpose of trip starting ${trip.startTime}`}
         invalid={purposeMissing.includes(trip.tripId)}
-        className="w-28"
+        className="w-34"
       />
     ),
   }

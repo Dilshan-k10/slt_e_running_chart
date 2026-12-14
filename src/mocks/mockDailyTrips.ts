@@ -11,6 +11,7 @@ import type {
   VehicleInfo,
 } from '../types/dailyTrip'
 import { dayStatusAfterSave, tripStatusAfterSave } from '../utils/approvalStatus'
+import { mockDelay } from './mockDelay'
 
 interface MockVehicle {
   info: VehicleInfo
@@ -79,7 +80,6 @@ const LOCATIONS = [
 
 const MONTHS_OF_DATA = 3
 const NORMAL_HOURS = { startSeconds: 7 * 3600, endSeconds: 19 * 3600 }
-const MOCK_DELAY_MS = 350
 
 function seededRandom(seed: string): () => number {
   let state = 0
@@ -196,17 +196,6 @@ const getStore = () => {
   return store
 }
 
-function delay(signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'))
-    const timer = setTimeout(resolve, MOCK_DELAY_MS)
-    signal?.addEventListener('abort', () => {
-      clearTimeout(timer)
-      reject(new DOMException('Aborted', 'AbortError'))
-    })
-  })
-}
-
 const findVehicle = (vehicleNo: string) => {
   const vehicle = VEHICLES.find((candidate) => candidate.info.vehicleNo === vehicleNo)
   if (!vehicle) throw new ApiError(404, `Vehicle ${vehicleNo} was not found.`, null)
@@ -214,7 +203,7 @@ const findVehicle = (vehicleNo: string) => {
 }
 
 export async function mockGetApprovableVehicles(userCanApprove: boolean, signal?: AbortSignal): Promise<ApprovableVehicle[]> {
-  await delay(signal)
+  await mockDelay(signal)
   return VEHICLES.map((vehicle) => ({
     vehicleNo: vehicle.info.vehicleNo,
     canApprove: vehicle.canApprove && userCanApprove,
@@ -222,12 +211,12 @@ export async function mockGetApprovableVehicles(userCanApprove: boolean, signal?
 }
 
 export async function mockGetVehicleInfo(vehicleNo: string, signal?: AbortSignal): Promise<VehicleInfo> {
-  await delay(signal)
+  await mockDelay(signal)
   return { ...findVehicle(vehicleNo).info }
 }
 
 export async function mockGetDailyTrips(vehicleNo: string, month: string, signal?: AbortSignal): Promise<DailyTripSummary[]> {
-  await delay(signal)
+  await mockDelay(signal)
   findVehicle(vehicleNo)
   return [...getStore().values()]
     .filter(({ summary }) => summary.vehicleNo === vehicleNo && summary.eventDate.startsWith(`${month}-`))
@@ -236,7 +225,7 @@ export async function mockGetDailyTrips(vehicleNo: string, month: string, signal
 }
 
 export async function mockGetTripsForDay(vehicleNo: string, date: string, signal?: AbortSignal): Promise<DayTrips> {
-  await delay(signal)
+  await mockDelay(signal)
   findVehicle(vehicleNo)
   const day = getStore().get(`${vehicleNo}|${date}`)
   if (!day) throw new ApiError(404, `No trips found for ${vehicleNo} on ${date}.`, null)
@@ -244,12 +233,12 @@ export async function mockGetTripsForDay(vehicleNo: string, date: string, signal
 }
 
 export async function mockGetTripPurposes(signal?: AbortSignal): Promise<TripPurpose[]> {
-  await delay(signal)
+  await mockDelay(signal)
   return PURPOSES.map((purpose) => ({ ...purpose }))
 }
 
 export async function mockGetEmployee(serviceNo: string, signal?: AbortSignal): Promise<Employee> {
-  await delay(signal)
+  await mockDelay(signal)
   const name = DRIVERS[serviceNo]
   if (!name) throw new ApiError(404, `No employee found with service number ${serviceNo}.`, null)
   return { serviceNo, name }
@@ -262,7 +251,7 @@ export async function mockSaveDailyApproval(
   approver: { serviceNo: string; canApprove: boolean },
   signal?: AbortSignal,
 ): Promise<DailyTripSummary> {
-  await delay(signal)
+  await mockDelay(signal)
   const vehicle = findVehicle(vehicleNo)
   if (!vehicle.canApprove || !approver.canApprove) {
     throw new ApiError(403, 'You are not allowed to approve trips for this vehicle.', null)

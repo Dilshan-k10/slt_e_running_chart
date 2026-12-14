@@ -1,5 +1,20 @@
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
 const pad = (value: number) => String(value).padStart(2, '0')
 
 function parseIsoDate(value: string): Date | null {
@@ -26,3 +41,9 @@ export const monthOf = (isoDate: string): string => isoDate.slice(0, 7)
 export const formatIsoDate = (value: string | null): string => (value ? value.slice(0, 10) : '—')
 
 export const formatKm = (value: number): string => value.toFixed(2)
+
+export const padMonth = (month: number): string => pad(month)
+
+export const formatSlashDate = (value: string | null): string => (value ? value.slice(0, 10).replace(/-/g, '/') : '—')
+
+export const formatAmount = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(2))
