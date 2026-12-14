@@ -26,9 +26,10 @@ const VEHICLES: MockVehicle[] = [
     info: {
       vehicleNo: 'TST-1001',
       costCentre: 'CC-TEST-01',
-      costCentreName: 'OPMC_Testville',
+      costCentreName: 'OPMC_Panadura',
       category: 'CAR',
       owner: 'SLT',
+      hired: false,
       allocationDate: '2025-03-15',
     },
   },
@@ -38,9 +39,10 @@ const VEHICLES: MockVehicle[] = [
     info: {
       vehicleNo: 'TST-1002',
       costCentre: 'CC-TEST-02',
-      costCentreName: 'OPMC_Mockford',
+      costCentreName: 'OPMC_Kandy',
       category: 'CRANE',
       owner: null,
+      hired: false,
       allocationDate: '2024-11-02',
     },
   },
@@ -50,9 +52,10 @@ const VEHICLES: MockVehicle[] = [
     info: {
       vehicleNo: 'TST-2001',
       costCentre: 'CC-TEST-03',
-      costCentreName: 'RTOM_Sampletown',
+      costCentreName: 'RTOM_Gampaha',
       category: 'VAN',
       owner: 'HIRED',
+      hired: true,
       allocationDate: '2026-01-20',
     },
   },
@@ -69,13 +72,13 @@ const PURPOSES: TripPurpose[] = ['Official Duty', 'Field Visit', 'Fault Repair',
 )
 
 const LOCATIONS = [
-  'Sample Road, Testville',
-  'Demo Junction, Mockford',
-  'Placeholder Lane, Fakegama',
-  'Test Depot, Exampleton',
-  'Dummy Street, Sampletown',
-  'Mock Exchange, Testpura',
-  'Example Avenue, Demowatta',
+  'Galle Road, Panadura',
+  'Main Street, Kalutara',
+  'Galle Road, Moratuwa',
+  'High Level Road, Nugegoda',
+  'Kandy Road, Kadawatha',
+  'Negombo Road, Ja-Ela',
+  'Avissawella Road, Kaduwela',
 ]
 
 const MONTHS_OF_DATA = 3
@@ -201,6 +204,11 @@ const findVehicle = (vehicleNo: string) => {
   if (!vehicle) throw new ApiError(404, `Vehicle ${vehicleNo} was not found.`, null)
   return vehicle
 }
+
+export const mockFindVehicleInfo = (vehicleNo: string): VehicleInfo | null =>
+  VEHICLES.find((candidate) => candidate.info.vehicleNo === vehicleNo)?.info ?? null
+
+export const mockDriverName = (serviceNo: string): string | null => DRIVERS[serviceNo] ?? null
 
 export async function mockGetApprovableVehicles(userCanApprove: boolean, signal?: AbortSignal): Promise<ApprovableVehicle[]> {
   await mockDelay(signal)

@@ -34,7 +34,7 @@ function DashboardShell() {
           userSlot={<CurrentUserSlot user={user} isLoading={isLoading} error={error} tone="dark" compact="mobile" />}
         />
         <TopBar user={user} isLoading={isLoading} error={error} />
-        <main className="flex-1 overflow-y-auto bg-content-bg p-4 sm:p-6 lg:pt-[23px] lg:pr-[35px] lg:pb-[35px] lg:pl-[42px]">
+        <main className="flex-1 overflow-y-auto bg-content-bg p-4 sm:p-6 sm:pt-5 lg:pt-[18px] lg:pr-[35px] lg:pb-[35px] lg:pl-[42px]">
           <Outlet />
         </main>
       </div>

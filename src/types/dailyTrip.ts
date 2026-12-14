@@ -13,6 +13,7 @@ export interface VehicleInfo {
   costCentreName: string | null
   category: string | null
   owner: string | null
+  hired: boolean
   allocationDate: string | null
 }
 

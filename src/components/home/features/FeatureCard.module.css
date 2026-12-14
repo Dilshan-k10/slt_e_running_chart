@@ -36,7 +36,6 @@
   will-change: transform, opacity, translate;
 }
 
-/* Light beam orbiting the border: a conic gradient masked to a 1.5px ring */
 .card::before {
   --beam-angle: calc(var(--i, 0) * 60deg);
 

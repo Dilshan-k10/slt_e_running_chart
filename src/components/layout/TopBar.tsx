@@ -9,7 +9,7 @@ export interface TopBarProps {
 
 export default function TopBar({ user, isLoading, error }: TopBarProps) {
   return (
-    <header className="hidden h-topbar shrink-0 items-center justify-end bg-content-bg pr-[35px] pl-[42px] lg:flex">
+    <header className="hidden h-topbar shrink-0 items-start justify-end bg-content-bg pt-[19px] pr-[35px] pl-[42px] lg:flex">
       <CurrentUserSlot user={user} isLoading={isLoading} error={error} />
     </header>
   )

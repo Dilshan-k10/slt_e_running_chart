@@ -37,18 +37,7 @@ button {
   color: inherit;
 }
 
-/*
- * Shared entrance keyframes. CSS Modules rename bare animation names
- * per module, so reference these with global() — no leading colon:
- *   animation: global(slide-in) var(--d-slide) var(--ease-out) both;
- * (A plain `animation: slide-in …` silently breaks; `:global(...)` inside
- * a property value is a build error.) Keyframes used by one component
- * only can live in that component's module with a plain name.
- *
- * Convention: use fill-mode `both` and do NOT set opacity: 0 on the
- * element itself. The `from` frame hides it during the delay, and if the
- * animation is removed (reduced motion) the element is simply visible.
- */
+/* Shared animations: reference them as global(name) inside CSS Modules. */
 @keyframes fade-in {
   from {
     opacity: 0;
