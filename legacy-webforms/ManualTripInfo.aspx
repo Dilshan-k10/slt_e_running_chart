@@ -262,10 +262,10 @@
     </div>
 
     <asp:SqlDataSource ID="DetViewDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
         DeleteCommand="DELETE FROM RUN_MILEAGEINFO WHERE VEHICLENO = :VEHICLENO AND EVENT_DATE = :EVENT_DATE" 
         InsertCommand="INSERT INTO RUN_MILEAGEINFO (VEHICLENO, EVENT_DATE, MILEAGE, APPROVAL_STATUS, APPROVEDBY, APPROVEDON, DRIVER_SVCNO, DRIVER_NAME, REMARKS, ENTRYTYPE) VALUES (:VEHICLENO, :EVENT_DATE, :MILEAGE, :APPROVAL_STATUS, :APPROVEDBY, :APPROVEDON, :DRIVER_SVCNO, :DRIVER_NAME, :REMARKS, :ENTRYTYPE)" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT * FROM RUN_MILEAGEINFO WHERE (VEHICLENO = :VEHICLENO) AND (EVENT_DATE = :EVENT_DATE)">
         <DeleteParameters>
             <asp:Parameter Name="VEHICLENO" Type="String" />
@@ -302,8 +302,8 @@
         </UpdateParameters>--%>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="GridDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, EVENT_DATE, MILEAGE, ENTRYTYPE FROM RUN_MILEAGEINFO WHERE (VEHICLENO = :VEHICLENO) AND (ENTRYTYPE = :ENTRYTYPE) ORDER BY EVENT_DATE DESC">
         <SelectParameters>
             <asp:Parameter DefaultValue="MANUAL" Name="ENTRYTYPE" Type="String" />
@@ -318,8 +318,8 @@
     <asp:HiddenField ID="hdeventdate" runat="server" />
 
     <asp:SqlDataSource ID="PurposeDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT PURPOSE, ORDERNO FROM RUN_TRIP_PURPOSE ORDER BY PURPOSE">
     </asp:SqlDataSource>
 

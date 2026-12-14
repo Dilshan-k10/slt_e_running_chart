@@ -79,7 +79,22 @@
         //Send the email -- uncomment following in production
         SmtpClient smtp = new SmtpClient();
         smtp.Host = System.Configuration.ConfigurationManager.AppSettings["mailServer"].ToString();
-        smtp.Send(mm);
+        smtp.Timeout = 5000;
+        try
+        {
+            smtp.Send(mm);
+        }
+        catch (SmtpException emailException)
+        {
+            System.Diagnostics.Trace.TraceError(
+                "Failed to send the ASP.NET error notification: {0}",
+                emailException);
+        }
+        finally
+        {
+            mm.Dispose();
+            smtp.Dispose();
+        }
     }
      
 </script>

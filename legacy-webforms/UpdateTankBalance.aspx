@@ -163,10 +163,10 @@
     <asp:HiddenField ID="loginuser" runat="server" />
 
     <asp:SqlDataSource ID="DetViewDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
         DeleteCommand="DELETE FROM RUN_TANKBALANCE WHERE VEHICLENO = :VEHICLENO" 
         InsertCommand="INSERT INTO RUN_TANKBALANCE (VEHICLENO, ASAT_DATE, BALANCE_LITERS, UPDATEDBY, UPDATEDON) VALUES (:VEHICLENO, :ASAT_DATE, :BALANCE_LITERS, :UPDATEDBY, :UPDATEDON)" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, ASAT_DATE, BALANCE_LITERS, UPDATEDBY, UPDATEDON FROM RUN_TANKBALANCE WHERE VEHICLENO = :VEHICLENO" 
         UpdateCommand="UPDATE RUN_TANKBALANCE SET ASAT_DATE = :ASAT_DATE, BALANCE_LITERS = :BALANCE_LITERS, UPDATEDBY = :UPDATEDBY, UPDATEDON = :UPDATEDON WHERE VEHICLENO = :VEHICLENO" OnInserting="DetViewDS_Inserting" OnUpdating="DetViewDS_Updating">
         <DeleteParameters>

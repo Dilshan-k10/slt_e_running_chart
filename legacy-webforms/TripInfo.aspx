@@ -146,8 +146,8 @@
     <asp:HiddenField ID="apprvstatus" runat="server" />
 
     <asp:SqlDataSource ID="GridDS" runat="server"
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>"
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>"
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, EVENT_DATE, START_TIME, START_LOCATION, END_TIME, END_LOCATION, ROUND(MILEAGE,2) AS MILEAGE, DRIVING_DURATION, ORDER_NO, APPROVAL_STATUS, START_LOCATION_LATITUDE, START_LOCATION_LONGITUDE, END_LOCATION_LATITUDE, END_LOCATION_LONGITUDE, PURPOSE FROM RUN_CONSOLIDATED_TRIPINFO WHERE (VEHICLENO = :VEHICLENO) AND (EVENT_DATE = :EVENT_DATE) AND (MILEAGE > 0) ORDER BY START_TIME" EnableCaching="False">
         <SelectParameters>
             <asp:ControlParameter ControlID="txtvehicleno" Name="VEHICLENO" PropertyName="Text" Type="String" />
@@ -156,8 +156,8 @@
     </asp:SqlDataSource>
 
     <asp:SqlDataSource ID="PurposeDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT PURPOSE, ORDERNO FROM RUN_TRIP_PURPOSE ORDER BY PURPOSE">
     </asp:SqlDataSource>
 

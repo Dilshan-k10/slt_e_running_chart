@@ -16,6 +16,7 @@
 .env.*
 !.env.example
 **/appsettings.Local.json
+legacy-webforms/Web.Local.config
 
 # Local database backups
 *.[dD][mM][pP]

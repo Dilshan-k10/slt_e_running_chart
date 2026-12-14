@@ -223,8 +223,8 @@
 
 
     <asp:SqlDataSource ID="GridDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT RECID, VEHICLENO, PUMPED_LITERS, PUMPED_VALUE, PUMPED_ON, INFO_SOURCE FROM RUN_FUELPUMPINFO WHERE (VEHICLENO = :VEHICLENO) ORDER BY PUMPED_ON DESC">
         <SelectParameters>
             <asp:ControlParameter ControlID="ddlsearchby" Name="VEHICLENO" PropertyName="SelectedValue" Type="String" />
@@ -232,10 +232,10 @@
     </asp:SqlDataSource>
 
     <asp:SqlDataSource ID="DetViewDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
         DeleteCommand="DELETE FROM RUN_FUELPUMPINFO WHERE RECID = :RECID" 
         InsertCommand="INSERT INTO RUN_FUELPUMPINFO (VEHICLENO, PUMPED_LITERS, PUMPED_VALUE, FUEL_TYPE, PUMPED_ON, INFO_SOURCE, UPDATEDBY, UPDATEDON, INVOICENO, FUEL_SUPPLIER, RECID) VALUES (:VEHICLENO, :PUMPED_LITERS, :PUMPED_VALUE, :FUEL_TYPE, :PUMPED_ON, :INFO_SOURCE, :UPDATEDBY, :UPDATEDON, UPPER(:INVOICENO), UPPER(:FUEL_SUPPLIER), :RECID)" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT * FROM RUN_FUELPUMPINFO WHERE (RECID = :RECID)" 
         UpdateCommand="UPDATE RUN_FUELPUMPINFO SET UPDATEDBY = :UPDATEDBY, UPDATEDON = :UPDATEDON, INVOICENO = :INVOICENO, FUEL_SUPPLIER = :FUEL_SUPPLIER WHERE RECID = :RECID" 
         OnInserting="DetViewDS_Inserting" OnUpdating="DetViewDS_Updating">

@@ -27,13 +27,19 @@ public class Routines
     {
         if (myConnection.State == ConnectionState.Closed)
         {
-            ConnectionStringSettings connectionString =
+            ConnectionStringSettings configuredConnection =
                 ConfigurationManager.ConnectionStrings["ConnOracle"];
-            if (connectionString == null)
+            string connectionString = configuredConnection == null
+                ? null
+                : configuredConnection.ConnectionString;
+            if (String.IsNullOrWhiteSpace(connectionString))
+                connectionString = ConfigurationManager.AppSettings["OracleConnectionString"];
+
+            if (String.IsNullOrWhiteSpace(connectionString))
                 throw new ConfigurationErrorsException(
                     "The Oracle connection string 'ConnOracle' is not configured.");
 
-            myConnection.ConnectionString = connectionString.ConnectionString;
+            myConnection.ConnectionString = connectionString;
             myConnection.Open();
         }
         return true;

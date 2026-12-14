@@ -60,7 +60,7 @@
         </SelectParameters>
     </asp:SqlDataSource>--%>
 
-    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ ConnectionStrings:ConnOracle %>" ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ AppSettings:OracleConnectionString %>" ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, TO_CHAR(EVENT_DATE,'DD/MM/YYYY') AS EVENT_DATE, DRIVING_DURATION, MILEAGE, APPROVAL_STATUS FROM RUN_MILEAGEINFO WHERE (VEHICLENO = :VEHICLENO) ORDER BY EVENT_DATE DESC">
         <SelectParameters>
             <asp:ControlParameter ControlID="ddlvehicleno" Name="VEHICLENO" PropertyName="SelectedValue" Type="String" />

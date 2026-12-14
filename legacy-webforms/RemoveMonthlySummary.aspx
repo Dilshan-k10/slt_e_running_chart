@@ -57,7 +57,7 @@
         </div>
     </div>
 
-    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ ConnectionStrings:ConnOracle %>" ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>"
+    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ AppSettings:OracleConnectionString %>" ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, APPROVED_KMRUN, SUMMARY_YEAR, SUMMARY_MONTH, APPROVEDBY, APPROVEDON, YEARMON FROM RUN_MONTHLY_SUMMARY WHERE (VEHICLENO = :VEHICLENO) ORDER BY YEARMON DESC">
         <SelectParameters>
             <asp:ControlParameter ControlID="ddlsearchby" Name="VEHICLENO" PropertyName="SelectedValue" Type="String" />

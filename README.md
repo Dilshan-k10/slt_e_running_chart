@@ -3,7 +3,7 @@
 ## Requirements
 
 - .NET 10 SDK.
-- Visual Studio with ASP.NET and web development support for the legacy site.
+- Visual Studio with .NET Framework 4.8 and IIS Express support for the Web Forms website.
 - Oracle Database with the imported `MONICA` schema.
 
 ## Setup
@@ -14,9 +14,15 @@ From the repository root, configure the Oracle connection string as a local user
 dotnet user-secrets set "ConnectionStrings:Oracle" "<your Oracle connection string>" --project .\slt_e_running_chart.csproj
 ```
 
-Set the allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when calling the API from a separate frontend. Do not commit credentials.
+For the Web Forms data pages, place the same connection string in the ignored local file `legacy-webforms/Web.Local.config`:
 
-The checked-in legacy Web Forms configuration leaves AD and Oracle credentials empty. Configure them locally as needed. Geocoding keys are read from the `GoogleMapsApiKey` and `MapQuestApiKey` app settings. Do not commit real credential values.
+```xml
+<appSettings>
+  <add key="OracleConnectionString" value="YOUR_ORACLE_CONNECTION_STRING" />
+</appSettings>
+```
+
+Set the allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when calling the API from a separate frontend. Do not commit credentials.
 
 Run the API from the repository root:
 
@@ -26,11 +32,15 @@ dotnet run --project .\slt_e_running_chart.csproj --launch-profile http
 
 The API listens at `http://localhost:5129`.
 
-## Run the existing website
+## Run the websuite
 
-The original ASP.NET Web Forms site is preserved in `legacy-webforms/` and targets .NET Framework 4.8. In Visual Studio, use **File > Open > Web Site...**, select that folder, then run it with IIS Express.
+The websuite UI remains an ASP.NET Web Forms application in `legacy-webforms/`. Its login page is C# code-behind that sends credentials to the C# API.
 
-Start the API first using the command above. The website's login form calls the API at `http://localhost:5129`, configured by `AuthApiBaseUrl` in `legacy-webforms/Web.config`.
+1. In Visual Studio, open `slt_e_running_chart.csproj`, select the `http` launch profile, and start the API. The API needs the Oracle connection string configured above.
+2. In Visual Studio, choose **File > Open > Web Site...**, select `legacy-webforms/`, then run it with IIS Express.
+3. Sign in through the websuite. It calls the API at `http://localhost:5129`, configured by `AuthApiBaseUrl` in `legacy-webforms/Web.config`.
+
+The websuite currently permits `SUPER_ADMIN` and `ADMIN` roles. Its legacy data pages also require local Oracle connection strings in `legacy-webforms/Web.config`; do not commit credentials.
 
 ## Authentication
 

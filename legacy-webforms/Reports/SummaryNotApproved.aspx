@@ -58,8 +58,8 @@
     <asp:HiddenField ID="loginuser" runat="server" />
 
     <asp:SqlDataSource ID="RegionsDS" runat="server" 
-        ConnectionString="<%$ ConnectionStrings:ConnOracle %>" 
-        ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+        ConnectionString="<%$ AppSettings:OracleConnectionString %>"
+        ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT REGION, RPAD(REGION, 10, '-') || REGION_HEAD_NAME AS REGION_TEXT FROM RUN_REGIONS ORDER BY REGION">
     </asp:SqlDataSource>
 </asp:Content>

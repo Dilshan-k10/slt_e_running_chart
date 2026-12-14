@@ -107,7 +107,7 @@
     </asp:Timer>--%>
     
     
-    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ ConnectionStrings:ConnOracle %>" ProviderName="<%$ ConnectionStrings:ConnOracle.ProviderName %>" 
+    <asp:SqlDataSource ID="GridDS" runat="server" ConnectionString="<%$ AppSettings:OracleConnectionString %>" ProviderName="System.Data.OracleClient"
         SelectCommand="SELECT VEHICLENO, EVENT_DATE, EVENT_DATE || ' | ' || TO_CHAR(EVENT_DATE, 'DAY') AS EVENT_DATE_NAME, TO_CHAR(EVENT_DATE,'DD/MM/YYYY') AS EVENT_DATE_CHAR, DRIVING_DURATION, ROUND(MILEAGE,2) AS MILEAGE, APPROVAL_STATUS FROM RUN_MILEAGEINFO WHERE (VEHICLENO = :VEHICLENO) AND (MILEAGE > 0) AND (EXTRACT(YEAR FROM EVENT_DATE) >= 2020) ORDER BY EVENT_DATE DESC">
         <SelectParameters>
             <asp:ControlParameter ControlID="ddlsearchby" Name="VEHICLENO" PropertyName="SelectedValue" Type="String" />

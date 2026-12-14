@@ -10,9 +10,12 @@ public sealed class AuthUserRepository(IConfiguration configuration)
         string username,
         CancellationToken cancellationToken = default)
     {
-        var connectionString = configuration.GetConnectionString("Oracle")
-            ?? throw new InvalidOperationException(
+        var connectionString = configuration.GetConnectionString("Oracle");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
                 "Connection string 'Oracle' is not configured. Set ConnectionStrings:Oracle.");
+        }
 
         const string sql = """
             SELECT u.USER_ID,
