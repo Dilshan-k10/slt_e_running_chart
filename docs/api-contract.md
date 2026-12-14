@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips, Approve Monthly Trips and Manual Trip Info
+# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info and Approving Officers
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -429,3 +429,48 @@ Rules the backend must enforce:
 5. **Driver check.** Does the driver check need a button, or is it enough to check when the field loses focus (the frontend checks on blur)?
 6. **Vehicle list.** Should this page use the same vehicle list as Approve Daily Trips (`/api/vehicles/approvable?type=daily`) or a different one?
 7. **Hired vehicles.** Which column says that a vehicle is hired (`hired` in `GET /api/vehicles/{vehicleNo}`)?
+
+# Approving Officers
+
+Frontend: `src/services/approvingOfficerService.ts`, mock data in `src/mocks/mockApprovingOfficers.ts`. The general rules at the top of this document apply. Every user with `viewApprovingOfficers` can open the page (BRD SCR-05, use case "View Approving Officers").
+
+## Endpoints
+
+### `GET /api/vehicles/approving-officers`
+
+Returns the daily approving officer, monthly approving officer and executive officer of each vehicle the current user is linked to (as an approving officer, executive officer or viewer). Super users get all vehicles. The backend decides which vehicles to return; the frontend shows the list as it is. An empty list shows "No vehicles assigned to you".
+
+An officer that is not set is `null` (the frontend shows "Not assigned").
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "dailyOfficer": { "serviceNo": "990003", "name": "Mr. T.D. Approver" },
+    "monthlyOfficer": { "serviceNo": "990004", "name": "Mr. T.M. Approver" },
+    "executiveOfficer": { "serviceNo": "990005", "name": "Mr. T.E. Officer" }
+  },
+  {
+    "vehicleNo": "TST-2001",
+    "dailyOfficer": { "serviceNo": "889101", "name": "Ms. T.O. Approver" },
+    "monthlyOfficer": null,
+    "executiveOfficer": { "serviceNo": "990005", "name": "Mr. T.E. Officer" }
+  }
+]
+```
+
+## Column mapping (`VDB_ALLCURALLO`)
+
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | |
+| `dailyOfficer.serviceNo` | `RC_APPR1_SVCNO` | `dailyOfficer` is `null` when this is empty |
+| `dailyOfficer.name` | `RC_APPR1_NAME` | |
+| `monthlyOfficer.serviceNo` | `RC_APPR2_SVCNO` | `monthlyOfficer` is `null` when this is empty |
+| `monthlyOfficer.name` | `RC_APPR2_NAME` | |
+| `executiveOfficer.serviceNo` | `EXOFFSVCNO` | `executiveOfficer` is `null` when this is empty |
+| `executiveOfficer.name` | `EXOFFNAME` | |
+
+## Open questions for the BA
+
+1. **Officer functions.** The first note says all three officers can do any function. Does that mean a daily approving officer can also approve monthly summaries for that vehicle, and a monthly approving officer can approve daily trips?
