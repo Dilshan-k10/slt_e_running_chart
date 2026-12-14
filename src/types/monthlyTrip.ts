@@ -32,6 +32,11 @@ export interface LastApprovedMonth {
   approvedOn: string
 }
 
+export interface MonthlyApprovalChange {
+  vehicleNo: string
+  approved: boolean
+}
+
 export interface MonthlyApprovalRequest {
-  vehicleNos: string[]
+  approvals: MonthlyApprovalChange[]
 }

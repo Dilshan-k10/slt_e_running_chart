@@ -8,6 +8,7 @@ import { ApiError } from '../../../../services/apiClient'
 import { getEmployee, saveDailyApproval } from '../../../../services/dailyTripService'
 import type { DayTrips, TripPurpose } from '../../../../types/dailyTrip'
 import { dayStatusAfterSave } from '../../../../utils/approvalStatus'
+import { errorMessage, plural } from '../../../../utils/messages'
 import type { DailyTripsLocationState } from './flash'
 import {
   buildApprovalRequest,
@@ -33,10 +34,6 @@ export interface TripApprovalEditorProps {
   backTo: string
   header: ReactNode
 }
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
-
-const errorMessage = (reason: unknown) => (reason instanceof Error ? reason.message : 'Something went wrong.')
 
 export default function TripApprovalEditor({
   vehicleNo,
