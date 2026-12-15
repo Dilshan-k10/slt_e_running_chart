@@ -1,4 +1,4 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'navy' | 'success' | 'success-outline' | 'success-soft' | 'danger-soft'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'navy' | 'success' | 'success-outline' | 'success-soft' | 'danger-soft' | 'danger-outline'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'compact' | 'tag'
 
 export interface ButtonStyleOptions {
@@ -18,6 +18,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   'success-outline': 'bg-card text-success ring-1 ring-success ring-inset hover:bg-success-soft',
   'success-soft': 'bg-success-soft text-success ring-1 ring-success-border ring-inset hover:brightness-105',
   'danger-soft': 'bg-danger-soft text-danger-text ring-1 ring-danger-border ring-inset hover:brightness-105',
+  'danger-outline': 'bg-card text-danger ring-1 ring-danger ring-inset hover:bg-danger-faint',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info and Approving Officers
+# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info, Approving Officers and Remove Monthly Summary
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -482,3 +482,69 @@ An officer that is not set is `null` (the frontend shows "Not assigned").
 ## Open questions for the BA
 
 1. **Officer functions.** The first note says all three officers can do any function. Does that mean a daily approving officer can also approve monthly summaries for that vehicle, and a monthly approving officer can approve daily trips?
+
+# Remove Monthly Summary
+
+Frontend: `src/services/monthlySummaryRemovalService.ts`, mock data in `src/mocks/mockSummaryRemoval.ts`. The rules that are not confirmed yet are in `src/config/monthlySummaryRemovalConfig.ts`. The general rules at the top of this document apply. The page also uses `GET /api/vehicles/approvable?type=daily` for the vehicle list.
+
+The executive officer (`removeMonthlySummary`) removes approved monthly summaries of a vehicle when they need to be revised, or to start over after a long gap since the last approved month. Approved summaries are rows in `RUN_MONTHLY_SUMMARY` with `STATUS = 'APPROVED'`.
+
+## Endpoints
+
+### `GET /api/monthly-summaries/approved?vehicleNo={vehicleNo}`
+
+The approved monthly summaries of the vehicle, latest month first. An empty array if there are none.
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "approvedKmRun": 850.35,
+    "summaryYear": 2026,
+    "summaryMonth": 10,
+    "yearMon": "2026-10",
+    "approvedBy": "990004",
+    "approvedOn": "2026-11-04"
+  }
+]
+```
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle is unknown.
+
+### `DELETE /api/monthly-summaries/{vehicleNo}/{year}/{month}`
+
+Removes one approved month. `month` is 1–12. Returns `204`.
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle has no approved summary for that month.
+- `409` if a later approved month exists for the vehicle (summaries are removed sequentially, latest first; see open question 1).
+
+### `DELETE /api/monthly-summaries/{vehicleNo}`
+
+Removes every approved month of the vehicle in one transaction. Returns `200`:
+
+```json
+{ "removedCount": 5 }
+```
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle is unknown. A vehicle with no approved months returns `{ "removedCount": 0 }`.
+
+## Column mapping (`RUN_MONTHLY_SUMMARY`, rows with `STATUS = 'APPROVED'`)
+
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | |
+| `approvedKmRun` | `APPROVED_KMRUN` | shown as "Approved Km" |
+| `summaryYear` | `SUMMARY_YEAR` | |
+| `summaryMonth` | `SUMMARY_MONTH` | 1–12, shown with 2 digits |
+| `yearMon` | `YEARMON` | `YYYY-MM`, used for sorting (latest first) |
+| `approvedBy` | `APPROVEDBY` | service number |
+| `approvedOn` | `APPROVEDON` | `YYYY-MM-DD`, shown as `YYYY/MM/DD` |
+
+## Open questions for the BA
+
+1. **Sequential removal.** Does "sequentially" mean only the latest approved month can be removed? The UI enables Remove only for the latest month for now (`sequentialRemoval` in the config).
+2. **Remove All.** Does Remove All remove every approved month for the vehicle, or only from a chosen month onwards? For now it removes every approved month.
+3. **Daily approvals.** After removing a month, do the daily approvals for that month stay approved?

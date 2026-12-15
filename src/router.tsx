@@ -3,7 +3,14 @@ import { createBrowserRouter } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './components/auth/RequirePermission'
 import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
-import { APPROVING_OFFICERS_PATH, DAILY_TRIPS_PATH, MANUAL_TRIPS_PATH, MONTHLY_TRIPS_PATH, ROUTES } from './constants/routes'
+import {
+  APPROVING_OFFICERS_PATH,
+  DAILY_TRIPS_PATH,
+  MANUAL_TRIPS_PATH,
+  MONTHLY_TRIPS_PATH,
+  REMOVE_MONTHLY_SUMMARY_PATH,
+  ROUTES,
+} from './constants/routes'
 import DashboardLayout from './layouts/DashboardLayout'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -15,6 +22,7 @@ import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily
 import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
 import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-trips/ManualTripInfoPage'
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
+import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
 
 const dashboardPages = flattenNavLinks(sidebarMenu)
 
@@ -23,6 +31,7 @@ const pageElements: Record<string, ReactNode> = {
   [MONTHLY_TRIPS_PATH]: <ApproveMonthlyTripsPage />,
   [MANUAL_TRIPS_PATH]: <ManualTripInfoPage />,
   [APPROVING_OFFICERS_PATH]: <ApprovingOfficersPage />,
+  [REMOVE_MONTHLY_SUMMARY_PATH]: <RemoveMonthlySummaryPage />,
 }
 
 const dailyTripsRequires = dashboardPages.find((page) => page.path === DAILY_TRIPS_PATH)?.requires ?? []

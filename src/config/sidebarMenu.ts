@@ -20,7 +20,7 @@ export const sidebarMenu: NavItem[] = [
       link('Approve Monthly Trips', DASHBOARD_SEGMENTS.monthlyTrips, 'approveMonthlyTrips', 'removeMonthlySummary'),
       link('Manual Trip Info', 'approve-running-chart/manual-trip-info', 'manualTrips'),
       link('Approving Officers', DASHBOARD_SEGMENTS.approvingOfficers, 'viewApprovingOfficers'),
-      link('Remove Monthly Summary', 'approve-running-chart/remove-monthly-summary', 'removeMonthlySummary'),
+      link('Remove Monthly Summary', DASHBOARD_SEGMENTS.removeMonthlySummary, 'removeMonthlySummary'),
     ],
   },
   link('View Running Chart', 'view-running-chart', 'viewRunningChart'),
