@@ -23,7 +23,7 @@ export const sidebarMenu: NavItem[] = [
       link('Remove Monthly Summary', 'approve-running-chart/remove-monthly-summary', 'removeMonthlySummary'),
     ],
   },
-  link('View Running Chart', 'view-running-chart', 'viewRunningChart'),
+  link('View Running Chart', DASHBOARD_SEGMENTS.viewRunningChart, 'viewRunningChart'),
   {
     type: 'group',
     label: 'Fuel Reconcile',

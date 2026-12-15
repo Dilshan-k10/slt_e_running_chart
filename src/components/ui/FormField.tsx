@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { capsLabelClasses } from './fieldStyles'
 
 export type FormFieldLabelStyle = 'caps' | 'title'
 
@@ -14,7 +15,7 @@ export interface FormFieldProps {
 }
 
 const labelClasses: Record<FormFieldLabelStyle, string> = {
-  caps: 'font-inter text-[11px] leading-normal font-extrabold tracking-[0.5px] text-label uppercase',
+  caps: capsLabelClasses,
   title: 'font-jakarta text-sm leading-tight font-bold text-heading',
 }
 

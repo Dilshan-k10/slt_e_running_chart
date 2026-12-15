@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips, Approve Monthly Trips and Manual Trip Info
+# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info and View Running Chart
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -437,3 +437,70 @@ Rules the backend must enforce:
 5. **Driver check.** Does the driver check need a button, or is it enough to check when the field loses focus (the frontend checks on blur)?
 6. **Vehicle list.** Should this page use the same vehicle list as Approve Daily Trips (`/api/vehicles/approvable?type=daily`) or a different one?
 7. **Hired vehicles.** Which column says that a vehicle is hired (`hired` in `GET /api/vehicles/{vehicleNo}`)?
+
+# View Running Chart
+
+Frontend: `src/services/runningChartService.ts`, mock data in `src/mocks/mockRunningChart.ts`. The rules that are not confirmed yet are in `src/config/runningChartConfig.ts`. The general rules at the top of this document apply. Every user with the `viewRunningChart` permission can open the page (BRD SCR-07).
+
+The user selects a vehicle and a date range and presses View. The page shows the trips of that vehicle in that period from `RUN_CONSOLIDATED_TRIPINFO`.
+
+## Endpoints
+
+### `GET /api/vehicles/viewable`
+
+Vehicles the user may view: their service number is in `RC_APPR1_SVCNO`, `RC_APPR2_SVCNO`, `LEVEL1_VIEWER` or `EXOFFSVCNO` of `VDB_ALLCURALLO` (to be confirmed, see open questions). Super users see all non-disposed vehicles. Sorted by vehicle number.
+
+```json
+[
+  { "vehicleNo": "TST-1001" },
+  { "vehicleNo": "TST-1002" }
+]
+```
+
+### `GET /api/running-chart?vehicleNo={vehicleNo}&from={YYYY-MM-DD}&to={YYYY-MM-DD}`
+
+Trips of the vehicle from `from` to `to` (both included), sorted by `eventDate`, then `startTime`, then `orderNo`. An empty period returns `[]`.
+
+```json
+[
+  {
+    "vehicleNo": "TST-1001",
+    "eventDate": "2026-12-02",
+    "orderNo": 1,
+    "purpose": "Others",
+    "startTime": "14:17:55",
+    "endTime": "14:50:31",
+    "startLocation": "Nivasipura Road, Kotugoda Junction, Croose Watta",
+    "endLocation": "Nivasipura Road, Kotugoda Junction, Croose Watta",
+    "mileageKm": 10.84,
+    "approvedBy": "889001",
+    "driverName": "Test Driver One"
+  }
+]
+```
+
+- Only trips with `APPROVAL_STATUS = 'APPROVED'` are returned (assumed for now, see open questions). The response has no approval status, because the filter is applied on the server.
+- `403` if the user may not view the vehicle, `404` if the vehicle is unknown.
+- `422` if a date is missing or invalid, `from` is after `to`, a date is in the future, or the range is longer than 93 days (both dates included). The frontend checks the same rules before calling.
+
+## Column mapping (`RUN_CONSOLIDATED_TRIPINFO`)
+
+| Field | Column | Column on screen | Notes |
+|---|---|---|---|
+| `vehicleNo` | `VEHICLENO` | | part of the key |
+| `eventDate` | `EVENT_DATE` | Date | part of the key, `YYYY-MM-DD`; shown as DD/MM/YYYY |
+| `orderNo` | `ORDER_NO` | | part of the key, used for sorting |
+| `purpose` | `PURPOSE` | Purpose | |
+| `startTime` | `START_TIME` | Start Time | `hh:mm:ss` |
+| `endTime` | `END_TIME` | End Time | `hh:mm:ss` |
+| `startLocation` | `START_LOCATION` | Start Location | |
+| `endLocation` | `END_LOCATION` | End Location | |
+| `mileageKm` | `MILEAGE` | (Km) Run | shown with 2 decimals |
+| `approvedBy` | `APPROVEDBY` | Aprvd.By | service number |
+| `driverName` | not in this table | Driver Name | the driver is stored per day in `RUN_MILEAGEINFO` (daily approval); the name comes from the HR system |
+
+## Open questions for the BA
+
+1. **Approved trips only.** Should only approved trips be shown, or all trips? (The frontend assumes approved only.)
+2. **Maximum date range.** What is the maximum date range? (The frontend uses 93 days.)
+3. **Vehicles.** Which vehicles can a user view here: only those where they are an approving officer, or viewers (`LEVEL1_VIEWER`) too? (The frontend assumes viewers too.)

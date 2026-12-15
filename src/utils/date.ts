@@ -58,3 +58,9 @@ export const formatDmyDate = (value: string | null): string => {
   const [year, month, day] = value.split('-')
   return `${day}/${month}/${year}`
 }
+
+export const daysBetweenIsoDates = (from: string, to: string): number | null => {
+  const start = parseIsoDate(from)
+  const end = parseIsoDate(to)
+  return start && end ? Math.round((end.getTime() - start.getTime()) / 86_400_000) : null
+}
