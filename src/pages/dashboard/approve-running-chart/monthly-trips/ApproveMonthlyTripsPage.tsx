@@ -11,11 +11,11 @@ import { useCurrentUserContext } from '../../../../context/currentUserContext'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
 import { getMonthlySummaries, saveMonthlyApproval } from '../../../../services/monthlyTripService'
 import type { MonthlyApprovalChange, MonthlySummary } from '../../../../types/monthlyTrip'
-import { MONTH_NAMES } from '../../../../utils/date'
+import { currentIsoMonth, MONTH_NAMES, padMonth } from '../../../../utils/date'
 import { errorMessage, plural } from '../../../../utils/messages'
 import { hasAnyPermission } from '../../../../utils/permissions'
 import LastApprovedMonthsDialog from './LastApprovedMonthsDialog'
-import { lastMonthOf, monthOptions, parsePeriod, yearOptions } from './monthlyPeriod'
+import { FIRST_YEAR, parsePeriod } from './monthlyPeriod'
 import MonthlyTripsSearchForm from './MonthlyTripsSearchForm'
 import MonthlyTripsTable from './MonthlyTripsTable'
 
@@ -42,9 +42,10 @@ export default function ApproveMonthlyTripsPage() {
   const period = parsePeriod(searchParams.get('year'), searchParams.get('month'))
   const queryYear = period ? String(period.year) : ''
   const queryMonth = period ? String(period.month) : ''
+  const queryIsoMonth = period ? `${period.year}-${padMonth(period.month)}` : ''
   const queryKey = `${queryYear}|${queryMonth}`
 
-  const [draft, setDraft] = useState({ year: queryYear, month: queryMonth })
+  const [draft, setDraft] = useState(queryIsoMonth)
   const [approvals, setApprovals] = useState(emptyApprovals)
   const [expanded, setExpanded] = useState(emptyExpanded)
   const [confirming, setConfirming] = useState(false)
@@ -53,7 +54,7 @@ export default function ApproveMonthlyTripsPage() {
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey)
   if (syncedQueryKey !== queryKey) {
     setSyncedQueryKey(queryKey)
-    setDraft({ year: queryYear, month: queryMonth })
+    setDraft(queryIsoMonth)
     setApprovals(emptyApprovals)
     setExpanded(emptyExpanded)
     setFlash(null)
@@ -70,18 +71,12 @@ export default function ApproveMonthlyTripsPage() {
   )
   const summaries = useAsyncData(loadSummaries)
 
-  const handleYearChange = (year: string) =>
-    setDraft((current) => ({
-      year,
-      month: year && current.month && Number(current.month) > lastMonthOf(Number(year)) ? '' : current.month,
-    }))
-
   const handleSearch = () => {
-    if (draft.year === queryYear && draft.month === queryMonth) {
+    if (draft === queryIsoMonth) {
       summaries.reload()
       return
     }
-    setSearchParams({ year: draft.year, month: draft.month })
+    setSearchParams({ year: draft.slice(0, 4), month: String(Number(draft.slice(5, 7))) })
   }
 
   const handleApprovedChange = (vehicleNo: string, approved: boolean) =>
@@ -206,12 +201,10 @@ export default function ApproveMonthlyTripsPage() {
           helpLabel="Help: Monthly Summary"
         />
         <MonthlyTripsSearchForm
-          year={draft.year}
-          month={draft.month}
-          yearOptions={yearOptions()}
-          monthOptions={monthOptions(draft.year)}
-          onYearChange={handleYearChange}
-          onMonthChange={(month) => setDraft((current) => ({ ...current, month }))}
+          month={draft}
+          minMonth={`${FIRST_YEAR}-01`}
+          maxMonth={currentIsoMonth()}
+          onMonthChange={setDraft}
           onSearch={handleSearch}
           onViewLastApproved={() => setLastApprovedOpen(true)}
         />
