@@ -5,7 +5,7 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-[Route("e-RunningChart/Approvers")]
+[Route("api/approving-officers")]
 public class ApprovingOfficersController(MonthlySummaryRepository repository, MonthlySummaryService service) : ControllerBase
 {
     [HttpGet]

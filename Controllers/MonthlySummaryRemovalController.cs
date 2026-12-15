@@ -6,7 +6,7 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-[Route("e-RunningChart/RemoveMonthlySummary")]
+[Route("api/monthly-summary-removal")]
 public class MonthlySummaryRemovalController(MonthlySummaryRepository repository, MonthlySummaryService service) : ControllerBase
 {
     [HttpGet]
@@ -30,6 +30,7 @@ public class MonthlySummaryRemovalController(MonthlySummaryRepository repository
         if (group is null) return StatusCode(StatusCodes.Status403Forbidden);
         var vehicles = await repository.GetRemovalVehiclesAsync(userId, group, cancellationToken);
         if (!vehicles.Any(vehicle => vehicle.VehicleNo == vehicleNo)) return NotFound();
-        return Ok(await repository.SearchAsync(vehicleNo, userId, group, cancellationToken));
+        var summaries = await repository.SearchAsync(vehicleNo, userId, group, cancellationToken);
+        return Ok(new MonthlySummarySearchResponse(summaries.Count > 0, summaries));
     }
 }

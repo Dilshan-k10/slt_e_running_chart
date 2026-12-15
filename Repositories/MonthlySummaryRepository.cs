@@ -112,7 +112,7 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
             result.Add(new MonthlySummaryDto(reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetDecimal(1),
                 Convert.ToInt32(reader.GetValue(2)), Convert.ToInt32(reader.GetValue(3)),
                 reader.IsDBNull(4) ? null : reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetDateTime(5),
-                reader.IsDBNull(6) ? null : Convert.ToString(reader.GetValue(6))));
+                reader.IsDBNull(6) ? null : Convert.ToString(reader.GetValue(6)), result.Count == 0));
         return result;
     }
 }
