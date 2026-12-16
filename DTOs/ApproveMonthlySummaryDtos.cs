@@ -5,11 +5,17 @@ public record CurrentUserDto(
     string GroupId,
     string? Region);
 
+public record MonthlySummarySearchRequest(
+    int? Year,
+    string? Month,
+    string? VehicleNo,
+    string? Status);
+
 public record MonthlySummaryItemDto(
     string VehicleNo,
     string? VehicleType,
-    int Year,
-    int Month,
+    int SummaryYear,
+    int SummaryMonth,
     string YearMon,
     decimal? ApprovedKmRun,
     decimal? NotApprovedKmRun,
@@ -34,8 +40,8 @@ public record MonthlySummaryResponseDto(
 public record MonthlySummaryApprovalDecisionDto(
     string VehicleNo,
     bool Approved,
-    string? Remarks = null,
-    decimal? ActualKmRun = null);
+    decimal? ActualKmRun,
+    string? Remarks);
 
 public record SaveMonthlySummaryApprovalRequest(
     int Year,
@@ -43,8 +49,8 @@ public record SaveMonthlySummaryApprovalRequest(
     List<MonthlySummaryApprovalDecisionDto> Decisions);
 
 public record MonthlySummaryHistoryDto(
-    int Year,
-    int Month,
+    int SummaryYear,
+    int SummaryMonth,
     string YearMon,
     int TotalRecords,
     int ApprovedCount,

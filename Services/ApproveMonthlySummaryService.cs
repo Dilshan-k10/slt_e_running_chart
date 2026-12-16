@@ -30,39 +30,84 @@ public class ApproveMonthlySummaryService(
         if (string.IsNullOrWhiteSpace(userId))
             return null;
 
-        return await repository.GetUserAsync(userId.Trim(), cancellationToken);
+        var user = await repository.GetUserAsync(userId.Trim(), cancellationToken);
+        if (user is null || string.IsNullOrWhiteSpace(user.GroupId) || user.GroupId == "-1")
+            return null;
+
+        return user;
+    }
+
+    public void EnsureCanRead(CurrentUserDto user)
+    {
+        if (string.IsNullOrWhiteSpace(user.GroupId) || user.GroupId == "-1")
+            throw new UnauthorizedAccessException("Inactive or unassigned user group cannot access monthly summaries.");
+    }
+
+    public void EnsureCanApprove(CurrentUserDto user)
+    {
+        EnsureCanRead(user);
+
+        if (user.GroupId == "3")
+            throw new UnauthorizedAccessException("View-only users are not permitted to approve monthly summaries.");
     }
 
     public Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(
         CurrentUserDto user,
         int year,
         int month,
-        CancellationToken cancellationToken) =>
-        repository.GetMonthlySummaryAsync(user, year, month, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        EnsureCanRead(user);
+        return repository.GetMonthlySummaryAsync(user, year, month, cancellationToken);
+    }
+
+    public Task<List<MonthlySummaryItemDto>> SearchMonthlySummaryAsync(
+        CurrentUserDto user,
+        int year,
+        int month,
+        string? vehicleNo,
+        string? status,
+        CancellationToken cancellationToken)
+    {
+        EnsureCanRead(user);
+        return repository.SearchMonthlySummaryAsync(user, year, month, vehicleNo, status, cancellationToken);
+    }
 
     public Task<MonthlySummaryItemDto?> GetVehicleMonthlySummaryAsync(
         CurrentUserDto user,
         string vehicleNo,
         int year,
         int month,
-        CancellationToken cancellationToken) =>
-        repository.GetVehicleMonthlySummaryAsync(user, vehicleNo, year, month, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        EnsureCanRead(user);
+        return repository.GetVehicleMonthlySummaryAsync(user, vehicleNo, year, month, cancellationToken);
+    }
 
     public Task<List<MonthlySummaryItemDto>> GetVehicleMonthlySummariesAsync(
         CurrentUserDto user,
         string vehicleNo,
         bool approvedOnly,
-        CancellationToken cancellationToken) =>
-        repository.GetVehicleMonthlySummariesAsync(user, vehicleNo, approvedOnly, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        EnsureCanRead(user);
+        return repository.GetVehicleMonthlySummariesAsync(user, vehicleNo, approvedOnly, cancellationToken);
+    }
 
     public Task SaveApprovalsAsync(
         CurrentUserDto user,
         SaveMonthlySummaryApprovalRequest request,
-        CancellationToken cancellationToken) =>
-        repository.SaveMonthlySummaryApprovalAsync(user, request, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        EnsureCanApprove(user);
+        return repository.SaveMonthlySummaryApprovalAsync(user, request, cancellationToken);
+    }
 
     public Task<List<MonthlySummaryHistoryDto>> GetHistoryAsync(
         CurrentUserDto user,
-        CancellationToken cancellationToken) =>
-        repository.GetMonthlySummaryHistoryAsync(user, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        EnsureCanRead(user);
+        return repository.GetMonthlySummaryHistoryAsync(user, cancellationToken);
+    }
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -5,8 +7,8 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin,Manager")]
 [Route("api/monthly-summary")]
-[Route("api/v1")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
 {
@@ -15,61 +17,60 @@ public class ApproveMonthlySummaryController(
 
     private const string HelpFileRelativePath = "Resources/Monthly Summary Approval Help.pdf";
 
-   [HttpGet]
-[HttpGet("monthly-summaries")]
-public async Task<IActionResult> Get(
-    [FromQuery] int? year,
-    [FromQuery] string? month,
-    CancellationToken cancellationToken)
-{
-    var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
-    if (user is null)
-        return Unauthorized();
-
-    int? resolvedYear = year;
-    int? resolvedMonth = null;
-
-    if (!string.IsNullOrWhiteSpace(month))
+    [HttpGet]
+    [HttpGet("monthly-summaries")]
+    public async Task<IActionResult> Get(
+        [FromQuery] int? year,
+        [FromQuery] string? month,
+        [FromQuery] string? vehicleNo,
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
     {
-        var cleaned = month.Trim().Trim('{', '}');
+        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
+        if (user is null)
+            return Unauthorized();
 
-        if (int.TryParse(cleaned, out var monthNumber))
+        if (!TryResolveYearMonth(year, month, out var targetYear, out var targetMonth, out var errorMessage))
+            return BadRequest(new { message = errorMessage });
+
+        try
         {
-            // Handles ?month=11
-            resolvedMonth = monthNumber;
+            var items = await service.SearchMonthlySummaryAsync(user, targetYear, targetMonth, vehicleNo, status, cancellationToken);
+            return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
         }
-        else if (DateOnly.TryParseExact($"{cleaned}-01", "yyyy-MM-dd", out var parsedMonth))
+        catch (UnauthorizedAccessException ex)
         {
-            // Handles ?month=2026-11
-            resolvedYear ??= parsedMonth.Year;
-            resolvedMonth = parsedMonth.Month;
-        }
-        else
-        {
-            return BadRequest(new
-            {
-                message = "Invalid 'month' format. Expected month number (1-12) or YYYY-MM (e.g., 11 or 2026-11)."
-            });
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
 
-    var now = DateTime.Now;
-    var defaultYear = now.Month == 1 ? now.Year - 1 : now.Year;
-    var defaultMonth = now.Month == 1 ? 12 : now.Month - 1;
+    [HttpPost("search")]
+    public async Task<IActionResult> Search(
+        [FromBody] MonthlySummarySearchRequest? request,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+            return BadRequest(new { message = "Search criteria (year and month) are required." });
 
-    var targetYear = resolvedYear ?? defaultYear;
-    var targetMonth = resolvedMonth ?? defaultMonth;
+        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
+        if (user is null)
+            return Unauthorized();
 
-    if (targetYear < 2000 || targetYear > 2100 || targetMonth < 1 || targetMonth > 12)
-        return BadRequest(new { message = "Year must be between 2000 and 2100 and month must be between 1 and 12." });
+        if (!TryResolveYearMonth(request.Year, request.Month, out var targetYear, out var targetMonth, out var errorMessage))
+            return BadRequest(new { message = errorMessage });
 
-    var items = await service.GetMonthlySummaryAsync(user, targetYear, targetMonth, cancellationToken);
-    return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
-}
-
+        try
+        {
+            var items = await service.SearchMonthlySummaryAsync(user, targetYear, targetMonth, request.VehicleNo, request.Status, cancellationToken);
+            return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+    }
 
     [HttpPost("approve")]
-    [HttpPost("monthly-summary-approvals")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,
         CancellationToken cancellationToken)
@@ -105,19 +106,25 @@ public async Task<IActionResult> Get(
     }
 
     [HttpGet("history")]
-    [HttpGet("monthly-summaries/history")]
     public async Task<IActionResult> GetHistory(CancellationToken cancellationToken)
     {
         var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
         if (user is null)
             return Unauthorized();
 
-        var history = await service.GetHistoryAsync(user, cancellationToken);
-        return Ok(history);
+        try
+        {
+            var history = await service.GetHistoryAsync(user, cancellationToken);
+            return Ok(history);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
     }
 
+    [AllowAnonymous]
     [HttpGet("help")]
-    [HttpGet("monthly-summaries/help")]
     public IActionResult GetHelp([FromServices] IWebHostEnvironment env)
     {
         var fullPath = Path.Combine(env.ContentRootPath, HelpFileRelativePath);
@@ -130,84 +137,56 @@ public async Task<IActionResult> Get(
         return PhysicalFile(fullPath, "application/pdf", "Monthly Summary Approval Help.pdf");
     }
 
-
-    [HttpGet("vehicles/{vehicleNo}/monthly-summaries/{month}")]
-public async Task<IActionResult> GetVehicleMonthlySummary(
-    [FromRoute] string vehicleNo,
-    [FromRoute] string month,
-    [FromQuery] int? year,
-    CancellationToken cancellationToken)
-{
-    var cleanedVehicleNo = vehicleNo?.Trim().Trim('{', '}');
-    if (string.IsNullOrWhiteSpace(cleanedVehicleNo))
-        return BadRequest(new { message = "Vehicle number is required." });
-
-    var cleanedMonth = month?.Trim().Trim('{', '}');
-    int? resolvedYear = year;
-    int resolvedMonth;
-
-    if (string.IsNullOrWhiteSpace(cleanedMonth))
+    private static bool TryResolveYearMonth(
+        int? year,
+        string? month,
+        out int targetYear,
+        out int targetMonth,
+        out string? errorMessage)
     {
-        return BadRequest(new
+        errorMessage = null;
+        int? resolvedYear = year;
+        int? resolvedMonth = null;
+
+        if (!string.IsNullOrWhiteSpace(month))
         {
-            message = "Invalid 'month' route value. Expected month number (1-12) or YYYY-MM (e.g., 11 or 2026-11)."
-        });
-    }
+            var cleaned = month.Trim().Trim('{', '}');
 
-    if (int.TryParse(cleanedMonth, out var monthNumber))
-    {
-        // Handles /monthly-summaries/11
-        resolvedMonth = monthNumber;
-    }
-    else if (DateOnly.TryParseExact($"{cleanedMonth}-01", "yyyy-MM-dd", out var parsedMonth))
-    {
-        // Handles /monthly-summaries/2026-11
-        resolvedYear ??= parsedMonth.Year;
-        resolvedMonth = parsedMonth.Month;
-    }
-    else
-    {
-        return BadRequest(new
+            if (int.TryParse(cleaned, out var monthNumber))
+            {
+                resolvedMonth = monthNumber;
+            }
+            else if (DateOnly.TryParseExact($"{cleaned}-01", "yyyy-MM-dd", out var parsedMonth))
+            {
+                resolvedYear ??= parsedMonth.Year;
+                resolvedMonth = parsedMonth.Month;
+            }
+            else if (DateTime.TryParseExact(cleaned, ["MMMM", "MMM"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedMonthName))
+            {
+                resolvedMonth = parsedMonthName.Month;
+            }
+            else
+            {
+                targetYear = 0;
+                targetMonth = 0;
+                errorMessage = "Invalid 'month' format. Expected month number (1-12), month name (e.g., SEPTEMBER), or YYYY-MM.";
+                return false;
+            }
+        }
+
+        var now = DateTime.Now;
+        var defaultYear = now.Month == 1 ? now.Year - 1 : now.Year;
+        var defaultMonth = now.Month == 1 ? 12 : now.Month - 1;
+
+        targetYear = resolvedYear ?? defaultYear;
+        targetMonth = resolvedMonth ?? defaultMonth;
+
+        if (targetYear < 2000 || targetYear > 2100 || targetMonth < 1 || targetMonth > 12)
         {
-            message = "Invalid 'month' route value. Expected month number (1-12) or YYYY-MM (e.g., 11 or 2026-11)."
-        });
+            errorMessage = "Year must be between 2000 and 2100 and month must be between 1 and 12.";
+            return false;
+        }
+
+        return true;
     }
-
-    var now = DateTime.Now;
-    var defaultYear = now.Month == 1 ? now.Year - 1 : now.Year;
-    var targetYear = resolvedYear ?? defaultYear;
-
-    if (targetYear < 2000 || targetYear > 2100 || resolvedMonth < 1 || resolvedMonth > 12)
-        return BadRequest(new { message = "Year must be between 2000 and 2100 and month must be between 1 and 12." });
-
-    var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
-    if (user is null)
-        return Unauthorized();
-
-    var item = await service.GetVehicleMonthlySummaryAsync(
-        user,
-        cleanedVehicleNo,
-        targetYear,
-        resolvedMonth,
-        cancellationToken);
-
-    if (item is null)
-        return NotFound(new { message = $"Monthly summary not found for vehicle {cleanedVehicleNo} in {targetYear:D4}-{resolvedMonth:D2}." });
-
-    return Ok(item);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-

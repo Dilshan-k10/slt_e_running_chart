@@ -49,10 +49,19 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             : new CurrentUserDto(normalizedUserId, "GM", Convert.ToString(region));
     }
 
-    public async Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(
+    public Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(
         CurrentUserDto user,
         int year,
         int month,
+        CancellationToken cancellationToken) =>
+        SearchMonthlySummaryAsync(user, year, month, vehicleNo: null, status: null, cancellationToken);
+
+    public async Task<List<MonthlySummaryItemDto>> SearchMonthlySummaryAsync(
+        CurrentUserDto user,
+        int year,
+        int month,
+        string? vehicleNo,
+        string? status,
         CancellationToken cancellationToken)
     {
         await using var connection = CreateConnection();
@@ -82,6 +91,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             WHERE m.SUMMARY_YEAR = :year
               AND m.SUMMARY_MONTH = :month
               AND a.STATUS <> 'DISPOSED'
+              AND (:vehicleNo IS NULL OR UPPER(m.VEHICLENO) LIKE '%' || UPPER(:vehicleNo) || '%')
+              AND (:status IS NULL OR UPPER(NVL(m.STATUS, '')) = UPPER(:status))
               AND (
                   :groupId = '0'
                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
@@ -102,8 +113,13 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             ORDER BY m.VEHICLENO
             """;
 
+        var normalizedVehicle = string.IsNullOrWhiteSpace(vehicleNo) ? null : vehicleNo.Trim();
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim();
+
         command.Parameters.Add("year", OracleDbType.Int32).Value = year;
         command.Parameters.Add("month", OracleDbType.Int32).Value = month;
+        command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = (object?)normalizedVehicle ?? DBNull.Value;
+        command.Parameters.Add("status", OracleDbType.Varchar2).Value = (object?)normalizedStatus ?? DBNull.Value;
         command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
