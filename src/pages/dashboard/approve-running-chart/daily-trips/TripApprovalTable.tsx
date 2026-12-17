@@ -2,6 +2,7 @@ import DataTable, { type DataTableColumn } from '../../../../components/ui/DataT
 import PlusSquareIcon from '../../../../components/ui/icons/PlusSquareIcon'
 import Select, { type SelectOption } from '../../../../components/ui/Select'
 import ToggleSwitch from '../../../../components/ui/ToggleSwitch'
+import Tooltip from '../../../../components/ui/Tooltip'
 import { TRIP_APPROVAL_CONFIG } from '../../../../config/tripApprovalConfig'
 import type { Trip, TripPurpose } from '../../../../types/dailyTrip'
 import { formatKm } from '../../../../utils/date'
@@ -117,18 +118,19 @@ export default function TripApprovalTable({
       key: 'approved',
       header: (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <input
-            type="checkbox"
-            aria-label="Approve all trips"
-            title="Approve all trips"
-            checked={allApproved}
-            ref={(element) => {
-              if (element) element.indeterminate = mixed
-            }}
-            onChange={(event) => onToggleAll(event.target.checked)}
-            disabled={!canEdit}
-            className="m-0 block size-5 shrink-0 cursor-pointer accent-navy disabled:cursor-not-allowed"
-          />
+          <Tooltip content="Approve all trips">
+            <input
+              type="checkbox"
+              aria-label="Approve all trips"
+              checked={allApproved}
+              ref={(element) => {
+                if (element) element.indeterminate = mixed
+              }}
+              onChange={(event) => onToggleAll(event.target.checked)}
+              disabled={!canEdit}
+              className="m-0 block size-5 shrink-0 cursor-pointer accent-navy disabled:cursor-not-allowed"
+            />
+          </Tooltip>
           <span>Approve</span>
         </span>
       ),
