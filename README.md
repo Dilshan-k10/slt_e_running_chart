@@ -2,10 +2,10 @@
 
 ## Requirements
 
-- .NET 10 SDK.
-- Oracle Database with the imported `MONICA` schema.
+- .NET 10 SDK
+- An Oracle database with the `MONICA` schema
 
-## Setup
+## Local setup
 
 From the repository root, configure the Oracle connection string as a local user secret:
 
@@ -13,7 +13,13 @@ From the repository root, configure the Oracle connection string as a local user
 dotnet user-secrets set "ConnectionStrings:Oracle" "<your Oracle connection string>" --project .\slt_e_running_chart.csproj
 ```
 
-Set the allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when calling the API from a separate frontend. Do not commit credentials.
+Alternatively, create the ignored Development-only settings file:
+
+```powershell
+Copy-Item .\appsettings.Local.example.json .\appsettings.Local.json
+```
+
+Set `ConnectionStrings:Oracle` and `LocalTesting:UserId` in `appsettings.Local.json`. Never commit the populated local file or credentials. Set allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when using a separate frontend.
 
 Run the API from the repository root:
 
@@ -41,7 +47,16 @@ The password stored in `USERS.PASSWORD_HASH` must use the ASP.NET Core Identity 
 | GET | `/api/v1/health` | Check that the API is running |
 | GET | `/weatherforecast` | Sample forecast endpoint |
 
-The previous `dev-backend` README also listed `/api/v1/lookups/fuel-types`. That route is not implemented in the current API yet.
+The `/api/v1/lookups/fuel-types` route is not implemented in the current API.
+
+## Monthly summary and approval
+
+| Method | URL | Purpose |
+| --- | --- | --- |
+| GET | `/e-RunningChart/Approvers` | Load approvers available to the current user |
+| GET | `/e-RunningChart/Approvers/all-vehicles` | Load approver assignments for all vehicles |
+| GET | `/e-RunningChart/RemoveMonthlySummary` | Load vehicles eligible for monthly-summary removal |
+| POST | `/e-RunningChart/RemoveMonthlySummary` | Search monthly summaries for a selected vehicle |
 
 ## Manual trip information
 

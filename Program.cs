@@ -4,18 +4,30 @@ using ERunningChart.Api.Models;
 using ERunningChart.Api.Repositories;
 using ERunningChart.Api.Services;
 using Microsoft.AspNetCore.Identity;
+using slt_e_running_chart.Data;
+using slt_e_running_chart.Repositories;
+using slt_e_running_chart.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration
+        .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
+        .AddEnvironmentVariables()
+        .AddCommandLine(args);
+}
 
 const string frontendCorsPolicy = "Frontend";
 
 builder.Services.AddControllers();
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();
 builder.Services.AddScoped<AuthUserRepository>();
 builder.Services.AddScoped<ManualTripInfoRepository>();
+builder.Services.AddScoped<OracleConnectionFactory>();
+builder.Services.AddScoped<MonthlySummaryRepository>();
+builder.Services.AddScoped<MonthlySummaryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 builder.Services.AddCookieSessionAuthentication();
@@ -47,7 +59,6 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
