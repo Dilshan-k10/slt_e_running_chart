@@ -17,7 +17,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
 {
     [HttpPost("login")]
     [ProducesResponseType<LoginResponseDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<LoginResponseDto>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<LoginResponseDto>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<LoginResponseDto>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<LoginResponseDto>> Login(

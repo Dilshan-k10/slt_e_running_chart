@@ -15,6 +15,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();
 builder.Services.AddScoped<AuthUserRepository>();
+builder.Services.AddScoped<ManualTripInfoRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 builder.Services.AddCookieSessionAuthentication();

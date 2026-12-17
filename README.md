@@ -3,7 +3,6 @@
 ## Requirements
 
 - .NET 10 SDK.
-- Visual Studio with .NET Framework 4.8 and IIS Express support for the Web Forms website.
 - Oracle Database with the imported `MONICA` schema.
 
 ## Setup
@@ -12,14 +11,6 @@ From the repository root, configure the Oracle connection string as a local user
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:Oracle" "<your Oracle connection string>" --project .\slt_e_running_chart.csproj
-```
-
-For the Web Forms data pages, place the same connection string in the ignored local file `legacy-webforms/Web.Local.config`:
-
-```xml
-<appSettings>
-  <add key="OracleConnectionString" value="YOUR_ORACLE_CONNECTION_STRING" />
-</appSettings>
 ```
 
 Set the allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when calling the API from a separate frontend. Do not commit credentials.
@@ -31,16 +22,6 @@ dotnet run --project .\slt_e_running_chart.csproj --launch-profile http
 ```
 
 The API listens at `http://localhost:5129`.
-
-## Run the websuite
-
-The websuite UI remains an ASP.NET Web Forms application in `legacy-webforms/`. Its login page is C# code-behind that sends credentials to the C# API.
-
-1. In Visual Studio, open `slt_e_running_chart.csproj`, select the `http` launch profile, and start the API. The API needs the Oracle connection string configured above.
-2. In Visual Studio, choose **File > Open > Web Site...**, select `legacy-webforms/`, then run it with IIS Express.
-3. Sign in through the websuite. It calls the API at `http://localhost:5129`, configured by `AuthApiBaseUrl` in `legacy-webforms/Web.config`.
-
-The websuite currently permits `SUPER_ADMIN` and `ADMIN` roles. Its data pages use the local Oracle connection string in `legacy-webforms/Web.Local.config`; do not commit credentials.
 
 ## Authentication
 
@@ -61,3 +42,20 @@ The password stored in `USERS.PASSWORD_HASH` must use the ASP.NET Core Identity 
 | GET | `/weatherforecast` | Sample forecast endpoint |
 
 The previous `dev-backend` README also listed `/api/v1/lookups/fuel-types`. That route is not implemented in the current API yet.
+
+## Manual trip information
+
+The manual-trip endpoints require an authenticated `ADMIN` or `SUPER_ADMIN` session.
+They provide data for the manual-trip workflow:
+
+| Method | URL | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/manual-trip-info` | Load eligible vehicles for the selector |
+| POST | `/api/v1/manual-trip-info/search` | Search a vehicle's manual mileage records and the newest record's trip details; body: `{"vehicleNo":"..."}` |
+| POST | `/api/v1/manual-trip-info/new-entry-form` | Load insert-form data and purpose choices; body: `{"vehicleNo":"...","eventDate":"2025-01-31T00:00:00"}` (`eventDate` is optional) |
+| POST | `/api/v1/manual-trip-info/entries` | Save a manual trip entry; returns `201 Created` |
+| GET | `/api/v1/manual-trip-info/entries/{vehicleNo}/{eventDate}` | Retrieve a saved manual trip entry |
+
+Create a manual trip entry with a past `eventDate`, mileage between `1` and `9999.999`, `startLocation`, and `tripInfo` (letters, digits, commas, spaces, and hyphens only). Non-hired vehicles also require `driverName`. Optional fields are `driverServiceNo`, `remarks`, and `purpose`.
+
+These endpoints return JSON. Invalid requests are rejected with `400`, unavailable vehicles return `404`, duplicate entries or approved monthly summaries return `409`, and unexpected database failures are returned through the API's Problem Details error handling.

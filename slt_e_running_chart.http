@@ -4,3 +4,34 @@ GET {{slt_e_running_chart_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+@vehicleNo = VEHICLE_NUMBER
+
+### Load manual trip entry form data
+POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/new-entry-form
+Content-Type: application/json
+
+{
+  "vehicleNo": "{{vehicleNo}}",
+  "eventDate": "2025-01-31T00:00:00"
+}
+
+### Create a manual trip entry
+POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries
+Content-Type: application/json
+
+{
+  "vehicleNo": "{{vehicleNo}}",
+  "eventDate": "2025-01-31",
+  "mileage": 12.5,
+  "startLocation": "Fort",
+  "tripInfo": "Slave Island, Borella",
+  "driverServiceNo": "TF1234",
+  "driverName": "Driver Name",
+  "remarks": "Manual trip entry",
+  "purpose": ""
+}
+
+### Get a manual trip entry
+GET {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries/{{vehicleNo}}/2025-01-31
+Accept: application/json
