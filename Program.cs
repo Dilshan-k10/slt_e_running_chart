@@ -22,8 +22,10 @@ builder.Services.AddScoped<MonthlySummaryService>();
 builder.Services.AddScoped<UserContextService>();
 builder.Services.AddScoped<VehicleRepository>();
 builder.Services.AddScoped<DailyTripRepository>();
+builder.Services.AddScoped<ReportRepository>();
 builder.Services.AddScoped<VehicleService>();
 builder.Services.AddScoped<DailyTripService>();
+builder.Services.AddScoped<ReportService>();
 
 var app = builder.Build();
 
