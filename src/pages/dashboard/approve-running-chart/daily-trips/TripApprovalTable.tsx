@@ -50,18 +50,21 @@ export default function TripApprovalTable({
   const purposeColumn: DataTableColumn<Trip> = {
     key: 'purpose',
     header: (
-      <Select
-        size="sm"
-        aria-label="Set purpose for all trips"
-        value={sharedPurpose}
-        onChange={(value) => onPurposeChangeAll(value || null)}
-        options={purposeOptions}
-        placeholder="Set for all"
-        disabled={!canEdit}
-        clearable
-        clearLabel="Clear purpose for all trips"
-        className="w-28 normal-case"
-      />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span>Purpose</span>
+        <Select
+          size="sm"
+          aria-label="Set purpose for all trips"
+          value={sharedPurpose}
+          onChange={(value) => onPurposeChangeAll(value || null)}
+          options={purposeOptions}
+          placeholder="Set for all"
+          disabled={!canEdit}
+          clearable
+          clearLabel="Clear purpose for all trips"
+          className="w-28 normal-case"
+        />
+      </span>
     ),
     cell: (trip) => (
       <Select
@@ -75,9 +78,10 @@ export default function TripApprovalTable({
         clearable
         clearLabel={`Clear purpose of trip starting ${trip.startTime}`}
         invalid={purposeMissing.includes(trip.tripId)}
-        className="w-34"
+        className="w-full"
       />
     ),
+    className: 'w-px',
   }
 
   const remarkColumn: DataTableColumn<Trip> = {
@@ -112,17 +116,21 @@ export default function TripApprovalTable({
     {
       key: 'approved',
       header: (
-        <input
-          type="checkbox"
-          aria-label="Set all trips to YES"
-          checked={allApproved}
-          ref={(element) => {
-            if (element) element.indeterminate = mixed
-          }}
-          onChange={(event) => onToggleAll(event.target.checked)}
-          disabled={!canEdit}
-          className="m-0 block size-5 cursor-pointer accent-navy disabled:cursor-not-allowed"
-        />
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <input
+            type="checkbox"
+            aria-label="Approve all trips"
+            title="Approve all trips"
+            checked={allApproved}
+            ref={(element) => {
+              if (element) element.indeterminate = mixed
+            }}
+            onChange={(event) => onToggleAll(event.target.checked)}
+            disabled={!canEdit}
+            className="m-0 block size-5 shrink-0 cursor-pointer accent-navy disabled:cursor-not-allowed"
+          />
+          <span>Approve</span>
+        </span>
       ),
       className: 'w-16',
       cell: (trip) => (

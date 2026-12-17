@@ -69,7 +69,7 @@ export default function DataTable<T>({
     <div className="relative w-full">
       <div
         ref={scrollerRef}
-        className={`@container w-full overflow-x-auto border border-table-head ${scrollHint ? 'scrollbar-none' : ''}`}
+        className={`@container relative w-full overflow-x-auto border border-table-head ${scrollHint ? 'scrollbar-none' : ''}`}
       >
         <table className={`w-full border-collapse ${tableClassName}`}>
           {caption && <caption className="sr-only">{caption}</caption>}
