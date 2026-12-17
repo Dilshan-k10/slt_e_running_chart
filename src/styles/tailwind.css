@@ -46,8 +46,33 @@
   --shadow-button: 0 4px 2px 0 rgb(0 0 0 / 0.25);
   --shadow-chip: 0 1px 1px 0 rgb(0 0 0 / 0.05);
   --shadow-tooltip: 0 4px 12px 0 rgb(6 35 71 / 0.18);
+  --shadow-toast: 0 12px 32px -4px rgb(6 35 71 / 0.24), 0 2px 6px 0 rgb(6 35 71 / 0.1);
 
   --animate-tooltip-in: fade-in 120ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+  --animate-toast-out: toast-out 200ms ease-in forwards;
+  --animate-toast-fade-in: fade-in 200ms ease-out;
+  --animate-toast-fade-out: toast-fade-out 200ms ease-in forwards;
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes toast-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 
   --text-shadow-glow: 0 0 10px rgb(80 183 72 / 0.8);
 

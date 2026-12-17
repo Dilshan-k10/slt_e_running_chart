@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Alert, { type AlertTone } from '../../../../components/ui/Alert'
+import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
 import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
+import { useToast } from '../../../../components/ui/useToast'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
 import { MANUAL_TRIP_CONFIG } from '../../../../config/manualTripConfig'
@@ -19,15 +20,11 @@ import ManualTripsSearchForm from './ManualTripsSearchForm'
 import ManualTripsTable from './ManualTripsTable'
 import { manualTripKey } from './manualTripLabels'
 
-interface Flash {
-  tone: AlertTone
-  message: string
-}
-
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : 'Something went wrong.')
 
 export default function ManualTripInfoPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const toast = useToast()
   const queryVehicle = searchParams.get('vehicleNo') ?? ''
   const hasQuery = queryVehicle !== ''
 
@@ -38,7 +35,6 @@ export default function ManualTripInfoPage() {
   const [draftVehicle, setDraftVehicle] = useState(queryVehicle)
   const [syncedVehicle, setSyncedVehicle] = useState(queryVehicle)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
-  const [flash, setFlash] = useState<Flash | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<ManualTrip | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -47,7 +43,6 @@ export default function ManualTripInfoPage() {
     setSyncedVehicle(queryVehicle)
     setDraftVehicle(queryVehicle)
     setExpanded(new Set())
-    setFlash(null)
     setAddOpen(false)
   }
 
@@ -61,7 +56,6 @@ export default function ManualTripInfoPage() {
   const trips = useAsyncData(loadTrips)
 
   const handleSearch = () => {
-    setFlash(null)
     if (draftVehicle === queryVehicle) {
       trips.reload()
       return
@@ -79,7 +73,7 @@ export default function ManualTripInfoPage() {
 
   const handleSaved = (trip: ManualTrip) => {
     setAddOpen(false)
-    setFlash({ tone: 'success', message: `Manual trip added for ${trip.vehicleNo} on ${formatSlashDate(trip.eventDate)}.` })
+    toast.success(`Manual trip added for ${trip.vehicleNo} on ${formatSlashDate(trip.eventDate)}.`)
     trips.reload()
   }
 
@@ -94,10 +88,10 @@ export default function ManualTripInfoPage() {
         next.delete(manualTripKey(trip))
         return next
       })
-      setFlash({ tone: 'success', message: `Manual trip for ${trip.vehicleNo} on ${formatSlashDate(trip.eventDate)} was deleted.` })
+      toast.success(`Manual trip for ${trip.vehicleNo} on ${formatSlashDate(trip.eventDate)} was deleted.`)
       trips.reload()
     } catch (reason) {
-      setFlash({ tone: 'error', message: `Could not delete the manual trip: ${errorText(reason)}` })
+      toast.error(`Could not delete the manual trip: ${errorText(reason)}`)
     } finally {
       setDeleting(false)
       setPendingDelete(null)
@@ -168,12 +162,6 @@ export default function ManualTripInfoPage() {
 
   return (
     <div className="flex w-full flex-col gap-2.5">
-      {flash && (
-        <Alert tone={flash.tone} onDismiss={() => setFlash(null)}>
-          {flash.message}
-        </Alert>
-      )}
-
       <Card aria-label="Search manual trips" className="flex flex-col gap-[22px]">
         <PageHeader title="Manual Trip Information" />
         {vehicles.error && (

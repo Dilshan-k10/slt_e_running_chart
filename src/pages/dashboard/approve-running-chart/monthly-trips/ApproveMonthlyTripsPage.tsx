@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Alert, { type AlertTone } from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
 import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
+import { useToast } from '../../../../components/ui/useToast'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
 import { HELP_MONTHLY_SUMMARY_PATH } from '../../../../constants/routes'
@@ -22,11 +22,6 @@ import MonthlyTripsTable from './MonthlyTripsTable'
 const emptyApprovals: ReadonlyMap<string, boolean> = new Map()
 const emptyExpanded: ReadonlySet<string> = new Set()
 
-interface Flash {
-  tone: AlertTone
-  message: string
-}
-
 function confirmMessage(changes: readonly MonthlyApprovalChange[]): string {
   const approved = changes.filter((change) => change.approved).length
   const notApproved = changes.length - approved
@@ -39,6 +34,7 @@ export default function ApproveMonthlyTripsPage() {
   const { user } = useCurrentUserContext()
   const canApprove = hasAnyPermission(user, ['approveMonthlyTrips'])
   const [searchParams, setSearchParams] = useSearchParams()
+  const toast = useToast()
   const period = parsePeriod(searchParams.get('year'), searchParams.get('month'))
   const queryYear = period ? String(period.year) : ''
   const queryMonth = period ? String(period.month) : ''
@@ -50,14 +46,12 @@ export default function ApproveMonthlyTripsPage() {
   const [expanded, setExpanded] = useState(emptyExpanded)
   const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [flash, setFlash] = useState<Flash | null>(null)
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey)
   if (syncedQueryKey !== queryKey) {
     setSyncedQueryKey(queryKey)
     setDraft(queryIsoMonth)
     setApprovals(emptyApprovals)
     setExpanded(emptyExpanded)
-    setFlash(null)
   }
 
   const [lastApprovedOpen, setLastApprovedOpen] = useState(false)
@@ -99,7 +93,6 @@ export default function ApproveMonthlyTripsPage() {
   })
 
   const requestSave = () => {
-    setFlash(null)
     setConfirming(true)
   }
 
@@ -108,13 +101,10 @@ export default function ApproveMonthlyTripsPage() {
     try {
       await saveMonthlyApproval(Number(queryYear), Number(queryMonth), { approvals: changes })
       setApprovals(emptyApprovals)
-      setFlash({
-        tone: 'success',
-        message: `Monthly approvals for ${MONTH_NAMES[Number(queryMonth) - 1]} ${queryYear} were saved.`,
-      })
+      toast.success(`Monthly approvals for ${MONTH_NAMES[Number(queryMonth) - 1]} ${queryYear} were saved.`)
       summaries.reload()
     } catch (reason) {
-      setFlash({ tone: 'error', message: `The approvals were not saved: ${errorMessage(reason)}` })
+      toast.error(`The approvals were not saved: ${errorMessage(reason)}`)
     } finally {
       setSaving(false)
       setConfirming(false)
@@ -188,12 +178,6 @@ export default function ApproveMonthlyTripsPage() {
 
   return (
     <div className="flex w-full flex-col gap-2.5">
-      {flash && (
-        <Alert tone={flash.tone} onDismiss={() => setFlash(null)}>
-          {flash.message}
-        </Alert>
-      )}
-
       <Card aria-label="Search monthly trips" className="flex flex-col gap-[22px]">
         <PageHeader
           title="Approve Monthly Trips"
