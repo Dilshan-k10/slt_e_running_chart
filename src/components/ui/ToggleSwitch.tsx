@@ -17,6 +17,19 @@ export default function ToggleSwitch({
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
 }: ToggleSwitchProps) {
+  const label = <span className="flex-1 text-center">{checked ? onLabel : offLabel}</span>
+
+  const knob = (
+    <span
+      aria-hidden="true"
+      className={`flex size-5 shrink-0 items-center justify-center rounded-[5px] ${checked ? 'bg-success-strong' : 'bg-navy'}`}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={4} className="size-3 text-card">
+        <path d={checked ? 'M5 12.5l4.5 4.5L19 7.5' : 'M6 6l12 12M18 6L6 18'} />
+      </svg>
+    </span>
+  )
+
   return (
     <button
       type="button"
@@ -27,17 +40,23 @@ export default function ToggleSwitch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={[
-        'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-md border-2 border-navy font-inter text-[11px] leading-4 font-bold transition-colors',
+        'inline-flex h-7.5 w-15.5 shrink-0 cursor-pointer items-center rounded-lg border-2 px-0.75 font-inter text-xs font-bold transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-        'disabled:cursor-not-allowed disabled:opacity-60',
-        checked ? 'justify-start bg-success-soft pl-1 text-success-text' : 'justify-end bg-card pr-1.5 text-navy',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        checked ? 'border-success-strong bg-success-soft text-success-strong' : 'border-navy bg-card text-navy',
       ].join(' ')}
     >
-      {checked ? onLabel : offLabel}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-0.5 w-1 rounded-sm bg-navy transition-all duration-150 ${checked ? 'right-0.5' : 'left-0.5'}`}
-      />
+      {checked ? (
+        <>
+          {label}
+          {knob}
+        </>
+      ) : (
+        <>
+          {knob}
+          {label}
+        </>
+      )}
     </button>
   )
 }
