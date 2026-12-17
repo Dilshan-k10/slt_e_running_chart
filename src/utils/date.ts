@@ -59,8 +59,9 @@ export const formatDmyDate = (value: string | null): string => {
   return `${day}/${month}/${year}`
 }
 
-export const daysBetweenIsoDates = (from: string, to: string): number | null => {
-  const start = parseIsoDate(from)
-  const end = parseIsoDate(to)
-  return start && end ? Math.round((end.getTime() - start.getTime()) / 86_400_000) : null
+export const firstDayOfMonth = (isoDate: string): string => `${monthOf(isoDate)}-01`
+
+export const lastDayOfMonth = (isoDate: string): string => {
+  const [year, month] = isoDate.split('-').map(Number)
+  return `${monthOf(isoDate)}-${pad(new Date(Date.UTC(year, month, 0)).getUTCDate())}`
 }

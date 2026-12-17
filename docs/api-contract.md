@@ -481,7 +481,7 @@ Trips of the vehicle from `from` to `to` (both included), sorted by `eventDate`,
 
 - Only trips with `APPROVAL_STATUS = 'APPROVED'` are returned (assumed for now, see open questions). The response has no approval status, because the filter is applied on the server.
 - `403` if the user may not view the vehicle, `404` if the vehicle is unknown.
-- `422` if a date is missing or invalid, `from` is after `to`, a date is in the future, or the range is longer than 93 days (both dates included). The frontend checks the same rules before calling.
+- `422` if a date is missing or invalid, `from` is after `to`, a date is in the future, or `from` and `to` are in different calendar months (both dates must be in the same month and year). The frontend checks the same rules before calling.
 
 ## Column mapping (`RUN_CONSOLIDATED_TRIPINFO`)
 
@@ -502,5 +502,5 @@ Trips of the vehicle from `from` to `to` (both included), sorted by `eventDate`,
 ## Open questions for the BA
 
 1. **Approved trips only.** Should only approved trips be shown, or all trips? (The frontend assumes approved only.)
-2. **Maximum date range.** What is the maximum date range? (The frontend uses 93 days.)
+2. **Date range within one month.** Must the range be within one calendar month? (The frontend assumes yes: `from` and `to` must be in the same month and year.)
 3. **Vehicles.** Which vehicles can a user view here: only those where they are an approving officer, or viewers (`LEVEL1_VIEWER`) too? (The frontend assumes viewers too.)

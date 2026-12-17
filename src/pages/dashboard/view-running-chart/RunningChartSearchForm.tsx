@@ -5,7 +5,7 @@ import FormField from '../../../components/ui/FormField'
 import SearchableSelect from '../../../components/ui/SearchableSelect'
 import { capsLabelClasses } from '../../../components/ui/fieldStyles'
 import type { ViewableVehicle } from '../../../types/runningChart'
-import { latestAllowedDate } from './runningChartRange'
+import { fromDateLimits, toDateLimits } from './runningChartRange'
 
 export interface RunningChartSearchFormProps {
   vehicles: readonly ViewableVehicle[] | null
@@ -39,7 +39,8 @@ export default function RunningChartSearchForm({
   const toId = useId()
   const errorId = useId()
   const noVehicles = vehicles !== null && vehicles.length === 0
-  const latest = latestAllowedDate()
+  const fromLimits = fromDateLimits(to)
+  const toLimits = toDateLimits(from)
   const describedBy = rangeError ? errorId : undefined
 
   const handleSubmit = (event: FormEvent) => {
@@ -77,7 +78,8 @@ export default function RunningChartSearchForm({
               id={fromId}
               value={from || null}
               onChange={onFromChange}
-              max={to && (!latest || to < latest) ? to : latest}
+              min={fromLimits.min}
+              max={fromLimits.max}
               invalid={rangeError !== null}
               aria-describedby={describedBy}
               className="min-w-0 flex-1"
@@ -91,8 +93,8 @@ export default function RunningChartSearchForm({
               id={toId}
               value={to || null}
               onChange={onToChange}
-              min={from || undefined}
-              max={latest}
+              min={toLimits.min}
+              max={toLimits.max}
               invalid={rangeError !== null}
               aria-describedby={describedBy}
               className="min-w-0 flex-1"
