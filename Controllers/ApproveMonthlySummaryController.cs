@@ -43,7 +43,7 @@ public class ApproveMonthlySummaryController(
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPost("search")]
     public async Task<IActionResult> Search(
         [FromBody] MonthlySummarySearchRequest? request,
@@ -69,7 +69,7 @@ public class ApproveMonthlySummaryController(
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPost("approve")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,
@@ -104,7 +104,7 @@ public class ApproveMonthlySummaryController(
             return Conflict(new { message = ex.Message });
         }
     }
-
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet("history")]
     public async Task<IActionResult> GetHistory(CancellationToken cancellationToken)
     {
