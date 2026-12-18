@@ -12,7 +12,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         new(configuration.GetConnectionString("Oracle")
             ?? throw new InvalidOperationException("Oracle connection string is not configured."));
 
-   public async Task<CurrentUserDto?> GetUserAsync(string userId, CancellationToken cancellationToken)
+    public async Task<CurrentUserDto?> GetUserAsync(string userId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(userId))
             return null;
@@ -206,83 +206,6 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             : null;
     }
 
-    public async Task<List<MonthlySummaryItemDto>> GetVehicleMonthlySummariesAsync(
-        CurrentUserDto user,
-        string vehicleNo,
-        bool approvedOnly,
-        CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(vehicleNo))
-            return [];
-
-        var normalizedVehicleNo = vehicleNo.Trim().ToUpperInvariant();
-
-        await using var connection = CreateConnection();
-        await connection.OpenAsync(cancellationToken);
-
-        await using var command = connection.CreateCommand();
-        command.BindByName = true;
-        command.CommandText = """
-            SELECT m.VEHICLENO,
-                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
-                   m.APPROVED_KMRUN,
-                   m.NOT_APPROVED_KMRUN,
-                   m.TOTAL_FUEL_PUMPS,
-                   m.TANK_BALANCE_BOM,
-                   m.TOTAL_FUEL_CONSUMED,
-                   m.TANK_BALANCE_EOM,
-                   m.KMPL,
-                   m.APPROVEDBY,
-                   m.APPROVEDON,
-                   m.REMARKS,
-                   m.STATUS,
-                   m.ACTUAL_KMRUN,
-                   m.YEARMON,
-                   m.SUMMARY_YEAR,
-                   m.SUMMARY_MONTH
-            FROM MONICA.RUN_MONTHLY_SUMMARY m
-            JOIN MONICA.VDB_ALLCURALLO a
-                ON a.VEHICLENO = m.VEHICLENO
-            WHERE UPPER(m.VEHICLENO) = :vehicleNo
-              AND a.STATUS <> 'DISPOSED'
-              AND (:approvedOnly = 0 OR UPPER(NVL(m.STATUS, '')) = 'APPROVED')
-              AND (
-                  :isElevated = 1
-                  OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
-                  OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
-                  OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
-                  OR UPPER(a.EXOFFSVCNO) = UPPER(:userId)
-                  OR EXISTS (
-                      SELECT 1
-                      FROM MONICA.VDB_ALLOCATIONS alloc
-                      WHERE alloc.VEHICLENO = m.VEHICLENO
-                        AND (
-                            UPPER(alloc.RC_APPR1_SVCNO) = UPPER(:userId)
-                            OR UPPER(alloc.RC_APPR2_SVCNO) = UPPER(:userId)
-                            OR UPPER(alloc.EXOFFSVCNO) = UPPER(:userId)
-                        )
-                  )
-              )
-            ORDER BY m.SUMMARY_YEAR DESC, m.SUMMARY_MONTH DESC
-            """;
-
-        command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
-        command.Parameters.Add("approvedOnly", OracleDbType.Int32).Value = approvedOnly ? 1 : 0;
-        command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
-        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
-
-        var items = new List<MonthlySummaryItemDto>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var y = Convert.ToInt32(reader.GetValue(15));
-            var m = Convert.ToInt32(reader.GetValue(16));
-            items.Add(MapMonthlySummaryItem(reader, y, m, $"{y:D4}-{m:D2}"));
-        }
-
-        return items;
-    }
-
     public async Task SaveMonthlySummaryApprovalAsync(
         CurrentUserDto user,
         SaveMonthlySummaryApprovalRequest request,
@@ -437,7 +360,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 upsertCmd.Parameters.Add("actualKmRun", OracleDbType.Decimal).Value =
                     decision.ActualKmRun.HasValue ? decision.ActualKmRun.Value : DBNull.Value;
                 upsertCmd.Parameters.Add("status", OracleDbType.Varchar2).Value = decision.Approved ? "APPROVED" : "PENDING";
-                
+
                 var approvedByValue = decision.Approved && !string.IsNullOrWhiteSpace(user.UserId)
                     ? user.UserId.Trim()[..Math.Min(user.UserId.Trim().Length, 10)]
                     : null;

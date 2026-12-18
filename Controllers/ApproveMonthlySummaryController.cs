@@ -7,43 +7,31 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-
+[Authorize(Roles = "Super admin,Admin,Viewer")]
 [Route("api/monthly-summary")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
 {
     private const string BannerMessage =
         "Click on each summary row to toggle between APPROVAL status and finally Press APPROVE & SAVE CHANGES button";
- 
+
     private const string HelpFileRelativePath = "Resources/Monthly Summary Approval Help.pdf";
+    private const string HelpFileDownloadName = "Monthly Summary Approval Help.pdf";
+    private const string PdfContentType = "application/pdf";
+    private const int MinYear = 2000;
+    private const int MaxYear = 2100;
+    private const int MinMonth = 1;
+    private const int MaxMonth = 12;
 
     [HttpGet]
-    [HttpGet("monthly-summaries")]
     public async Task<IActionResult> Get(
         [FromQuery] int? year,
         [FromQuery] string? month,
         [FromQuery] string? vehicleNo,
         [FromQuery] string? status,
-        CancellationToken cancellationToken)
-    {
-        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
-        if (user is null)
-            return Unauthorized();
+        CancellationToken cancellationToken) =>
+        await ExecuteSearchAsync(year, month, vehicleNo, status, cancellationToken);
 
-        if (!TryResolveYearMonth(year, month, out var targetYear, out var targetMonth, out var errorMessage))
-            return BadRequest(new { message = errorMessage });
-
-        try
-        {
-            var items = await service.SearchMonthlySummaryAsync(user, targetYear, targetMonth, vehicleNo, status, cancellationToken);
-            return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
-        }
-    }
-    [Authorize(Roles = "Super admin,Admin,Viewer")]
     [HttpPost("search")]
     public async Task<IActionResult> Search(
         [FromBody] MonthlySummarySearchRequest? request,
@@ -52,30 +40,17 @@ public class ApproveMonthlySummaryController(
         if (request is null)
             return BadRequest(new { message = "Search criteria (year and month) are required." });
 
-        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
-        if (user is null)
-            return Unauthorized();
-
-        if (!TryResolveYearMonth(request.Year, request.Month, out var targetYear, out var targetMonth, out var errorMessage))
-            return BadRequest(new { message = errorMessage });
-
-        try
-        {
-            var items = await service.SearchMonthlySummaryAsync(user, targetYear, targetMonth, request.VehicleNo, request.Status, cancellationToken);
-            return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
-        }
+        return await ExecuteSearchAsync(
+            request.Year, request.Month, request.VehicleNo, request.Status, cancellationToken);
     }
+
     [Authorize(Roles = "Super admin,Admin")]
     [HttpPost("approve")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,
         CancellationToken cancellationToken)
     {
-        if (request is null || request.Year < 2000 || request.Year > 2100 || request.Month < 1 || request.Month > 12)
+        if (request is null || !IsValidYearMonth(request.Year, request.Month))
             return BadRequest(new { message = "Valid year, month (1-12), and decisions are required." });
 
         if (request.Decisions is null || request.Decisions.Count == 0 ||
@@ -105,18 +80,36 @@ public class ApproveMonthlySummaryController(
         }
     }
 
-    [HttpGet("history")]
-    [Authorize(Roles = "Super admin,Admin")]
-    public async Task<IActionResult> GetHistory(CancellationToken cancellationToken)
+    [AllowAnonymous]
+    [HttpGet("help")]
+    public IActionResult GetHelp([FromServices] IWebHostEnvironment env)
+    {
+        var fullPath = ResolveHelpFilePath(env);
+        if (fullPath is null)
+            return NotFound(new { message = "Monthly Summary Approval Help PDF not found." });
+
+        return PhysicalFile(fullPath, PdfContentType, HelpFileDownloadName);
+    }
+
+    private async Task<IActionResult> ExecuteSearchAsync(
+        int? year,
+        string? month,
+        string? vehicleNo,
+        string? status,
+        CancellationToken cancellationToken)
     {
         var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
         if (user is null)
             return Unauthorized();
 
+        if (!TryResolveYearMonth(year, month, out var targetYear, out var targetMonth, out var errorMessage))
+            return BadRequest(new { message = errorMessage });
+
         try
         {
-            var history = await service.GetHistoryAsync(user, cancellationToken);
-            return Ok(history);
+            var items = await service.SearchMonthlySummaryAsync(
+                user, targetYear, targetMonth, vehicleNo, status, cancellationToken);
+            return Ok(new MonthlySummaryResponseDto(targetYear, targetMonth, BannerMessage, items));
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -124,19 +117,24 @@ public class ApproveMonthlySummaryController(
         }
     }
 
-    [AllowAnonymous]
-    [HttpGet("help")]
-    public IActionResult GetHelp([FromServices] IWebHostEnvironment env)
+    private static string? ResolveHelpFilePath(IWebHostEnvironment env)
     {
-        var fullPath = Path.Combine(env.ContentRootPath, HelpFileRelativePath);
-        if (!System.IO.File.Exists(fullPath) && !string.IsNullOrWhiteSpace(env.WebRootPath))
-            fullPath = Path.Combine(env.WebRootPath, HelpFileRelativePath);
+        var contentRootPath = Path.Combine(env.ContentRootPath, HelpFileRelativePath);
+        if (System.IO.File.Exists(contentRootPath))
+            return contentRootPath;
 
-        if (!System.IO.File.Exists(fullPath))
-            return NotFound(new { message = "Monthly Summary Approval Help PDF not found." });
+        if (!string.IsNullOrWhiteSpace(env.WebRootPath))
+        {
+            var webRootPath = Path.Combine(env.WebRootPath, HelpFileRelativePath);
+            if (System.IO.File.Exists(webRootPath))
+                return webRootPath;
+        }
 
-        return PhysicalFile(fullPath, "application/pdf", "Monthly Summary Approval Help.pdf");
+        return null;
     }
+
+    private static bool IsValidYearMonth(int year, int month) =>
+        year is >= MinYear and <= MaxYear && month is >= MinMonth and <= MaxMonth;
 
     private static bool TryResolveYearMonth(
         int? year,
@@ -176,15 +174,15 @@ public class ApproveMonthlySummaryController(
         }
 
         var now = DateTime.Now;
-        var defaultYear = now.Month == 1 ? now.Year - 1 : now.Year;
-        var defaultMonth = now.Month == 1 ? 12 : now.Month - 1;
+        var defaultYear = now.Month == MinMonth ? now.Year - 1 : now.Year;
+        var defaultMonth = now.Month == MinMonth ? MaxMonth : now.Month - 1;
 
         targetYear = resolvedYear ?? defaultYear;
         targetMonth = resolvedMonth ?? defaultMonth;
 
-        if (targetYear < 2000 || targetYear > 2100 || targetMonth < 1 || targetMonth > 12)
+        if (!IsValidYearMonth(targetYear, targetMonth))
         {
-            errorMessage = "Year must be between 2000 and 2100 and month must be between 1 and 12.";
+            errorMessage = $"Year must be between {MinYear} and {MaxYear} and month must be between {MinMonth} and {MaxMonth}.";
             return false;
         }
 

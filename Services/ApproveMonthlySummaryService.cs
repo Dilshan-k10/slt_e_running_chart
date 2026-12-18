@@ -9,23 +9,16 @@ public class ApproveMonthlySummaryService(
     ApproveMonthlySummaryRepository repository)
 {
     private const string CurrentUserCacheKey = "__CurrentUserDto";
+    private const string UserIdHeaderName = "X-User-Id";
+    private const string LocalTestingUserIdConfigKey = "LocalTesting:UserId";
+    private const string ViewerRoleName = "Viewer";
 
     public async Task<CurrentUserDto?> GetCurrentUserAsync(HttpContext httpContext, CancellationToken cancellationToken)
     {
         if (httpContext.Items.TryGetValue(CurrentUserCacheKey, out var cached) && cached is CurrentUserDto cachedUser)
             return cachedUser;
 
-        string? userId = null;
-
-        if (httpContext.Request.Headers.TryGetValue("X-User-Id", out var headerUserId))
-            userId = headerUserId.ToString();
-
-        if (string.IsNullOrWhiteSpace(userId) && httpContext.User.Identity?.IsAuthenticated == true)
-            userId = httpContext.User.Identity.Name;
-
-        if (string.IsNullOrWhiteSpace(userId) && environment.IsDevelopment())
-            userId = configuration["LocalTesting:UserId"];
-
+        var userId = ResolveUserId(httpContext);
         if (string.IsNullOrWhiteSpace(userId))
             return null;
 
@@ -47,7 +40,7 @@ public class ApproveMonthlySummaryService(
     {
         EnsureCanRead(user);
 
-        if (string.Equals(user.RoleName, "Viewer", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.RoleName, ViewerRoleName, StringComparison.OrdinalIgnoreCase))
             throw new UnauthorizedAccessException("View-only users are not permitted to approve monthly summaries.");
     }
 
@@ -84,16 +77,6 @@ public class ApproveMonthlySummaryService(
         return repository.GetVehicleMonthlySummaryAsync(user, vehicleNo, year, month, cancellationToken);
     }
 
-    public Task<List<MonthlySummaryItemDto>> GetVehicleMonthlySummariesAsync(
-        CurrentUserDto user,
-        string vehicleNo,
-        bool approvedOnly,
-        CancellationToken cancellationToken)
-    {
-        EnsureCanRead(user);
-        return repository.GetVehicleMonthlySummariesAsync(user, vehicleNo, approvedOnly, cancellationToken);
-    }
-
     public Task SaveApprovalsAsync(
         CurrentUserDto user,
         SaveMonthlySummaryApprovalRequest request,
@@ -103,11 +86,18 @@ public class ApproveMonthlySummaryService(
         return repository.SaveMonthlySummaryApprovalAsync(user, request, cancellationToken);
     }
 
-    public Task<List<MonthlySummaryHistoryDto>> GetHistoryAsync(
-        CurrentUserDto user,
-        CancellationToken cancellationToken)
+    private string? ResolveUserId(HttpContext httpContext)
     {
-        EnsureCanRead(user);
-        return repository.GetMonthlySummaryHistoryAsync(user, cancellationToken);
+        if (httpContext.Request.Headers.TryGetValue(UserIdHeaderName, out var headerUserId) &&
+            !string.IsNullOrWhiteSpace(headerUserId.ToString()))
+            return headerUserId.ToString();
+
+        if (httpContext.User.Identity?.IsAuthenticated == true &&
+            !string.IsNullOrWhiteSpace(httpContext.User.Identity.Name))
+            return httpContext.User.Identity.Name;
+
+        return environment.IsDevelopment()
+            ? configuration[LocalTestingUserIdConfigKey]
+            : null;
     }
 }
