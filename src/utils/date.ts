@@ -58,3 +58,10 @@ export const formatDmyDate = (value: string | null): string => {
   const [year, month, day] = value.split('-')
   return `${day}/${month}/${year}`
 }
+
+export const firstDayOfMonth = (isoDate: string): string => `${monthOf(isoDate)}-01`
+
+export const lastDayOfMonth = (isoDate: string): string => {
+  const [year, month] = isoDate.split('-').map(Number)
+  return `${monthOf(isoDate)}-${pad(new Date(Date.UTC(year, month, 0)).getUTCDate())}`
+}

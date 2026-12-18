@@ -4,6 +4,7 @@ import CurrentUserSlot from '../components/layout/CurrentUserSlot'
 import MobileTopBar from '../components/layout/MobileTopBar'
 import Sidebar from '../components/layout/Sidebar'
 import TopBar from '../components/layout/TopBar'
+import { ToastProvider } from '../components/ui/Toast'
 import { MOCK_MODE_ENABLED } from '../config/mockMode'
 import CurrentUserProvider from '../context/CurrentUserProvider'
 import { useCurrentUserContext } from '../context/currentUserContext'
@@ -14,7 +15,9 @@ const MockUserSwitcher =
 export default function DashboardLayout() {
   return (
     <CurrentUserProvider>
-      <DashboardShell />
+      <ToastProvider>
+        <DashboardShell />
+      </ToastProvider>
     </CurrentUserProvider>
   )
 }
