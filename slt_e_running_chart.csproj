@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);backend/**;.tools/**;docs/**;**/bin/**;**/obj/**</DefaultItemExcludes>
+    <UserSecretsId>fd427c72-f18d-495e-9895-10413c8ebaef</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
