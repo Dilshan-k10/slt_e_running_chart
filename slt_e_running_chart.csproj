@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);backend/**;.tools/**;docs/**;**/bin/**;**/obj/**</DefaultItemExcludes>
     <UserSecretsId>50525f45-b3f3-49da-8c7c-aa175ecc5d90</UserSecretsId>
+    <UserSecretsId>fd427c72-f18d-495e-9895-10413c8ebaef</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

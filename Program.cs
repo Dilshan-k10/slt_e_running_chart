@@ -5,6 +5,7 @@ using ERunningChart.Api.Repositories;
 using ERunningChart.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using slt_e_running_chart.Data;
+using slt_e_running_chart.Middleware;
 using slt_e_running_chart.Repositories;
 using slt_e_running_chart.Services;
 
@@ -56,6 +57,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -70,6 +72,7 @@ else
 app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 var summaries = new[]
