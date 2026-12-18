@@ -40,3 +40,15 @@ export interface MonthlyApprovalChange {
 export interface MonthlyApprovalRequest {
   approvals: MonthlyApprovalChange[]
 }
+
+export type ApprovedMonthlySummary = Pick<
+  MonthlySummary,
+  'vehicleNo' | 'approvedKmRun' | 'summaryYear' | 'summaryMonth' | 'yearMon'
+> & {
+  approvedBy: string
+  approvedOn: string
+}
+
+export interface RemoveAllSummariesResult {
+  removedCount: number
+}

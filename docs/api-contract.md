@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info and View Running Chart
+# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info, Approving Officers and Remove Monthly Summary
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -438,28 +438,62 @@ Rules the backend must enforce:
 6. **Vehicle list.** Should this page use the same vehicle list as Approve Daily Trips (`/api/vehicles/approvable?type=daily`) or a different one?
 7. **Hired vehicles.** Which column says that a vehicle is hired (`hired` in `GET /api/vehicles/{vehicleNo}`)?
 
-# View Running Chart
+# Approving Officers
 
-Frontend: `src/services/runningChartService.ts`, mock data in `src/mocks/mockRunningChart.ts`. The rules that are not confirmed yet are in `src/config/runningChartConfig.ts`. The general rules at the top of this document apply. Every user with the `viewRunningChart` permission can open the page (BRD SCR-07).
-
-The user selects a vehicle and a date range and presses View. The page shows the trips of that vehicle in that period from `RUN_CONSOLIDATED_TRIPINFO`.
+Frontend: `src/services/approvingOfficerService.ts`, mock data in `src/mocks/mockApprovingOfficers.ts`. The general rules at the top of this document apply. Every user with `viewApprovingOfficers` can open the page (BRD SCR-05, use case "View Approving Officers").
 
 ## Endpoints
 
-### `GET /api/vehicles/viewable`
+### `GET /api/vehicles/approving-officers`
 
-Vehicles the user may view: their service number is in `RC_APPR1_SVCNO`, `RC_APPR2_SVCNO`, `LEVEL1_VIEWER` or `EXOFFSVCNO` of `VDB_ALLCURALLO` (to be confirmed, see open questions). Super users see all non-disposed vehicles. Sorted by vehicle number.
+Returns the daily approving officer, monthly approving officer and executive officer of each vehicle the current user is linked to (as an approving officer, executive officer or viewer). Super users get all vehicles. The backend decides which vehicles to return; the frontend shows the list as it is. An empty list shows "No vehicles assigned to you".
+
+An officer that is not set is `null` (the frontend shows "Not assigned").
 
 ```json
 [
-  { "vehicleNo": "TST-1001" },
-  { "vehicleNo": "TST-1002" }
+  {
+    "vehicleNo": "TST-1001",
+    "dailyOfficer": { "serviceNo": "990003", "name": "Mr. T.D. Approver" },
+    "monthlyOfficer": { "serviceNo": "990004", "name": "Mr. T.M. Approver" },
+    "executiveOfficer": { "serviceNo": "990005", "name": "Mr. T.E. Officer" }
+  },
+  {
+    "vehicleNo": "TST-2001",
+    "dailyOfficer": { "serviceNo": "889101", "name": "Ms. T.O. Approver" },
+    "monthlyOfficer": null,
+    "executiveOfficer": { "serviceNo": "990005", "name": "Mr. T.E. Officer" }
+  }
 ]
 ```
 
-### `GET /api/running-chart?vehicleNo={vehicleNo}&from={YYYY-MM-DD}&to={YYYY-MM-DD}`
+## Column mapping (`VDB_ALLCURALLO`)
 
-Trips of the vehicle from `from` to `to` (both included), sorted by `eventDate`, then `startTime`, then `orderNo`. An empty period returns `[]`.
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | |
+| `dailyOfficer.serviceNo` | `RC_APPR1_SVCNO` | `dailyOfficer` is `null` when this is empty |
+| `dailyOfficer.name` | `RC_APPR1_NAME` | |
+| `monthlyOfficer.serviceNo` | `RC_APPR2_SVCNO` | `monthlyOfficer` is `null` when this is empty |
+| `monthlyOfficer.name` | `RC_APPR2_NAME` | |
+| `executiveOfficer.serviceNo` | `EXOFFSVCNO` | `executiveOfficer` is `null` when this is empty |
+| `executiveOfficer.name` | `EXOFFNAME` | |
+
+## Open questions for the BA
+
+1. **Officer functions.** The first note says all three officers can do any function. Does that mean a daily approving officer can also approve monthly summaries for that vehicle, and a monthly approving officer can approve daily trips?
+
+# Remove Monthly Summary
+
+Frontend: `src/services/monthlySummaryRemovalService.ts`, mock data in `src/mocks/mockSummaryRemoval.ts`. The rules that are not confirmed yet are in `src/config/monthlySummaryRemovalConfig.ts`. The general rules at the top of this document apply. The page also uses `GET /api/vehicles/approvable?type=daily` for the vehicle list.
+
+The executive officer (`removeMonthlySummary`) removes approved monthly summaries of a vehicle when they need to be revised, or to start over after a long gap since the last approved month. Approved summaries are rows in `RUN_MONTHLY_SUMMARY` with `STATUS = 'APPROVED'`.
+
+## Endpoints
+
+### `GET /api/monthly-summaries/approved?vehicleNo={vehicleNo}`
+
+The approved monthly summaries of the vehicle, latest month first. An empty array if there are none.
 
 ```json
 [
@@ -504,3 +538,52 @@ Trips of the vehicle from `from` to `to` (both included), sorted by `eventDate`,
 1. **Approved trips only.** Should only approved trips be shown, or all trips? (The frontend assumes approved only.)
 2. **Date range within one month.** Must the range be within one calendar month? (The frontend assumes yes: `from` and `to` must be in the same month and year.)
 3. **Vehicles.** Which vehicles can a user view here: only those where they are an approving officer, or viewers (`LEVEL1_VIEWER`) too? (The frontend assumes viewers too.)
+    "approvedKmRun": 850.35,
+    "summaryYear": 2026,
+    "summaryMonth": 10,
+    "yearMon": "2026-10",
+    "approvedBy": "990004",
+    "approvedOn": "2026-11-04"
+  }
+]
+```
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle is unknown.
+
+### `DELETE /api/monthly-summaries/{vehicleNo}/{year}/{month}`
+
+Removes one approved month. `month` is 1–12. Returns `204`.
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle has no approved summary for that month.
+- `409` if a later approved month exists for the vehicle (summaries are removed sequentially, latest first; see open question 1).
+
+### `DELETE /api/monthly-summaries/{vehicleNo}`
+
+Removes every approved month of the vehicle in one transaction. Returns `200`:
+
+```json
+{ "removedCount": 5 }
+```
+
+- `403` if the user does not have `removeMonthlySummary` or the vehicle is not theirs.
+- `404` if the vehicle is unknown. A vehicle with no approved months returns `{ "removedCount": 0 }`.
+
+## Column mapping (`RUN_MONTHLY_SUMMARY`, rows with `STATUS = 'APPROVED'`)
+
+| Field | Column | Notes |
+|---|---|---|
+| `vehicleNo` | `VEHICLENO` | |
+| `approvedKmRun` | `APPROVED_KMRUN` | shown as "Approved Km" |
+| `summaryYear` | `SUMMARY_YEAR` | |
+| `summaryMonth` | `SUMMARY_MONTH` | 1–12, shown with 2 digits |
+| `yearMon` | `YEARMON` | `YYYY-MM`, used for sorting (latest first) |
+| `approvedBy` | `APPROVEDBY` | service number |
+| `approvedOn` | `APPROVEDON` | `YYYY-MM-DD`, shown as `YYYY/MM/DD` |
+
+## Open questions for the BA
+
+1. **Sequential removal.** Does "sequentially" mean only the latest approved month can be removed? The UI enables Remove only for the latest month for now (`sequentialRemoval` in the config).
+2. **Remove All.** Does Remove All remove every approved month for the vehicle, or only from a chosen month onwards? For now it removes every approved month.
+3. **Daily approvals.** After removing a month, do the daily approvals for that month stay approved?

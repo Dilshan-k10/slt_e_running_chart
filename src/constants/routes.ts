@@ -13,6 +13,8 @@ export const DASHBOARD_SEGMENTS = {
   monthlyTrips: 'approve-running-chart/monthly-trips',
   manualTrips: 'approve-running-chart/manual-trip-info',
   viewRunningChart: 'view-running-chart',
+  approvingOfficers: 'approve-running-chart/approving-officers',
+  removeMonthlySummary: 'approve-running-chart/remove-monthly-summary',
   helpVehicleTripDetails: 'help/vehicle-trip-details',
   helpMonthlySummary: 'help/monthly-summary',
 } as const
@@ -24,6 +26,9 @@ export const MONTHLY_TRIPS_PATH = dashboardPath(DASHBOARD_SEGMENTS.monthlyTrips)
 export const MANUAL_TRIPS_PATH = dashboardPath(DASHBOARD_SEGMENTS.manualTrips)
 
 export const VIEW_RUNNING_CHART_PATH = dashboardPath(DASHBOARD_SEGMENTS.viewRunningChart)
+export const APPROVING_OFFICERS_PATH = dashboardPath(DASHBOARD_SEGMENTS.approvingOfficers)
+
+export const REMOVE_MONTHLY_SUMMARY_PATH = dashboardPath(DASHBOARD_SEGMENTS.removeMonthlySummary)
 
 export const HELP_VEHICLE_TRIP_DETAILS_PATH = dashboardPath(DASHBOARD_SEGMENTS.helpVehicleTripDetails)
 
