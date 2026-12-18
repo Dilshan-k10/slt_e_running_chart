@@ -8,46 +8,46 @@ public class ApproveMonthlySummaryService(
     IHostEnvironment environment,
     ApproveMonthlySummaryRepository repository)
 {
+    private const string CurrentUserCacheKey = "__CurrentUserDto";
+
     public async Task<CurrentUserDto?> GetCurrentUserAsync(HttpContext httpContext, CancellationToken cancellationToken)
     {
+        if (httpContext.Items.TryGetValue(CurrentUserCacheKey, out var cached) && cached is CurrentUserDto cachedUser)
+            return cachedUser;
+
         string? userId = null;
 
         if (httpContext.Request.Headers.TryGetValue("X-User-Id", out var headerUserId))
-        {
             userId = headerUserId.ToString();
-        }
 
         if (string.IsNullOrWhiteSpace(userId) && httpContext.User.Identity?.IsAuthenticated == true)
-        {
             userId = httpContext.User.Identity.Name;
-        }
 
         if (string.IsNullOrWhiteSpace(userId) && environment.IsDevelopment())
-        {
             userId = configuration["LocalTesting:UserId"];
-        }
 
         if (string.IsNullOrWhiteSpace(userId))
             return null;
 
         var user = await repository.GetUserAsync(userId.Trim(), cancellationToken);
-        if (user is null || string.IsNullOrWhiteSpace(user.GroupId) || user.GroupId == "-1")
+        if (user is null || string.IsNullOrWhiteSpace(user.RoleName))
             return null;
 
+        httpContext.Items[CurrentUserCacheKey] = user;
         return user;
     }
 
     public void EnsureCanRead(CurrentUserDto user)
     {
-        if (string.IsNullOrWhiteSpace(user.GroupId) || user.GroupId == "-1")
-            throw new UnauthorizedAccessException("Inactive or unassigned user group cannot access monthly summaries.");
+        if (string.IsNullOrWhiteSpace(user.RoleName))
+            throw new UnauthorizedAccessException("User has no assigned role.");
     }
 
     public void EnsureCanApprove(CurrentUserDto user)
     {
         EnsureCanRead(user);
 
-        if (user.GroupId == "3")
+        if (string.Equals(user.RoleName, "Viewer", StringComparison.OrdinalIgnoreCase))
             throw new UnauthorizedAccessException("View-only users are not permitted to approve monthly summaries.");
     }
 

@@ -7,14 +7,14 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin,Manager")]
+
 [Route("api/monthly-summary")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
 {
     private const string BannerMessage =
         "Click on each summary row to toggle between APPROVAL status and finally Press APPROVE & SAVE CHANGES button";
-
+ 
     private const string HelpFileRelativePath = "Resources/Monthly Summary Approval Help.pdf";
 
     [HttpGet]
@@ -43,7 +43,7 @@ public class ApproveMonthlySummaryController(
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Super admin,Admin,Viewer")]
     [HttpPost("search")]
     public async Task<IActionResult> Search(
         [FromBody] MonthlySummarySearchRequest? request,
@@ -69,7 +69,7 @@ public class ApproveMonthlySummaryController(
             return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
     }
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Super admin,Admin")]
     [HttpPost("approve")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,
@@ -104,8 +104,9 @@ public class ApproveMonthlySummaryController(
             return Conflict(new { message = ex.Message });
         }
     }
-    [Authorize(Roles = "Admin,Manager")]
+
     [HttpGet("history")]
+    [Authorize(Roles = "Super admin,Admin")]
     public async Task<IActionResult> GetHistory(CancellationToken cancellationToken)
     {
         var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);

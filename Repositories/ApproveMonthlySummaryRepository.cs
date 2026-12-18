@@ -12,12 +12,14 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         new(configuration.GetConnectionString("Oracle")
             ?? throw new InvalidOperationException("Oracle connection string is not configured."));
 
-    public async Task<CurrentUserDto?> GetUserAsync(string userId, CancellationToken cancellationToken)
+   public async Task<CurrentUserDto?> GetUserAsync(string userId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(userId))
             return null;
 
         var normalizedUserId = userId.Trim();
+        if (!int.TryParse(normalizedUserId, out var numericUserId))
+            return null;
 
         await using var connection = CreateConnection();
         await connection.OpenAsync(cancellationToken);
@@ -25,28 +27,25 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-            SELECT TO_CHAR(GROUPID)
-            FROM MONICA.RUN_USERS
-            WHERE UPPER(USERID) = UPPER(:userId) AND ACTIVE_STATUS = 'ACTIVE'
+            SELECT u.USER_ID, u.USERNAME, u.ROLE_ID, r.ROLE_NAME
+            FROM MONICA.ERUN_USERS u
+            JOIN MONICA.ERUN_USER_ROLES r
+                ON r.ROLE_ID = u.ROLE_ID
+            WHERE u.USER_ID = :userId
+              AND u.IS_ACTIVE = 1
             """;
-        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = normalizedUserId;
+        command.Parameters.Add("userId", OracleDbType.Int32).Value = numericUserId;
 
-        var group = await command.ExecuteScalarAsync(cancellationToken);
-        if (group is not null && group != DBNull.Value)
-            return new CurrentUserDto(normalizedUserId, Convert.ToString(group)!, null);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
 
-        command.Parameters.Clear();
-        command.CommandText = """
-            SELECT REGION
-            FROM MONICA.RUN_REGIONS
-            WHERE UPPER(REGION_HEAD_SVCNO) = UPPER(:userId)
-            """;
-        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = normalizedUserId;
+        var dbUserId = reader.IsDBNull(0) ? normalizedUserId : Convert.ToString(reader.GetValue(0))!.Trim();
+        var roleId = reader.IsDBNull(2) ? (int?)null : Convert.ToInt32(reader.GetValue(2));
+        var roleName = reader.IsDBNull(3) ? string.Empty : reader.GetString(3).Trim();
+        var isElevated = string.Equals(roleName, "Super admin", StringComparison.OrdinalIgnoreCase);
 
-        var region = await command.ExecuteScalarAsync(cancellationToken);
-        return region is null || region == DBNull.Value
-            ? null
-            : new CurrentUserDto(normalizedUserId, "GM", Convert.ToString(region));
+        return new CurrentUserDto(dbUserId, roleId, roleName, null, isElevated);
     }
 
     public Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(
@@ -94,7 +93,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
               AND (:vehicleNo IS NULL OR UPPER(m.VEHICLENO) LIKE '%' || UPPER(:vehicleNo) || '%')
               AND (:status IS NULL OR UPPER(NVL(m.STATUS, '')) = UPPER(:status))
               AND (
-                  :groupId = '0'
+                  :isElevated = 1
                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
@@ -120,7 +119,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         command.Parameters.Add("month", OracleDbType.Int32).Value = month;
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = (object?)normalizedVehicle ?? DBNull.Value;
         command.Parameters.Add("status", OracleDbType.Varchar2).Value = (object?)normalizedStatus ?? DBNull.Value;
-        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
         var defaultYearMon = $"{year:D4}-{month:D2}";
@@ -176,7 +175,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
               AND m.SUMMARY_MONTH = :month
               AND a.STATUS <> 'DISPOSED'
               AND (
-                  :groupId = '0'
+                  :isElevated = 1
                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
@@ -197,10 +196,10 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
         command.Parameters.Add("year", OracleDbType.Int32).Value = year;
         command.Parameters.Add("month", OracleDbType.Int32).Value = month;
-        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
-        var defaultYearMon = $"{month:D2}";
+        var defaultYearMon = $"{year:D4}-{month:D2}";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         return await reader.ReadAsync(cancellationToken)
             ? MapMonthlySummaryItem(reader, year, month, defaultYearMon)
@@ -248,7 +247,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
               AND a.STATUS <> 'DISPOSED'
               AND (:approvedOnly = 0 OR UPPER(NVL(m.STATUS, '')) = 'APPROVED')
               AND (
-                  :groupId = '0'
+                  :isElevated = 1
                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
@@ -269,7 +268,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
 
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
         command.Parameters.Add("approvedOnly", OracleDbType.Int32).Value = approvedOnly ? 1 : 0;
-        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
         var items = new List<MonthlySummaryItemDto>();
@@ -326,7 +325,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                     FROM MONICA.VDB_ALLCURALLO a
                     WHERE a.STATUS <> 'DISPOSED'
                       AND (
-                          :groupId = '0'
+                          :isElevated = 1
                           OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
                           OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
                           OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
@@ -343,7 +342,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                           )
                       )
                     """;
-                authCmd.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+                authCmd.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
                 authCmd.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
                 await using var reader = await authCmd.ExecuteReaderAsync(cancellationToken);
@@ -438,8 +437,14 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 upsertCmd.Parameters.Add("actualKmRun", OracleDbType.Decimal).Value =
                     decision.ActualKmRun.HasValue ? decision.ActualKmRun.Value : DBNull.Value;
                 upsertCmd.Parameters.Add("status", OracleDbType.Varchar2).Value = decision.Approved ? "APPROVED" : "PENDING";
+                
+                var approvedByValue = decision.Approved && !string.IsNullOrWhiteSpace(user.UserId)
+                    ? user.UserId.Trim()[..Math.Min(user.UserId.Trim().Length, 10)]
+                    : null;
+
                 upsertCmd.Parameters.Add("approvedBy", OracleDbType.Varchar2).Value =
-                    decision.Approved ? (object?)user.UserId ?? DBNull.Value : DBNull.Value;
+                    (object?)approvedByValue ?? DBNull.Value;
+
                 upsertCmd.Parameters.Add("approvedOn", OracleDbType.Date).Value =
                     decision.Approved ? (object)now : DBNull.Value;
                 upsertCmd.Parameters.Add("remarks", OracleDbType.Varchar2).Value =
@@ -480,7 +485,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             JOIN MONICA.VDB_ALLCURALLO a ON a.VEHICLENO = m.VEHICLENO
             WHERE a.STATUS <> 'DISPOSED'
               AND (
-                  :groupId = '0'
+                  :isElevated = 1
                   OR UPPER(a.RC_APPR1_SVCNO) = UPPER(:userId)
                   OR UPPER(a.RC_APPR2_SVCNO) = UPPER(:userId)
                   OR UPPER(a.LEVEL1_VIEWER) = UPPER(:userId)
@@ -500,7 +505,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
             ORDER BY m.SUMMARY_YEAR DESC, m.SUMMARY_MONTH DESC
             """;
 
-        command.Parameters.Add("groupId", OracleDbType.Varchar2).Value = user.GroupId ?? string.Empty;
+        command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
 
         var list = new List<MonthlySummaryHistoryDto>();

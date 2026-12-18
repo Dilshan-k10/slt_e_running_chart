@@ -1,12 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace slt_e_running_chart.DTOs;
 
 public record CurrentUserDto(
     string UserId,
-    string GroupId,
-    string? Region);
+    int? RoleId,
+    string RoleName,
+    string? Region,
+    bool IsElevatedAccess = false);
 
 public record MonthlySummarySearchRequest(
-    int? Year,
+    [Range(2000, 2100)] int? Year,
     string? Month,
     string? VehicleNo,
     string? Status);
@@ -38,15 +42,15 @@ public record MonthlySummaryResponseDto(
     List<MonthlySummaryItemDto> Items);
 
 public record MonthlySummaryApprovalDecisionDto(
-    string VehicleNo,
+    [Required] string VehicleNo,
     bool Approved,
-    decimal? ActualKmRun,
+    [Range(0, 99999.99)] decimal? ActualKmRun,
     string? Remarks);
 
 public record SaveMonthlySummaryApprovalRequest(
-    int Year,
-    int Month,
-    List<MonthlySummaryApprovalDecisionDto> Decisions);
+    [Range(2000, 2100)] int Year,
+    [Range(1, 12)] int Month,
+    [Required, MinLength(1)] List<MonthlySummaryApprovalDecisionDto> Decisions);
 
 public record MonthlySummaryHistoryDto(
     int SummaryYear,

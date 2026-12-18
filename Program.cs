@@ -86,12 +86,11 @@ public sealed class ServiceUserAuthenticationHandler(
         var claims = new List<Claim>
         {
             new(ClaimTypes.Name, user.UserId),
-            new("GroupId", user.GroupId)
+            new(ClaimTypes.Role, user.RoleName)
         };
 
-        var role = MapRole(user.GroupId);
-        if (!string.IsNullOrWhiteSpace(role))
-            claims.Add(new Claim(ClaimTypes.Role, role));
+        if (user.RoleId.HasValue)
+            claims.Add(new Claim("RoleId", user.RoleId.Value.ToString()));
 
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);
@@ -99,11 +98,4 @@ public sealed class ServiceUserAuthenticationHandler(
 
         return AuthenticateResult.Success(ticket);
     }
-
-    private static string? MapRole(string groupId) => groupId switch
-    {
-        "0" or "1" => "Admin",
-        "2" or "4" or "5" or "6" or "GM" => "Manager",
-        _ => null
-    };
 }
