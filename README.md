@@ -34,7 +34,15 @@ The API runs at `http://localhost:5180`.
 | Method | URL | Purpose |
 | --- | --- | --- |
 
-| GET | `http://localhost:5129/api/monthly-summary/` |
-| GET | `http://localhost:5129/api/monthly-summary/history` |
+| GET | `http://localhost:5129/api/monthly-summary` |
+
+| POST | `http://localhost:5129/api/monthly-summary/approve` |
+| POST | `http://localhost:5129/api/monthly-summary/search` |
+
+
+
+| GET | `http://localhost:5129/api/monthly-summary/help` |
+
+
 
 
