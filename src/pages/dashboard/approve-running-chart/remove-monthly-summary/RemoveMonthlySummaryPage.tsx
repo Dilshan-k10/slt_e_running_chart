@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Alert, { type AlertTone } from '../../../../components/ui/Alert'
+import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
 import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
+import { useToast } from '../../../../components/ui/useToast'
 import { MONTHLY_SUMMARY_REMOVAL_CONFIG } from '../../../../config/monthlySummaryRemovalConfig'
 import { useCurrentUserContext } from '../../../../context/currentUserContext'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
@@ -20,11 +21,6 @@ import { MONTH_NAMES } from '../../../../utils/date'
 import { hasAnyPermission } from '../../../../utils/permissions'
 import ManualTripsSearchForm from '../manual-trips/ManualTripsSearchForm'
 import ApprovedSummariesTable from './ApprovedSummariesTable'
-
-interface Flash {
-  tone: AlertTone
-  message: string
-}
 
 type PendingRemoval = { kind: 'one'; summary: ApprovedMonthlySummary } | { kind: 'all' }
 
@@ -46,15 +42,16 @@ export default function RemoveMonthlySummaryPage() {
 
   const [draftVehicle, setDraftVehicle] = useState(queryVehicle)
   const [syncedVehicle, setSyncedVehicle] = useState(queryVehicle)
-  const [flash, setFlash] = useState<Flash | null>(null)
+  const toast = useToast()
   const [pending, setPending] = useState<PendingRemoval | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState<string | null>(null)
 
   if (syncedVehicle !== queryVehicle) {
     setSyncedVehicle(queryVehicle)
     setDraftVehicle(queryVehicle)
-    setFlash(null)
     setPending(null)
+    setRemoveError(null)
   }
 
   const vehicles = useAsyncData(getApprovableVehicles)
@@ -68,7 +65,6 @@ export default function RemoveMonthlySummaryPage() {
   const rows = summaries.data ?? []
 
   const handleSearch = () => {
-    setFlash(null)
     if (draftVehicle === queryVehicle) {
       summaries.reload()
       return
@@ -76,28 +72,41 @@ export default function RemoveMonthlySummaryPage() {
     setSearchParams({ vehicleNo: draftVehicle })
   }
 
+  const closeDialog = () => {
+    setPending(null)
+    setRemoveError(null)
+  }
+
+  const cancelRemoval = () => {
+    const failed = removeError !== null
+    closeDialog()
+    if (failed) summaries.reload()
+  }
+
   const confirmRemoval = async () => {
     if (!pending) return
     setRemoving(true)
+    setRemoveError(null)
     try {
       if (pending.kind === 'one') {
         const { summary } = pending
         await removeSummary(summary.vehicleNo, summary.summaryYear, summary.summaryMonth)
-        setFlash({ tone: 'success', message: `Monthly summary ${summary.yearMon} for ${summary.vehicleNo} was removed.` })
+        toast.success(`Monthly summary for ${summary.vehicleNo} (${monthLabel(summary)}) was removed.`)
       } else {
         const { removedCount } = await removeAllSummaries(queryVehicle)
-        setFlash({
-          tone: 'success',
-          message: `${removedCount} approved monthly ${removedCount === 1 ? 'summary' : 'summaries'} for ${queryVehicle} ${removedCount === 1 ? 'was' : 'were'} removed.`,
-        })
+        toast.success(
+          removedCount === 1
+            ? `1 monthly summary for ${queryVehicle} was removed.`
+            : `${removedCount} monthly summaries for ${queryVehicle} were removed.`,
+        )
       }
+      closeDialog()
+      summaries.reload()
     } catch (reason) {
       const what = pending.kind === 'one' ? 'the monthly summary' : 'the monthly summaries'
-      setFlash({ tone: 'error', message: `Could not remove ${what}: ${errorText(reason)}` })
+      setRemoveError(`Could not remove ${what}: ${errorText(reason)}`)
     } finally {
       setRemoving(false)
-      setPending(null)
-      summaries.reload()
     }
   }
 
@@ -176,7 +185,7 @@ export default function RemoveMonthlySummaryPage() {
     )
   }
 
-  const renderConfirmMessage = () => {
+  const renderConfirmText = () => {
     if (!pending) return null
     if (pending.kind === 'one') {
       const { summary } = pending
@@ -199,14 +208,15 @@ export default function RemoveMonthlySummaryPage() {
     )
   }
 
+  const renderConfirmMessage = () => (
+    <div className="flex flex-col gap-4">
+      <p>{renderConfirmText()}</p>
+      {removeError && <Alert tone="error">{removeError}</Alert>}
+    </div>
+  )
+
   return (
     <div className="flex w-full flex-col gap-2.5">
-      {flash && (
-        <Alert tone={flash.tone} onDismiss={() => setFlash(null)}>
-          {flash.message}
-        </Alert>
-      )}
-
       <Card aria-label="Search approved monthly summaries" className="flex flex-col gap-[22px]">
         <PageHeader title="Remove Monthly Summary" />
         {vehicles.error && (
@@ -237,7 +247,7 @@ export default function RemoveMonthlySummaryPage() {
         busy={removing}
         busyLabel="Removing…"
         onConfirm={() => void confirmRemoval()}
-        onCancel={() => setPending(null)}
+        onCancel={cancelRemoval}
       />
     </div>
   )

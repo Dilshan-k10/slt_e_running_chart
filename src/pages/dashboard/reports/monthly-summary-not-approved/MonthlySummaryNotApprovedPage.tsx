@@ -5,6 +5,7 @@ import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
+import { useToast } from '../../../../components/ui/useToast'
 import { MONTHLY_SUMMARY_REPORT_CONFIG } from '../../../../config/monthlySummaryReportConfig'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
 import { getMonthlySummaryNotApproved, getRegions } from '../../../../services/monthlySummaryReportService'
@@ -33,13 +34,12 @@ export default function MonthlySummaryNotApprovedPage() {
 
   const [draft, setDraft] = useState({ month: queryMonth, region: queryRegion })
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey)
+  const toast = useToast()
   const [exporting, setExporting] = useState(false)
-  const [exportError, setExportError] = useState<string | null>(null)
 
   if (syncedQueryKey !== queryKey) {
     setSyncedQueryKey(queryKey)
     setDraft({ month: queryMonth, region: queryRegion })
-    setExportError(null)
   }
 
   const regions = useAsyncData(getRegions)
@@ -56,7 +56,6 @@ export default function MonthlySummaryNotApprovedPage() {
   const rows = useMemo(() => [...(results.data ?? [])].sort(byVehicleNo), [results.data])
 
   const handleView = () => {
-    setExportError(null)
     if (draft.month === queryMonth && draft.region === queryRegion) {
       results.reload()
       return
@@ -66,7 +65,6 @@ export default function MonthlySummaryNotApprovedPage() {
 
   const handleExport = async () => {
     setExporting(true)
-    setExportError(null)
     try {
       await exportToExcel({
         fileName: `monthly-summary-not-approved-${queryMonth}-${fileNamePart(queryRegion || 'all')}.xlsx`,
@@ -74,8 +72,9 @@ export default function MonthlySummaryNotApprovedPage() {
         columns: NOT_APPROVED_COLUMNS,
         rows,
       })
+      toast.success('Report downloaded.')
     } catch (reason) {
-      setExportError(`Could not export the report: ${errorText(reason)}`)
+      toast.error(`Could not export the report: ${errorText(reason)}`)
     } finally {
       setExporting(false)
     }
@@ -130,11 +129,6 @@ export default function MonthlySummaryNotApprovedPage() {
           <EmptyState message="All monthly summaries for this period are approved." />
         ) : (
           <>
-            {exportError && (
-              <Alert tone="error" onDismiss={() => setExportError(null)}>
-                {exportError}
-              </Alert>
-            )}
             <div className="flex justify-end">
               <Button
                 variant="navy"

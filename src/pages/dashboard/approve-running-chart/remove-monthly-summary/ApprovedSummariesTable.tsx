@@ -1,5 +1,6 @@
 import Button from '../../../../components/ui/Button'
 import DataTable, { type DataTableColumn } from '../../../../components/ui/DataTable'
+import Tooltip from '../../../../components/ui/Tooltip'
 import { canRemoveSummaryAt } from '../../../../config/monthlySummaryRemovalConfig'
 import type { ApprovedMonthlySummary } from '../../../../types/monthlyTrip'
 import { formatKm, formatSlashDate, padMonth } from '../../../../utils/date'
@@ -29,20 +30,19 @@ export default function ApprovedSummariesTable({ summaries, canRemove, onRemove 
     align: 'center',
     cell: (row, index) => {
       const blocked = !canRemoveSummaryAt(index)
-      return (
-        <span title={blocked ? 'Remove the later months first' : undefined} className="inline-flex">
-          <Button
-            variant="danger-outline"
-            size="tag"
-            disabled={blocked}
-            aria-label={`Remove monthly summary ${row.yearMon} for ${row.vehicleNo}`}
-            onClick={() => onRemove(row)}
-            className="w-[72px]"
-          >
-            Remove
-          </Button>
-        </span>
+      const button = (
+        <Button
+          variant="danger-outline"
+          size="tag"
+          disabled={blocked}
+          aria-label={`Remove monthly summary ${row.yearMon} for ${row.vehicleNo}`}
+          onClick={() => onRemove(row)}
+          className={`w-[72px] ${blocked ? 'pointer-events-none' : ''}`}
+        >
+          Remove
+        </Button>
       )
+      return blocked ? <Tooltip content="Remove the later months first">{button}</Tooltip> : button
     },
   }
 
