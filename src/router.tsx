@@ -10,6 +10,7 @@ import {
   MONTHLY_TRIPS_PATH,
   REMOVE_MONTHLY_SUMMARY_PATH,
   ROUTES,
+  VIEW_RUNNING_CHART_PATH,
 } from './constants/routes'
 import DashboardLayout from './layouts/DashboardLayout'
 import HomePage from './pages/HomePage'
