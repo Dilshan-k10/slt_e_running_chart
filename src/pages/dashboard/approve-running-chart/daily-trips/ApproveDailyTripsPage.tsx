@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
@@ -12,7 +12,6 @@ import type { DailyTripSummary, VehicleInfo } from '../../../../types/dailyTrip'
 import { currentIsoMonth, isIsoMonth } from '../../../../utils/date'
 import DailyTripsSearchForm from './DailyTripsSearchForm'
 import DailyTripsTable from './DailyTripsTable'
-import type { DailyTripsLocationState } from './flash'
 import VehicleInfoLine from './VehicleInfoLine'
 
 interface SearchResults {
@@ -22,7 +21,6 @@ interface SearchResults {
 
 export default function ApproveDailyTripsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const location = useLocation()
   const queryVehicle = searchParams.get('vehicleNo') ?? ''
   const rawMonth = searchParams.get('month') ?? ''
   const queryMonth = isIsoMonth(rawMonth) ? rawMonth : ''
@@ -35,10 +33,6 @@ export default function ApproveDailyTripsPage() {
     setSyncedQueryKey(queryKey)
     setDraft({ vehicleNo: queryVehicle, month: queryMonth })
   }
-
-  const [dismissedFlashKey, setDismissedFlashKey] = useState<string | null>(null)
-  const flash = (location.state as DailyTripsLocationState | null)?.flash
-  const showFlash = flash && dismissedFlashKey !== location.key
 
   const vehicles = useAsyncData(getApprovableVehicles)
   const vehicleAllowed = vehicles.data?.some((vehicle) => vehicle.vehicleNo === queryVehicle) ?? false
@@ -122,12 +116,6 @@ export default function ApproveDailyTripsPage() {
 
   return (
     <div className="flex w-full flex-col gap-2.5">
-      {showFlash && (
-        <Alert tone={flash.tone} onDismiss={() => setDismissedFlashKey(location.key)}>
-          {flash.message}
-        </Alert>
-      )}
-
       <Card aria-label="Search daily trips" className="flex flex-col gap-[22px]">
         <PageHeader
           title="Approve Daily Trips"

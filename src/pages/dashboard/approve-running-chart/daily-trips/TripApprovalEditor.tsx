@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router'
 import Alert from '../../../../components/ui/Alert'
 import Card from '../../../../components/ui/Card'
 import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
+import { useToast } from '../../../../components/ui/useToast'
 import { TRIP_APPROVAL_CONFIG } from '../../../../config/tripApprovalConfig'
 import { ApiError } from '../../../../services/apiClient'
 import { getEmployee, saveDailyApproval } from '../../../../services/dailyTripService'
 import type { DayTrips, TripPurpose } from '../../../../types/dailyTrip'
 import { dayStatusAfterSave } from '../../../../utils/approvalStatus'
 import { errorMessage, plural } from '../../../../utils/messages'
-import type { DailyTripsLocationState } from './flash'
 import {
   buildApprovalRequest,
   createDrafts,
@@ -46,6 +46,7 @@ export default function TripApprovalEditor({
   header,
 }: TripApprovalEditorProps) {
   const navigate = useNavigate()
+  const toast = useToast()
   const { trips, summary } = day
   const [drafts, setDrafts] = useState<TripDrafts>(() => createDrafts(trips))
   const [driverInput, setDriverInput] = useState(summary.driverServiceNo ?? '')
@@ -58,7 +59,6 @@ export default function TripApprovalEditor({
   const [confirming, setConfirming] = useState<ApprovalAction | null>(null)
   const [remarkTripId, setRemarkTripId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
   const checkSequence = useRef(0)
 
   const issues = attempted ? findIssues(attempted, trips, drafts, driver) : null
@@ -95,27 +95,20 @@ export default function TripApprovalEditor({
 
   const requestSave = (action: ApprovalAction) => {
     setAttempted(action)
-    setSaveError(null)
     if (!hasIssues(findIssues(action, trips, drafts, driver))) setConfirming(action)
   }
 
   const save = async () => {
     if (!confirming) return
     setSaving(true)
-    setSaveError(null)
     try {
       const result = await saveDailyApproval(vehicleNo, date, buildApprovalRequest(confirming, trips, drafts, driver))
-      const state: DailyTripsLocationState = {
-        flash: {
-          tone: 'success',
-          message: `Trips for ${vehicleNo} on ${date} were saved. Day status: ${result.approvalStatus}.`,
-        },
-      }
-      navigate(backTo, { state })
+      toast.success(`Trips for ${vehicleNo} on ${date} were saved. Day status: ${result.approvalStatus}.`)
+      navigate(backTo)
     } catch (reason) {
       setSaving(false)
       setConfirming(null)
-      setSaveError(`The trips were not saved: ${errorMessage(reason)}`)
+      toast.error(`The trips were not saved: ${errorMessage(reason)}`)
     }
   }
 
@@ -127,7 +120,6 @@ export default function TripApprovalEditor({
 
   const issueMessages = issues
     ? [
-        issues.driverMissing && 'Check the driver SVC No before approving.',
         issues.remarkMissing.length > 0 &&
           `Add a remark to ${plural(issues.remarkMissing.length, 'out-of-hours trip')} set to NO (use the + button).`,
         issues.purposeMissing.length > 0 &&
@@ -140,11 +132,6 @@ export default function TripApprovalEditor({
   return (
     <>
       {viewOnlyMessage && <Alert tone="info">{viewOnlyMessage}</Alert>}
-      {saveError && (
-        <Alert tone="error" onDismiss={() => setSaveError(null)}>
-          {saveError}
-        </Alert>
-      )}
       {issueMessages.length > 0 && (
         <Alert tone="error">
           <ul className="m-0 list-disc pl-5">

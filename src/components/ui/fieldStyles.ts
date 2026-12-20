@@ -5,6 +5,8 @@ const sizeClasses: Record<FieldSize, string> = {
   sm: 'h-[30px] rounded-lg px-3',
 }
 
+export const capsLabelClasses = 'font-inter text-[11px] leading-normal font-extrabold tracking-[0.5px] text-label uppercase'
+
 export const fieldTextClasses = 'font-jakarta text-xs leading-4 font-bold text-heading'
 
 export function fieldClasses(size: FieldSize = 'md', invalid = false, className = ''): string {

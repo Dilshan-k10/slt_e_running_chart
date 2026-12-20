@@ -499,6 +499,45 @@ The approved monthly summaries of the vehicle, latest month first. An empty arra
 [
   {
     "vehicleNo": "TST-1001",
+    "eventDate": "2026-12-02",
+    "orderNo": 1,
+    "purpose": "Others",
+    "startTime": "14:17:55",
+    "endTime": "14:50:31",
+    "startLocation": "Nivasipura Road, Kotugoda Junction, Croose Watta",
+    "endLocation": "Nivasipura Road, Kotugoda Junction, Croose Watta",
+    "mileageKm": 10.84,
+    "approvedBy": "889001",
+    "driverName": "Test Driver One"
+  }
+]
+```
+
+- Only trips with `APPROVAL_STATUS = 'APPROVED'` are returned (assumed for now, see open questions). The response has no approval status, because the filter is applied on the server.
+- `403` if the user may not view the vehicle, `404` if the vehicle is unknown.
+- `422` if a date is missing or invalid, `from` is after `to`, a date is in the future, or `from` and `to` are in different calendar months (both dates must be in the same month and year). The frontend checks the same rules before calling.
+
+## Column mapping (`RUN_CONSOLIDATED_TRIPINFO`)
+
+| Field | Column | Column on screen | Notes |
+|---|---|---|---|
+| `vehicleNo` | `VEHICLENO` | | part of the key |
+| `eventDate` | `EVENT_DATE` | Date | part of the key, `YYYY-MM-DD`; shown as DD/MM/YYYY |
+| `orderNo` | `ORDER_NO` | | part of the key, used for sorting |
+| `purpose` | `PURPOSE` | Purpose | |
+| `startTime` | `START_TIME` | Start Time | `hh:mm:ss` |
+| `endTime` | `END_TIME` | End Time | `hh:mm:ss` |
+| `startLocation` | `START_LOCATION` | Start Location | |
+| `endLocation` | `END_LOCATION` | End Location | |
+| `mileageKm` | `MILEAGE` | (Km) Run | shown with 2 decimals |
+| `approvedBy` | `APPROVEDBY` | Aprvd.By | service number |
+| `driverName` | not in this table | Driver Name | the driver is stored per day in `RUN_MILEAGEINFO` (daily approval); the name comes from the HR system |
+
+## Open questions for the BA
+
+1. **Approved trips only.** Should only approved trips be shown, or all trips? (The frontend assumes approved only.)
+2. **Date range within one month.** Must the range be within one calendar month? (The frontend assumes yes: `from` and `to` must be in the same month and year.)
+3. **Vehicles.** Which vehicles can a user view here: only those where they are an approving officer, or viewers (`LEVEL1_VIEWER`) too? (The frontend assumes viewers too.)
     "approvedKmRun": 850.35,
     "summaryYear": 2026,
     "summaryMonth": 10,

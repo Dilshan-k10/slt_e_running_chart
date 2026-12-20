@@ -23,6 +23,7 @@ import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily
 import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
 import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-trips/ManualTripInfoPage'
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
+import ViewRunningChartPage from './pages/dashboard/view-running-chart/ViewRunningChartPage'
 import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
 import MonthlySummaryNotApprovedPage from './pages/dashboard/reports/monthly-summary-not-approved/MonthlySummaryNotApprovedPage'
 
@@ -32,6 +33,7 @@ const pageElements: Record<string, ReactNode> = {
   [DAILY_TRIPS_PATH]: <ApproveDailyTripsPage />,
   [MONTHLY_TRIPS_PATH]: <ApproveMonthlyTripsPage />,
   [MANUAL_TRIPS_PATH]: <ManualTripInfoPage />,
+  [VIEW_RUNNING_CHART_PATH]: <ViewRunningChartPage />,
   [APPROVING_OFFICERS_PATH]: <ApprovingOfficersPage />,
   [REMOVE_MONTHLY_SUMMARY_PATH]: <RemoveMonthlySummaryPage />,
   [MONTHLY_SUMMARY_NOT_APPROVED_PATH]: <MonthlySummaryNotApprovedPage />,
