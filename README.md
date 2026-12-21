@@ -27,21 +27,20 @@ Start the API from `backend`:
 dotnet run
 ```
 
-The API runs at `http://localhost:5180`.
 
 ## Test endpoints
 
 | Method | URL | Purpose |
 | --- | --- | --- |
 
-| GET | `http://localhost:5129/api/monthly-summary` |
+| GET | `http://localhost:5129/monthly-summary` |
 
-| POST | `http://localhost:5129/api/monthly-summary/approve` |
-| POST | `http://localhost:5129/api/monthly-summary/search` |
+| POST | `http://localhost:5129/monthly-summary/approve` |
+| POST | `http://localhost:5129/monthly-summary/search` |
 
 
 
-| GET | `http://localhost:5129/api/monthly-summary/help` |
+| GET | `http://localhost:5129/monthly-summary/help` |
 
 
 

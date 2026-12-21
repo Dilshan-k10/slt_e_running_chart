@@ -1,6 +1,65 @@
 @slt_e_running_chart_HostAddress = http://localhost:5129
+@vehicleNo = VEHICLE_NUMBER
+@username = admin
+@password = change-me
 
-GET {{slt_e_running_chart_HostAddress}}/weatherforecast/
+### 1. Health check
+GET {{slt_e_running_chart_HostAddress}}/api/v1/health
 Accept: application/json
 
-###
+### 2. Login (stores ERunningChart.Auth session cookie)
+# @name login
+POST {{slt_e_running_chart_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### 3. Get monthly summary (uses session cookie from step 2)
+GET {{slt_e_running_chart_HostAddress}}/api/monthly-summary?year=2025&month=1
+Accept: application/json
+
+### 4. Search monthly summary
+POST {{slt_e_running_chart_HostAddress}}/api/monthly-summary/search
+Content-Type: application/json
+
+{
+  "year": 2025,
+  "month": "1",
+  "vehicleNo": null,
+  "status": null
+}
+
+### 5. Load manual trip entry form data
+POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/new-entry-form
+Content-Type: application/json
+
+{
+  "vehicleNo": "{{vehicleNo}}",
+  "eventDate": "2025-01-31T00:00:00"
+}
+
+### 6. Create a manual trip entry
+POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries
+Content-Type: application/json
+
+{
+  "vehicleNo": "{{vehicleNo}}",
+  "eventDate": "2025-01-31",
+  "mileage": 12.5,
+  "startLocation": "Fort",
+  "tripInfo": "Slave Island, Borella",
+  "driverServiceNo": "TF1234",
+  "driverName": "Driver Name",
+  "remarks": "Manual trip entry",
+  "purpose": ""
+}
+
+### 7. Get a manual trip entry
+GET {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries/{{vehicleNo}}/2025-01-31
+Accept: application/json
+
+### 8. Logout
+POST {{slt_e_running_chart_HostAddress}}/api/v1/auth/logout

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using ERunningChart.Api.Authorization;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Repositories;
 
@@ -11,7 +13,7 @@ public class ApproveMonthlySummaryService(
     private const string CurrentUserCacheKey = "__CurrentUserDto";
     private const string UserIdHeaderName = "X-User-Id";
     private const string LocalTestingUserIdConfigKey = "LocalTesting:UserId";
-    private const string ViewerRoleName = "Viewer";
+    private const string ViewerRoleName = "VIEWER";
 
     public async Task<CurrentUserDto?> GetCurrentUserAsync(HttpContext httpContext, CancellationToken cancellationToken)
     {
@@ -40,7 +42,8 @@ public class ApproveMonthlySummaryService(
     {
         EnsureCanRead(user);
 
-        if (string.Equals(user.RoleName, ViewerRoleName, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.RoleName, ViewerRoleName, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(user.RoleName, "Viewer", StringComparison.OrdinalIgnoreCase))
             throw new UnauthorizedAccessException("View-only users are not permitted to approve monthly summaries.");
     }
 
@@ -90,14 +93,18 @@ public class ApproveMonthlySummaryService(
     {
         if (httpContext.Request.Headers.TryGetValue(UserIdHeaderName, out var headerUserId) &&
             !string.IsNullOrWhiteSpace(headerUserId.ToString()))
-            return headerUserId.ToString();
+            return headerUserId.ToString().Trim();
+
+        var nameIdentifier = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(nameIdentifier))
+            return nameIdentifier.Trim();
 
         if (httpContext.User.Identity?.IsAuthenticated == true &&
             !string.IsNullOrWhiteSpace(httpContext.User.Identity.Name))
-            return httpContext.User.Identity.Name;
+            return httpContext.User.Identity.Name.Trim();
 
         return environment.IsDevelopment()
-            ? configuration[LocalTestingUserIdConfigKey]
+            ? configuration[LocalTestingUserIdConfigKey]?.Trim()
             : null;
     }
 }

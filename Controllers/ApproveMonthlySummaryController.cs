@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Security.Claims;
+using ERunningChart.Api.Authorization;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
@@ -7,8 +10,10 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Super admin,Admin,Viewer")]
-[Route("api/monthly-summary")]
+[Authorize(
+    AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
+    Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},{RoleNames.Viewer},Super admin,Admin,Viewer")]
+[Route("monthly-summary")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
 {
@@ -22,6 +27,25 @@ public class ApproveMonthlySummaryController(
     private const int MaxYear = 2100;
     private const int MinMonth = 1;
     private const int MaxMonth = 12;
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser(CancellationToken cancellationToken)
+    {
+        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
+        if (user is null)
+            return Unauthorized(new { message = "Authentication is required. Please log in first." });
+
+        return Ok(new
+        {
+            user.UserId,
+            Username = User.Identity?.Name,
+            user.RoleId,
+            user.RoleName,
+            user.Region,
+            user.IsElevatedAccess,
+            Claims = User.Claims.Select(c => new { c.Type, c.Value })
+        });
+    }
 
     [HttpGet]
     public async Task<IActionResult> Get(
@@ -44,7 +68,9 @@ public class ApproveMonthlySummaryController(
             request.Year, request.Month, request.VehicleNo, request.Status, cancellationToken);
     }
 
-    [Authorize(Roles = "Super admin,Admin")]
+    [Authorize(
+        AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
+        Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
     [HttpPost("approve")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,

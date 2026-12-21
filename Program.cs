@@ -1,7 +1,15 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using ERunningChart.Api.Authorization;
+using ERunningChart.Api.Extensions;
+using ERunningChart.Api.Models;
+using ERunningChart.Api.Repositories;
+using ERunningChart.Api.Services;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using slt_e_running_chart.Data;
+using slt_e_running_chart.Middleware;
 using slt_e_running_chart.Repositories;
 using slt_e_running_chart.Services;
 
@@ -9,7 +17,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (builder.Environment.IsDevelopment())
 {
-    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+    builder.Configuration
+        .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
+        .AddEnvironmentVariables()
+        .AddCommandLine(args);
 }
 
 const string frontendCorsPolicy = "Frontend";
@@ -17,13 +28,22 @@ const string serviceUserScheme = "ServiceUser";
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+// Repositories & Services
+// Repositories & Services
 builder.Services.AddScoped<ApproveMonthlySummaryRepository>();
 builder.Services.AddScoped<ApproveMonthlySummaryService>();
+builder.Services.AddScoped<AuthUserRepository>();
+builder.Services.AddScoped<OracleConnectionFactory>();
+builder.Services.AddScoped<UserContextService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 
-builder.Services
-    .AddAuthentication(serviceUserScheme)
+// Authentication & Authorization
+builder.Services.AddCookieSessionAuthentication();
+builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, ServiceUserAuthenticationHandler>(serviceUserScheme, _ => { });
-
+builder.Services.AddRoleAuthorization();
 builder.Services.AddAuthorization();
 
 builder.Services.AddProblemDetails(options =>
@@ -44,7 +64,8 @@ builder.Services.AddCors(options =>
         {
             policy.WithOrigins(allowedOrigins)
                 .AllowAnyHeader()
-                .AllowAnyMethod();
+                .AllowAnyMethod()
+                .AllowCredentials();
         }
     });
 });
@@ -68,7 +89,31 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+var summaries = new[]
+{
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
+
+app.MapGet("/weatherforecast", () =>
+{
+    var forecast = Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecast
+        (
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecast");
+
 app.Run();
+
+record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+{
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}
 
 public sealed class ServiceUserAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -85,6 +130,7 @@ public sealed class ServiceUserAuthenticationHandler(
 
         var claims = new List<Claim>
         {
+            new(ClaimTypes.NameIdentifier, user.UserId),
             new(ClaimTypes.Name, user.UserId),
             new(ClaimTypes.Role, user.RoleName)
         };
