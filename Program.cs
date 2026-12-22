@@ -1,3 +1,4 @@
+
 using ERunningChart.Api.Authorization;
 using ERunningChart.Api.Extensions;
 using ERunningChart.Api.Models;
@@ -23,21 +24,36 @@ const string frontendCorsPolicy = "Frontend";
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
 builder.Services.AddScoped<HealthService>();
 builder.Services.AddScoped<AuthUserRepository>();
 builder.Services.AddScoped<ManualTripInfoRepository>();
 builder.Services.AddScoped<OracleConnectionFactory>();
+
 builder.Services.AddScoped<MonthlySummaryRepository>();
 builder.Services.AddScoped<MonthlySummaryService>();
+
+builder.Services.AddScoped<RunningChartRepository>();
+builder.Services.AddScoped<RunningChartService>();
+
+builder.Services.AddScoped<ViewRunningChartFiltersRepository>();
+builder.Services.AddScoped<ViewRunningChartFiltersService>();
+
+builder.Services.AddScoped<GenerateRunningChartRepository>();
+builder.Services.AddScoped<GenerateRunningChartService>();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
+
 builder.Services.AddCookieSessionAuthentication();
 builder.Services.AddRoleAuthorization();
+
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
         context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
 });
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(frontendCorsPolicy, policy =>
@@ -69,6 +85,7 @@ else
 {
     app.UseHttpsRedirection();
 }
+
 app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
@@ -77,12 +94,13 @@ app.MapControllers();
 
 var summaries = new[]
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild",
+    "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
 app.MapGet("/weatherforecast", () =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
+    var forecast = Enumerable.Range(1, 5).Select(index =>
         new WeatherForecast
         (
             DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
@@ -90,6 +108,7 @@ app.MapGet("/weatherforecast", () =>
             summaries[Random.Shared.Next(summaries.Length)]
         ))
         .ToArray();
+
     return forecast;
 })
 .WithName("GetWeatherForecast");
