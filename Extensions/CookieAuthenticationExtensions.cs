@@ -1,4 +1,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
+using System.Globalization;
+using ERunningChart.Api.Authorization;
+using ERunningChart.Api.Repositories;
 
 namespace ERunningChart.Api.Extensions;
 
@@ -27,6 +32,22 @@ public static class CookieAuthenticationExtensions
                 options.SlidingExpiration = false;
                 options.Events = new CookieAuthenticationEvents
                 {
+                    OnValidatePrincipal = async context =>
+                    {
+                        var name = context.Principal?.Identity?.Name;
+                        var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                        var cookieRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
+                        var repository = context.HttpContext.RequestServices.GetRequiredService<AuthUserRepository>();
+                        var user = string.IsNullOrWhiteSpace(name) ? null
+                            : await repository.GetByUsernameAsync(name, context.HttpContext.RequestAborted);
+                        if (user is null || !user.IsActive ||
+                            user.UserId.ToString(CultureInfo.InvariantCulture) != id ||
+                            RoleNames.FromDatabase(user.RoleName) != cookieRole || cookieRole is null)
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        }
+                    },
                     OnSigningIn = context =>
                     {
                         context.Properties.IsPersistent = false;
