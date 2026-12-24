@@ -1,4 +1,4 @@
-# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info, Approving Officers and Remove Monthly Summary
+# API contract: Approve Daily Trips, Approve Monthly Trips, Manual Trip Info, Approving Officers, Remove Monthly Summary and Monthly Summary Not Approved report
 
 Written for the .NET backend team. Describes what the frontend (`src/services/dailyTripService.ts`, `src/services/monthlyTripService.ts`) calls and expects. In dev mode the frontend uses mock data (`src/mocks/mockDailyTrips.ts`, `src/mocks/mockMonthlyTrips.ts`) that follows this contract. The general rules below apply to both pages; the [Approve Monthly Trips](#approve-monthly-trips) section is at the end.
 
@@ -587,3 +587,78 @@ Removes every approved month of the vehicle in one transaction. Returns `200`:
 1. **Sequential removal.** Does "sequentially" mean only the latest approved month can be removed? The UI enables Remove only for the latest month for now (`sequentialRemoval` in the config).
 2. **Remove All.** Does Remove All remove every approved month for the vehicle, or only from a chosen month onwards? For now it removes every approved month.
 3. **Daily approvals.** After removing a month, do the daily approvals for that month stay approved?
+
+# Monthly Summary Not Approved report
+
+Frontend: `src/services/monthlySummaryReportService.ts`, mock data in `src/mocks/mockMonthlySummaryReport.ts`. The rules that are not confirmed yet are in `src/config/monthlySummaryReportConfig.ts`. The general rules at the top of this document apply. Every user with `viewReports` can open the page (BRD SCR-10).
+
+The user picks a month and, optionally, a region and presses View to see the vehicles whose monthly summary for that month is not approved yet. Export to Excel is done in the browser from the rows already loaded, so there is no export endpoint.
+
+## Endpoints
+
+### `GET /api/regions`
+
+The regions for the Region dropdown, sorted by name.
+
+```json
+[
+  { "code": "TST-CENTRAL", "name": "Test Region Central" },
+  { "code": "TST-NORTH", "name": "Test Region North" }
+]
+```
+
+`code` is `RUN_REGIONS.REGION`. `name` is the text shown in the dropdown; if `RUN_REGIONS` has no description column, return `REGION` in both fields.
+
+### `GET /api/reports/monthly-summary-not-approved?month={YYYY-MM}&region={code}`
+
+`region` is optional. When it is left out, return vehicles from all regions (see open question 1). The rows are sorted by `vehicleNo`; an empty array means every monthly summary for that month is approved.
+
+A vehicle is "not approved" for the month when it has no `RUN_MONTHLY_SUMMARY` row for that `YEARMON`, or its row has `STATUS` other than `'APPROVED'` (see open question 2). Only vehicles the user may see are returned (see the general rules).
+
+```json
+[
+  {
+    "vehicleNo": "TST-3002",
+    "vehicleType": "Owned",
+    "dailyApproverName": "Test Officer One",
+    "monthlyApproverName": "Test Officer Two",
+    "userDivision": null,
+    "userSection": "Test Section A",
+    "region": "TST-NORTH"
+  }
+]
+```
+
+Empty values are `null`. The page shows them as "—"; the Excel file leaves the cell empty.
+
+- `400` if `month` is not a valid `YYYY-MM` or is in the future.
+- `403` if the user does not have `viewReports`.
+- `404` if `region` is unknown.
+
+## Column mapping
+
+| Field | Column | Shown as |
+|---|---|---|
+| `vehicleNo` | `VDB_ALLCURALLO.VEHICLENO` | Vehicle No |
+| `vehicleType` | `VDB_ALLCURALLO.VEHICLETYPE` | Vehicle Type |
+| `dailyApproverName` | `VDB_ALLCURALLO.RC_APPR1_NAME` | Daily Approver Name |
+| `monthlyApproverName` | `VDB_ALLCURALLO.RC_APPR2_NAME` | Monthly Approver Name |
+| `userDivision` | `VDB_ALLCURALLO.USERDIVISION` | User Division (see open question 3) |
+| `userSection` | `VDB_ALLCURALLO.USERSECTION` | User Section |
+| `region` | `VDB_COSTCENTRES.REGION` | used for the filter, not shown |
+
+The month filter uses `RUN_MONTHLY_SUMMARY.YEARMON` (`YYYY-MM`) and `RUN_MONTHLY_SUMMARY.STATUS`, joined on `VEHICLENO`.
+
+Region link (from the BRD ER diagram): `VDB_ALLCURALLO.COSTCENTRE` → `VDB_COSTCENTRES.COSTCENTRE`, `VDB_COSTCENTRES.REGION` → `RUN_REGIONS.REGION` (`RUN_REGIONS` has `REGION` and `REGION_HEAD_SVCNO`).
+
+## Decided
+
+- **Column headers.** The page and the Excel file show "Daily Approver Name" and "Monthly Approver Name" instead of the design's "RC_APPR1_NAME" and "RC_APPR2_NAME". The API fields and DB columns stay as in the column mapping.
+
+## Open questions for the BA
+
+1. **Region.** Is region required, or can the report show all regions? For now it is optional and empty means all regions (`regionRequired` in the config).
+2. **Not approved.** Which vehicles count as "not approved": those with no summary for the month yet, those whose summary `STATUS` is not `APPROVED`, or both? For now both (`notApproved` in the config).
+3. **User Division.** Where does User Division come from? It is mapped to `VDB_ALLCURALLO.USERDIVISION` for now, and it is empty in the design.
+4. **Excel title row.** Should the Excel file have a title row (report name, month, region, generated date) above the headers? For now it starts with the header row.
+5. **Region link.** Please confirm that a vehicle's region is found through `VDB_ALLCURALLO.COSTCENTRE` → `VDB_COSTCENTRES.REGION` → `RUN_REGIONS`. The `VDB_COSTCENTRES` structure we were given (`design-reference/db/costcentres.txt`) only has `COSTCENTRE` and `USERSECTION`, without `REGION`.
