@@ -14,8 +14,8 @@ public class LoginUserRepository(OracleConnectionFactory factory)
         command.BindByName = true;
         command.CommandText = """
             SELECT u.USER_ID, u.USERNAME, r.ROLE_NAME
-            FROM MONICA.USERS u
-            JOIN MONICA.USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
+            FROM ERUN_USERS u
+            JOIN ERUN_USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
             WHERE u.USERNAME = :username AND u.IS_ACTIVE = 1
             """;
         command.Parameters.Add("username", OracleDbType.Varchar2).Value = username;

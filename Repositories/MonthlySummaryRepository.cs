@@ -14,7 +14,7 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
         command.BindByName = true;
         command.CommandText = """
             SELECT VEHICLENO, RC_APPR1_SVCNO, RC_APPR1_NAME, RC_APPR2_SVCNO, RC_APPR2_NAME, EXOFFSVCNO, EXOFFNAME
-            FROM MONICA.VDB_ALLCURALLO
+            FROM VDB_ALLCURALLO
             WHERE RC_APPR1_SVCNO = :userId OR RC_APPR2_SVCNO = :userId OR EXOFFSVCNO = :userId
             ORDER BY VEHICLENO
             """;
@@ -37,8 +37,8 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
         command.CommandText = """
             SELECT v.VEHICLENO, a.RC_APPR1_SVCNO, a.RC_APPR1_NAME, a.RC_APPR2_SVCNO,
                    a.RC_APPR2_NAME, a.EXOFFSVCNO, a.EXOFFNAME
-            FROM MONICA.VDB_ALLVEHICLES v
-            LEFT JOIN MONICA.VDB_ALLOCATIONS a
+            FROM VDB_ALLVEHICLES v
+            LEFT JOIN VDB_ALLOCATIONS a
               ON a.VEHICLENO = v.VEHICLENO AND a.ALLOCATION_ENDDATE IS NULL
             ORDER BY v.VEHICLENO, a.ALLOCATION_STARTDATE DESC, a.ALCODE
             """;
@@ -59,7 +59,7 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-            SELECT VEHICLENO, VEHICLETYPE FROM MONICA.VDB_ALLCURALLO
+            SELECT VEHICLENO, VEHICLETYPE FROM VDB_ALLCURALLO
             WHERE STATUS <> 'DISPOSED' AND (:isSuperAdmin = 1 OR EXOFFSVCNO = :userId)
             ORDER BY VEHICLENO
             """;
@@ -81,9 +81,9 @@ public class MonthlySummaryRepository(OracleConnectionFactory factory)
         command.CommandText = """
             SELECT s.VEHICLENO, s.APPROVED_KMRUN, s.SUMMARY_YEAR, s.SUMMARY_MONTH,
                    s.APPROVEDBY, s.APPROVEDON, s.YEARMON
-            FROM MONICA.RUN_MONTHLY_SUMMARY s
+            FROM RUN_MONTHLY_SUMMARY s
             WHERE s.VEHICLENO = :vehicleNo
-              AND EXISTS (SELECT 1 FROM MONICA.VDB_ALLCURALLO a
+              AND EXISTS (SELECT 1 FROM VDB_ALLCURALLO a
                           WHERE a.VEHICLENO = s.VEHICLENO AND a.STATUS <> 'DISPOSED'
                             AND (:isSuperAdmin = 1 OR a.EXOFFSVCNO = :userId))
             ORDER BY s.YEARMON DESC

@@ -20,7 +20,7 @@ public class MonthlySummaryRemovalRepository(OracleConnectionFactory factory)
             command.BindByName = true;
             command.Transaction = transaction;
             command.CommandText = """
-                SELECT COUNT(*) FROM MONICA.VDB_ALLCURALLO
+                SELECT COUNT(*) FROM VDB_ALLCURALLO
                 WHERE VEHICLENO = :vehicleNo AND STATUS <> 'DISPOSED'
                   AND (:isSuperAdmin = 1 OR EXOFFSVCNO = :userId)
                 """;
@@ -32,7 +32,7 @@ public class MonthlySummaryRemovalRepository(OracleConnectionFactory factory)
 
             command.Parameters.Clear();
             command.CommandText = """
-                SELECT YEARMON FROM MONICA.RUN_MONTHLY_SUMMARY
+                SELECT YEARMON FROM RUN_MONTHLY_SUMMARY
                 WHERE VEHICLENO = :vehicleNo ORDER BY YEARMON DESC FOR UPDATE
                 """;
             command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = vehicleNo;
@@ -53,7 +53,7 @@ public class MonthlySummaryRemovalRepository(OracleConnectionFactory factory)
             {
                 command.Parameters.Clear();
                 command.CommandText = """
-                    INSERT INTO MONICA.RUN_MONTHLY_SUMMARY_DELTED
+                    INSERT INTO RUN_MONTHLY_SUMMARY_DELTED
                       (VEHICLENO, VEHICLETYPE, APPROVED_KMRUN, NOT_APPROVED_KMRUN, TOTAL_FUEL_PUMPS,
                        TANK_BALANCE_BOM, TOTAL_FUEL_CONSUMED, TANK_BALANCE_EOM, KMPL, APPROVEDBY,
                        APPROVEDON, SUMMARY_YEAR, SUMMARY_MONTH, REMARKS, STATUS, ACTUAL_KMRUN, YEARMON,
@@ -62,7 +62,7 @@ public class MonthlySummaryRemovalRepository(OracleConnectionFactory factory)
                            TANK_BALANCE_BOM, TOTAL_FUEL_CONSUMED, TANK_BALANCE_EOM, KMPL, APPROVEDBY,
                            APPROVEDON, SUMMARY_YEAR, SUMMARY_MONTH, REMARKS, STATUS, ACTUAL_KMRUN, YEARMON,
                            :deletedBy, SYSDATE, :reason
-                    FROM MONICA.RUN_MONTHLY_SUMMARY WHERE VEHICLENO = :vehicleNo AND YEARMON = :yearMonth
+                    FROM RUN_MONTHLY_SUMMARY WHERE VEHICLENO = :vehicleNo AND YEARMON = :yearMonth
                     """;
                 command.Parameters.Add("deletedBy", OracleDbType.Varchar2).Value = userId;
                 command.Parameters.Add("reason", OracleDbType.Varchar2).Value = reason;
@@ -72,7 +72,7 @@ public class MonthlySummaryRemovalRepository(OracleConnectionFactory factory)
                     throw new InvalidOperationException("Could not archive exactly one summary.");
 
                 command.Parameters.Clear();
-                command.CommandText = "DELETE FROM MONICA.RUN_MONTHLY_SUMMARY WHERE VEHICLENO = :vehicleNo AND YEARMON = :yearMonth";
+                command.CommandText = "DELETE FROM RUN_MONTHLY_SUMMARY WHERE VEHICLENO = :vehicleNo AND YEARMON = :yearMonth";
                 command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = vehicleNo;
                 command.Parameters.Add("yearMonth", OracleDbType.Varchar2).Value = month;
                 if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
