@@ -113,10 +113,35 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([])
   const nextId = useRef(0)
+  const exitTimers = useRef(new Map<number, number>())
 
   const dismiss = useCallback((id: number) => {
+    if (exitTimers.current.has(id)) return
     setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, closing: true } : toast)))
-    window.setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), EXIT_MS)
+    exitTimers.current.set(
+      id,
+      window.setTimeout(() => {
+        exitTimers.current.delete(id)
+        setToasts((current) => current.filter((toast) => toast.id !== id))
+      }, EXIT_MS),
+    )
+  }, [])
+
+  useEffect(() => {
+    for (const [id, timer] of exitTimers.current) {
+      if (!toasts.some((toast) => toast.id === id)) {
+        window.clearTimeout(timer)
+        exitTimers.current.delete(id)
+      }
+    }
+  }, [toasts])
+
+  useEffect(() => {
+    const timers = exitTimers.current
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer))
+      timers.clear()
+    }
   }, [])
 
   const show = useCallback((tone: ToastTone, message: string) => {
