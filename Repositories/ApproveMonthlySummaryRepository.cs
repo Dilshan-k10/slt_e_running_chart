@@ -28,8 +28,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         command.BindByName = true;
         command.CommandText = """
             SELECT u.USER_ID, u.USERNAME, u.ROLE_ID, r.ROLE_NAME
-            FROM MONICA.ERUN_USERS u
-            JOIN MONICA.ERUN_USER_ROLES r
+            FROM ERUN_USERS u
+            JOIN ERUN_USER_ROLES r
                 ON r.ROLE_ID = u.ROLE_ID
             WHERE u.USER_ID = :userId
               AND u.IS_ACTIVE = 1
@@ -86,8 +86,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 m.STATUS,
                 m.ACTUAL_KMRUN,
                 m.YEARMON
-            FROM   MONICA.RUN_MONTHLY_SUMMARY m
-                JOIN MONICA.VDB_ALLCURALLO a
+            FROM   RUN_MONTHLY_SUMMARY m
+                JOIN VDB_ALLCURALLO a
                         ON a.VEHICLENO = m.VEHICLENO
             WHERE  m.SUMMARY_YEAR = :year
                 AND m.SUMMARY_MONTH = :month
@@ -152,8 +152,8 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                     m.STATUS,
                     m.ACTUAL_KMRUN,
                     m.YEARMON
-                FROM   MONICA.RUN_MONTHLY_SUMMARY m
-                    JOIN MONICA.VDB_ALLCURALLO a
+                FROM   RUN_MONTHLY_SUMMARY m
+                    JOIN VDB_ALLCURALLO a
                             ON a.VEHICLENO = m.VEHICLENO
                 WHERE  UPPER(m.VEHICLENO) = :vehicleNo
                     AND m.SUMMARY_YEAR = :year
@@ -214,7 +214,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 authCmd.CommandText = """
                              SELECT a.VEHICLENO,
                             a.VEHICLETYPE
-                        FROM   MONICA.VDB_ALLCURALLO a
+                        FROM   VDB_ALLCURALLO a
                         WHERE  NVL(a.STATUS, '') <> 'DISPOSED'
                     """;
                 //authCmd.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
@@ -247,7 +247,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                     checkCmd.Transaction = (OracleTransaction)transaction;
                     checkCmd.CommandText = """
                         SELECT REMARKS
-                        FROM MONICA.RUN_MONTHLY_SUMMARY
+                        FROM RUN_MONTHLY_SUMMARY
                         WHERE VEHICLENO = :vehicleNo
                           AND SUMMARY_YEAR = :year
                           AND SUMMARY_MONTH = :month
@@ -273,7 +273,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 upsertCmd.BindByName = true;
                 upsertCmd.Transaction = (OracleTransaction)transaction;
                 upsertCmd.CommandText = """
-                    MERGE INTO MONICA.RUN_MONTHLY_SUMMARY tgt
+                    MERGE INTO RUN_MONTHLY_SUMMARY tgt
                     USING (
                         SELECT :vehicleNo AS VEHICLENO,
                                :year AS SUMMARY_YEAR,
