@@ -61,8 +61,8 @@ public sealed class ReportRepository(OracleConnectionFactory connectionFactory)
                    t.PURPOSE,
                    t.COMMENTS,
                    m.DRIVER_NAME
-            FROM MONICA.RUN_CONSOLIDATED_TRIPINFO t
-            LEFT JOIN MONICA.RUN_MILEAGEINFO m
+            FROM RUN_CONSOLIDATED_TRIPINFO t
+            LEFT JOIN RUN_MILEAGEINFO m
               ON UPPER(t.VEHICLENO) = UPPER(m.VEHICLENO)
              AND TRUNC(t.EVENT_DATE) = TRUNC(m.EVENT_DATE)
             {where}
@@ -128,7 +128,7 @@ public sealed class ReportRepository(OracleConnectionFactory connectionFactory)
                    INVOICENO,
                    FUEL_SUPPLIER,
                    UPDATEDBY
-            FROM MONICA.RUN_FUELPUMPINFO
+            FROM RUN_FUELPUMPINFO
             WHERE RECID = :recId
             """;
         command.Parameters.Add("recId", OracleDbType.Int64).Value = recId;

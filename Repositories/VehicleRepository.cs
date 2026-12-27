@@ -13,9 +13,9 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
 {
     private const string OwnershipTypeSql = """
         CASE
-            WHEN EXISTS (SELECT 1 FROM MONICA.VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = v.VEHICLENO) THEN 'OWNED'
-            WHEN EXISTS (SELECT 1 FROM MONICA.VDB_HIREDVEHICLES h WHERE h.VEHICLENO = v.VEHICLENO) THEN 'HIRED'
-            WHEN EXISTS (SELECT 1 FROM MONICA.VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = v.VEHICLENO) THEN 'LEASED'
+            WHEN EXISTS (SELECT 1 FROM VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = v.VEHICLENO) THEN 'OWNED'
+            WHEN EXISTS (SELECT 1 FROM VDB_HIREDVEHICLES h WHERE h.VEHICLENO = v.VEHICLENO) THEN 'HIRED'
+            WHEN EXISTS (SELECT 1 FROM VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = v.VEHICLENO) THEN 'LEASED'
             WHEN UPPER(v.VEHICLETYPE) IN ('OWNED', 'HIRED', 'LEASED') THEN UPPER(v.VEHICLETYPE)
             ELSE 'OTHER'
         END
@@ -64,7 +64,7 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
             command.Parameters.Add("category", OracleDbType.Varchar2).Value = category.Trim();
         }
 
-        command.CommandText = "SELECT COUNT(*) FROM MONICA.VDB_ALLVEHICLES v " + where;
+        command.CommandText = "SELECT COUNT(*) FROM VDB_ALLVEHICLES v " + where;
         var totalItems = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
 
         command.CommandText = $"""
@@ -75,7 +75,7 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
                    v.CATEGORY_TRANSPORT,
                    v.FUELTYPE,
                    v.STATUS
-            FROM MONICA.VDB_ALLVEHICLES v
+            FROM VDB_ALLVEHICLES v
             {where}
             ORDER BY v.VEHICLENO ASC
             OFFSET :offsetRows ROWS FETCH NEXT :pageSize ROWS ONLY
@@ -131,16 +131,16 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
             command.Parameters.Add("search", OracleDbType.Varchar2).Value = $"%{search.Trim()}%";
         }
 
-        command.CommandText = "SELECT COUNT(*) FROM MONICA.VDB_ALLCURALLO a " + where;
+        command.CommandText = "SELECT COUNT(*) FROM VDB_ALLCURALLO a " + where;
         var totalItems = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
 
         command.CommandText = $"""
             SELECT a.VEHICLENO,
                    a.VEHICLETYPE,
                    CASE
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
                        WHEN UPPER(a.VEHICLETYPE) IN ('OWNED', 'HIRED', 'LEASED') THEN UPPER(a.VEHICLETYPE)
                        ELSE 'OTHER'
                    END AS OWNERSHIP_TYPE,
@@ -150,7 +150,7 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
                    a.RC_APPR2_SVCNO,
                    a.EXOFFSVCNO,
                    a.LEVEL1_VIEWER
-            FROM MONICA.VDB_ALLCURALLO a
+            FROM VDB_ALLCURALLO a
             {where}
             ORDER BY a.VEHICLENO ASC
             OFFSET :offsetRows ROWS FETCH NEXT :pageSize ROWS ONLY
@@ -207,9 +207,9 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
             SELECT a.VEHICLENO,
                    COALESCE(v.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
                    CASE
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
-                       WHEN EXISTS (SELECT 1 FROM MONICA.VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
+                       WHEN EXISTS (SELECT 1 FROM VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
                        WHEN UPPER(COALESCE(v.VEHICLETYPE, a.VEHICLETYPE)) IN ('OWNED', 'HIRED', 'LEASED')
                             THEN UPPER(COALESCE(v.VEHICLETYPE, a.VEHICLETYPE))
                        ELSE 'OTHER'
@@ -223,8 +223,8 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
                    a.RC_APPR1_SVCNO,
                    a.RC_APPR2_SVCNO,
                    a.LEVEL1_VIEWER
-            FROM MONICA.VDB_ALLCURALLO a
-            LEFT JOIN MONICA.VDB_ALLVEHICLES v ON UPPER(v.VEHICLENO) = UPPER(a.VEHICLENO)
+            FROM VDB_ALLCURALLO a
+            LEFT JOIN VDB_ALLVEHICLES v ON UPPER(v.VEHICLENO) = UPPER(a.VEHICLENO)
             WHERE UPPER(a.VEHICLENO) = UPPER(:vehicleNo)
               AND (a.STATUS IS NULL OR UPPER(a.STATUS) <> 'DISPOSED')
             """;
@@ -278,7 +278,7 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
         if (costCentre?.Length >= 8)
         {
             command.Parameters.Clear();
-            command.CommandText = "SELECT ERP_COST_CENTRE FROM MONICA.VDB_OLD_ERP_CC WHERE OLD_COST_CENTRE = :costCentre";
+            command.CommandText = "SELECT ERP_COST_CENTRE FROM VDB_OLD_ERP_CC WHERE OLD_COST_CENTRE = :costCentre";
             command.Parameters.Add("costCentre", OracleDbType.Varchar2).Value = costCentre;
             var mapped = await command.ExecuteScalarAsync(cancellationToken);
             if (mapped is not null && mapped != DBNull.Value)
@@ -291,12 +291,12 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
         if (!string.IsNullOrWhiteSpace(costCentre))
         {
             command.Parameters.Clear();
-            command.CommandText = "SELECT COSTCENTRENAME FROM MONICA.VDB_CC WHERE COSTCENTRE = :costCentre";
+            command.CommandText = "SELECT COSTCENTRENAME FROM VDB_CC WHERE COSTCENTRE = :costCentre";
             command.Parameters.Add("costCentre", OracleDbType.Varchar2).Value = costCentre;
             var ccName = await command.ExecuteScalarAsync(cancellationToken);
             if (ccName is null || ccName == DBNull.Value)
             {
-                command.CommandText = "SELECT USERSECTION FROM MONICA.VDB_COSTCENTRES WHERE COSTCENTRE = :costCentre";
+                command.CommandText = "SELECT USERSECTION FROM VDB_COSTCENTRES WHERE COSTCENTRE = :costCentre";
                 ccName = await command.ExecuteScalarAsync(cancellationToken);
             }
 

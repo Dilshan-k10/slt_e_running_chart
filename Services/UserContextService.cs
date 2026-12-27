@@ -29,7 +29,7 @@ public sealed class UserContextService(
         command.BindByName = true;
         command.CommandText = """
             SELECT TO_CHAR(GROUPID), ACTIVE_STATUS
-            FROM MONICA.RUN_USERS
+            FROM RUN_USERS
             WHERE UPPER(TRIM(USERID)) = UPPER(:userId)
             """;
         command.Parameters.Add("userId", OracleDbType.Varchar2).Value = userId;

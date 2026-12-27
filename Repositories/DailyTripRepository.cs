@@ -28,7 +28,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         await using var command = connection.CreateCommand();
         command.BindByName = true;
 
-        var filterSql = " FROM MONICA.RUN_MILEAGEINFO m WHERE UPPER(m.VEHICLENO) = UPPER(:vehicleNo) AND m.MILEAGE > 0 "
+        var filterSql = " FROM RUN_MILEAGEINFO m WHERE UPPER(m.VEHICLENO) = UPPER(:vehicleNo) AND m.MILEAGE > 0 "
             + (monthStart.HasValue
                 ? " AND m.EVENT_DATE >= :startDate AND m.EVENT_DATE < :endDate "
                 : " AND m.EVENT_DATE >= DATE '2020-01-01' ");
@@ -59,7 +59,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
                    CASE
                        WHEN EXISTS (
                            SELECT 1
-                           FROM MONICA.RUN_MONTHLY_SUMMARY ms
+                           FROM RUN_MONTHLY_SUMMARY ms
                            WHERE UPPER(ms.VEHICLENO) = UPPER(m.VEHICLENO)
                              AND ms.SUMMARY_YEAR = EXTRACT(YEAR FROM m.EVENT_DATE)
                              AND ms.SUMMARY_MONTH = EXTRACT(MONTH FROM m.EVENT_DATE)
@@ -116,7 +116,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
                    APPROVAL_STATUS,
                    PURPOSE,
                    COMMENTS
-            FROM MONICA.RUN_CONSOLIDATED_TRIPINFO
+            FROM RUN_CONSOLIDATED_TRIPINFO
             WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
               AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
               AND MILEAGE > 0
@@ -194,7 +194,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         await using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT PURPOSE, NVL(ORDERNO, 999)
-            FROM MONICA.RUN_TRIP_PURPOSE
+            FROM RUN_TRIP_PURPOSE
             WHERE PURPOSE IS NOT NULL
             ORDER BY NVL(ORDERNO, 999) ASC, PURPOSE ASC
             """;
@@ -222,7 +222,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         command.BindByName = true;
         command.CommandText = """
             SELECT DRIVERNAME, STATUS
-            FROM MONICA.VDB_DRIVERDETAILS
+            FROM VDB_DRIVERDETAILS
             WHERE UPPER(TRIM(DRIVERSVCNO)) = UPPER(:serviceNo)
             """;
         command.Parameters.Add("serviceNo", OracleDbType.Varchar2).Value = serviceNo;
@@ -238,7 +238,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         command.Parameters.Clear();
         command.CommandText = """
             SELECT DRIVER_NAME
-            FROM MONICA.RUN_MILEAGEINFO
+            FROM RUN_MILEAGEINFO
             WHERE UPPER(TRIM(DRIVER_SVCNO)) = UPPER(:serviceNo)
               AND DRIVER_NAME IS NOT NULL
             FETCH FIRST 1 ROWS ONLY
@@ -278,7 +278,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
             command.CommandText = """
                 SELECT APPROVAL_STATUS, NVL(MILEAGE, 0)
-                FROM MONICA.RUN_MILEAGEINFO
+                FROM RUN_MILEAGEINFO
                 WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                   AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                 FOR UPDATE
@@ -308,7 +308,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
             command.Parameters.Clear();
             command.CommandText = """
                 SELECT ORDER_NO, APPROVAL_STATUS, START_TIME, END_TIME, ROUND(NVL(MILEAGE, 0), 2)
-                FROM MONICA.RUN_CONSOLIDATED_TRIPINFO
+                FROM RUN_CONSOLIDATED_TRIPINFO
                 WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                   AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                   AND MILEAGE > 0
@@ -401,7 +401,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
                     command.Parameters.Clear();
                     command.CommandText = """
-                        UPDATE MONICA.RUN_CONSOLIDATED_TRIPINFO
+                        UPDATE RUN_CONSOLIDATED_TRIPINFO
                         SET APPROVEDON = :approvedOn,
                             APPROVEDBY = :approvedBy,
                             APPROVAL_STATUS = :status,
@@ -457,7 +457,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
                 command.Parameters.Clear();
                 command.CommandText = """
-                    UPDATE MONICA.RUN_CONSOLIDATED_TRIPINFO
+                    UPDATE RUN_CONSOLIDATED_TRIPINFO
                     SET APPROVEDON = :approvedOn,
                         APPROVEDBY = :approvedBy,
                         APPROVAL_STATUS = 'DISAPPROVED'
@@ -523,7 +523,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
             command.CommandText = """
                 SELECT APPROVAL_STATUS
-                FROM MONICA.RUN_MILEAGEINFO
+                FROM RUN_MILEAGEINFO
                 WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                   AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                 FOR UPDATE
@@ -549,7 +549,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
             command.Parameters.Clear();
             command.CommandText = """
                 SELECT APPROVAL_STATUS
-                FROM MONICA.RUN_CONSOLIDATED_TRIPINFO
+                FROM RUN_CONSOLIDATED_TRIPINFO
                 WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                   AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                 FOR UPDATE
@@ -595,14 +595,14 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
             {
                 command.Parameters.Clear();
                 command.CommandText = """
-                    INSERT INTO MONICA.RUN_CONSOLIDATED_DELTED
+                    INSERT INTO RUN_CONSOLIDATED_DELTED
                         (VEHICLENO, EVENT_DATE, START_TIME, START_LOCATION_LATITUDE, START_LOCATION_LONGITUDE,
                          START_LOCATION, END_TIME, END_LOCATION_LATITUDE, END_LOCATION_LONGITUDE, END_LOCATION,
                          MILEAGE, DRIVING_DURATION, ORDER_NO)
                     SELECT VEHICLENO, EVENT_DATE, START_TIME, START_LOCATION_LATITUDE, START_LOCATION_LONGITUDE,
                            START_LOCATION, END_TIME, END_LOCATION_LATITUDE, END_LOCATION_LONGITUDE, END_LOCATION,
                            MILEAGE, DRIVING_DURATION, ORDER_NO
-                    FROM MONICA.RUN_CONSOLIDATED_TRIPINFO
+                    FROM RUN_CONSOLIDATED_TRIPINFO
                     WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                       AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                     """;
@@ -612,7 +612,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
                 command.Parameters.Clear();
                 command.CommandText = """
-                    DELETE FROM MONICA.RUN_CONSOLIDATED_TRIPINFO
+                    DELETE FROM RUN_CONSOLIDATED_TRIPINFO
                     WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                       AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                     """;
@@ -626,14 +626,14 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
             {
                 command.Parameters.Clear();
                 command.CommandText = """
-                    INSERT INTO MONICA.RUN_MILEAGEINFO_DELTED
+                    INSERT INTO RUN_MILEAGEINFO_DELTED
                         (VEHICLENO, EVENT_DATE, DRIVING_DURATION, MILEAGE, APPROVAL_STATUS,
                          APPROVEDBY, APPROVEDON, DRIVER_SVCNO, DRIVER_NAME, REMARKS, ENTRYTYPE,
                          DELETEDBY, DELETEDON, REASON)
                     SELECT VEHICLENO, EVENT_DATE, DRIVING_DURATION, MILEAGE, APPROVAL_STATUS,
                            APPROVEDBY, APPROVEDON, DRIVER_SVCNO, DRIVER_NAME, REMARKS, ENTRYTYPE,
                            :deletedBy, :deletedOn, :reason
-                    FROM MONICA.RUN_MILEAGEINFO
+                    FROM RUN_MILEAGEINFO
                     WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                       AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                     """;
@@ -646,7 +646,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
 
                 command.Parameters.Clear();
                 command.CommandText = """
-                    DELETE FROM MONICA.RUN_MILEAGEINFO
+                    DELETE FROM RUN_MILEAGEINFO
                     WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
                       AND TRUNC(EVENT_DATE) = TRUNC(:eventDate)
                     """;
@@ -692,7 +692,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         if (mileageRowExists)
         {
             command.CommandText = """
-                UPDATE MONICA.RUN_MILEAGEINFO
+                UPDATE RUN_MILEAGEINFO
                 SET APPROVEDON = :approvedOn,
                     APPROVEDBY = :approvedBy,
                     APPROVAL_STATUS = :dailyStatus,
@@ -706,7 +706,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         else
         {
             command.CommandText = """
-                INSERT INTO MONICA.RUN_MILEAGEINFO
+                INSERT INTO RUN_MILEAGEINFO
                     (VEHICLENO, EVENT_DATE, MILEAGE, APPROVAL_STATUS, APPROVEDBY, APPROVEDON, DRIVER_SVCNO, DRIVER_NAME, REMARKS)
                 VALUES
                     (:vehicleNo, TRUNC(:eventDate), :mileage, :dailyStatus, :approvedBy, :approvedOn, :driverNo, :driverName, :remarks)
@@ -749,13 +749,13 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
                    CASE
                        WHEN EXISTS (
                            SELECT 1
-                           FROM MONICA.RUN_MONTHLY_SUMMARY ms
+                           FROM RUN_MONTHLY_SUMMARY ms
                            WHERE UPPER(ms.VEHICLENO) = UPPER(m.VEHICLENO)
                              AND ms.SUMMARY_YEAR = EXTRACT(YEAR FROM m.EVENT_DATE)
                              AND ms.SUMMARY_MONTH = EXTRACT(MONTH FROM m.EVENT_DATE)
                        ) THEN 1 ELSE 0
                    END AS IS_LOCKED
-            FROM MONICA.RUN_MILEAGEINFO m
+            FROM RUN_MILEAGEINFO m
             WHERE UPPER(m.VEHICLENO) = UPPER(:vehicleNo)
               AND TRUNC(m.EVENT_DATE) = TRUNC(:eventDate)
             """;
@@ -778,7 +778,7 @@ public sealed class DailyTripRepository(OracleConnectionFactory connectionFactor
         command.Transaction = transaction;
         command.CommandText = """
             SELECT COUNT(*)
-            FROM MONICA.RUN_MONTHLY_SUMMARY
+            FROM RUN_MONTHLY_SUMMARY
             WHERE UPPER(VEHICLENO) = UPPER(:vehicleNo)
               AND SUMMARY_YEAR = :year
               AND SUMMARY_MONTH = :month
