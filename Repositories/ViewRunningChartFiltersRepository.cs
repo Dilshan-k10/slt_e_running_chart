@@ -1,4 +1,4 @@
-﻿
+
 using slt_e_running_chart.Data;
 using slt_e_running_chart.DTOs;
 using Oracle.ManagedDataAccess.Client;
@@ -15,7 +15,7 @@ public sealed class ViewRunningChartFiltersRepository(
         const string sql = """
             SELECT DISTINCT
                 VEHICLENO,
-                VEHICLETYP
+                VEHICLETYPE
             FROM VDB_ALLCURALLO
             WHERE TRIM(USERSVCNO) = :loggedInUser
               AND UPPER(TRIM(STATUS)) = 'ACTIVE'
@@ -44,7 +44,7 @@ public sealed class ViewRunningChartFiltersRepository(
         while (await reader.ReadAsync(cancellationToken))
         {
             var vehicleNo = reader["VEHICLENO"]?.ToString() ?? "";
-            var vehicleType = reader["VEHICLETYP"]?.ToString() ?? "";
+            var vehicleType = reader["VEHICLETYPE"]?.ToString() ?? "";
 
             vehicles.Add(
                 new RunningChartVehicleDto(
