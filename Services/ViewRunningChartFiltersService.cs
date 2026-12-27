@@ -11,6 +11,7 @@ public sealed class ViewRunningChartFiltersService(
         CancellationToken cancellationToken)
     {
         var vehicles = await filtersRepository.GetVehiclesAsync(
+            loggedInUser,
             cancellationToken);
 
         return new ViewRunningChartFiltersResponseDto(

@@ -1,23 +1,60 @@
-﻿using slt_e_running_chart.DTOs;
+﻿
+using slt_e_running_chart.Data;
+using slt_e_running_chart.DTOs;
+using Oracle.ManagedDataAccess.Client;
 
 namespace slt_e_running_chart.Repositories;
 
-public sealed class ViewRunningChartFiltersRepository
+public sealed class ViewRunningChartFiltersRepository(
+    OracleConnectionFactory connectionFactory)
 {
-    public Task<IReadOnlyList<RunningChartVehicleDto>> GetVehiclesAsync(
+    public async Task<IReadOnlyList<RunningChartVehicleDto>> GetVehiclesAsync(
+        string loggedInUser,
         CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        const string sql = """
+            SELECT DISTINCT
+                VEHICLENO,
+                VEHICLETYP
+            FROM VDB_ALLCURALLO
+            WHERE TRIM(USERSVCNO) = :loggedInUser
+              AND UPPER(TRIM(STATUS)) = 'ACTIVE'
+              AND UPPER(TRIM(ALLOCATION_MODE)) = 'ASSIGNED'
+            ORDER BY VEHICLENO
+            """;
 
-        IReadOnlyList<RunningChartVehicleDto> vehicles =
-        [
-            new("20-3813", "HIRED", "20-3813 - HIRED"),
-            new("226-3099", "OWNED", "226-3099 - OWNED"),
-            new("226-3166", "OWNED", "226-3166 - OWNED"),
-            new("WPCAC-2177", "LEASED", "WPCAC-2177 - LEASED"),
-            new("WPZA-7239", "OWNED", "WPZA-7239 - OWNED")
-        ];
+        var vehicles = new List<RunningChartVehicleDto>();
 
-        return Task.FromResult(vehicles);
+        await using var connection =
+            await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await using var command = connection.CreateCommand();
+
+        command.CommandText = sql;
+        command.BindByName = true;
+
+        command.Parameters.Add(
+            "loggedInUser",
+            OracleDbType.Varchar2
+        ).Value = loggedInUser.Trim();
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var vehicleNo = reader["VEHICLENO"]?.ToString() ?? "";
+            var vehicleType = reader["VEHICLETYP"]?.ToString() ?? "";
+
+            vehicles.Add(
+                new RunningChartVehicleDto(
+                    vehicleNo,
+                    vehicleType,
+                    $"{vehicleNo} - {vehicleType}"
+                )
+            );
+        }
+
+        return vehicles;
     }
 }
