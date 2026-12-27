@@ -9,14 +9,14 @@ namespace slt_e_running_chart.Controllers;
 /// print layout payloads, and session keep-alive endpoints.
 /// </summary>
 [ApiController]
-[Route("api/reports/viewer")]
+[Route("api/reports")]
 [Produces("application/json")]
 public sealed class ReportsController(ReportService reportService) : ControllerBase
 {
     /// <summary>
     /// Returns initial Report Viewer shell metadata (replaces GET /Reports/ReportViewer.aspx).
     /// </summary>
-    [HttpGet]
+    [HttpGet("viewer")]
     [ProducesResponseType<ReportViewerShellDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -41,7 +41,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// <summary>
     /// Asynchronously loads paginated and searchable report rows (replaces ReportViewer Reserved_AsyncLoadTarget).
     /// </summary>
-    [HttpGet("data")]
+    [HttpGet("viewer/data")]
     [ProducesResponseType<ReportViewerDataResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -83,7 +83,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// <summary>
     /// Exports report data as EXCELOPENXML (.xlsx), PDF (.pdf), or WORDOPENXML (.docx).
     /// </summary>
-    [HttpGet("export")]
+    [HttpGet("viewer/export")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -123,7 +123,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// <summary>
     /// Returns printable report payload with ReportViewer page dimensions (279.4 mm x 215.9 mm, 25.4 mm margins).
     /// </summary>
-    [HttpPost("print")]
+    [HttpPost("viewer/print")]
     [ProducesResponseType<ReportPrintResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -141,7 +141,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// <summary>
     /// Refreshes the Report Viewer session (replaces OpType=SessionKeepAlive, 1140s interval).
     /// </summary>
-    [HttpPost("keep-alive")]
+    [HttpPost("viewer/keep-alive")]
     [ProducesResponseType<ReportKeepAliveResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ReportKeepAliveResponseDto>> KeepAlive(
@@ -149,5 +149,75 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     {
         var response = await reportService.KeepAliveAsync(HttpContext, cancellationToken);
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Returns selectable regions from RUN_REGIONS filtered according to the signed-in user.
+    /// </summary>
+    [HttpGet("regions")]
+    [ProducesResponseType<RegionsListResponseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<RegionsListResponseDto>> GetRegions(
+        CancellationToken cancellationToken = default)
+    {
+        var regions = await reportService.GetRegionsAsync(HttpContext, cancellationToken);
+        return Ok(regions);
+    }
+
+    /// <summary>
+    /// Lists vehicles whose monthly summary is not approved for the given year, month, and region.
+    /// </summary>
+    [HttpGet("summary-not-approved")]
+    [ProducesResponseType<SummaryNotApprovedResponseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<SummaryNotApprovedResponseDto>> GetSummaryNotApproved(
+        [FromQuery] int? year = null,
+        [FromQuery] int? month = null,
+        [FromQuery] string? region = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 25,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await reportService.GetSummaryNotApprovedAsync(
+            HttpContext,
+            year,
+            month,
+            region,
+            page,
+            pageSize,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Exports Monthly Summary Not Approved vehicles as MONSUM_NT_APRVD_&lt;REGION&gt;_&lt;YYYYMM&gt;.xlsx.
+    /// </summary>
+    [HttpGet("summary-not-approved/export")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ExportSummaryNotApproved(
+        [FromQuery] int? year = null,
+        [FromQuery] int? month = null,
+        [FromQuery] string? region = null,
+        CancellationToken cancellationToken = default)
+    {
+        var file = await reportService.ExportSummaryNotApprovedAsync(
+            HttpContext,
+            year,
+            month,
+            region,
+            cancellationToken);
+
+        return File(file.Content, file.ContentType, file.FileName);
     }
 }

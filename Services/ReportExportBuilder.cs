@@ -53,6 +53,38 @@ public static class ReportExportBuilder
         };
     }
 
+    public static ExportedFile BuildSummaryNotApprovedExcel(
+        string sheetName,
+        string title,
+        string baseFileName,
+        IReadOnlyList<SummaryNotApprovedRowDto> rows)
+    {
+        var headers = new[]
+        {
+            "VEHICLENO",
+            "VEHICLETYPE",
+            "RC_APPR1_NAME",
+            "RC_APPR2_NAME",
+            "USERDIVISION",
+            "USERSECTION"
+        };
+
+        var tableRows = rows.Select(r => new[]
+        {
+            r.VehicleNo,
+            r.VehicleType ?? string.Empty,
+            r.RcAppr1Name ?? string.Empty,
+            r.RcAppr2Name ?? string.Empty,
+            r.UserDivision ?? string.Empty,
+            r.UserSection ?? string.Empty
+        }).ToList();
+
+        return new ExportedFile(
+            BuildXlsx(sheetName, [title], headers, tableRows, includeBlankRowBeforeHeaders: false),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"{baseFileName}.xlsx");
+    }
+
     private static List<string[]> BuildStringRows(
         IReadOnlyList<RunningChartReportRowDto>? runningChartRows,
         FuelSlipReportRowDto? fuelSlip)
@@ -119,10 +151,11 @@ public static class ReportExportBuilder
     }
 
     private static byte[] BuildXlsx(
-        string title,
+        string sheetName,
         IReadOnlyList<string> metadataLines,
         IReadOnlyList<string> headers,
-        IReadOnlyList<string[]> rows)
+        IReadOnlyList<string[]> rows,
+        bool includeBlankRowBeforeHeaders = true)
     {
         using var stream = new MemoryStream();
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
@@ -149,7 +182,7 @@ public static class ReportExportBuilder
                 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
                           xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
                   <sheets>
-                    <sheet name="{EscapeXml(SanitizeSheetName(title))}" sheetId="1" r:id="rId1"/>
+                    <sheet name="{EscapeXml(SanitizeSheetName(sheetName))}" sheetId="1" r:id="rId1"/>
                   </sheets>
                 </workbook>
                 """);
@@ -174,7 +207,10 @@ public static class ReportExportBuilder
                 AppendXlsxRow(sheet, rowIndex++, [line]);
             }
 
-            rowIndex++; // blank separator row
+            if (includeBlankRowBeforeHeaders)
+            {
+                rowIndex++; // blank separator row
+            }
             AppendXlsxRow(sheet, rowIndex++, headers);
             foreach (var dataRow in rows)
             {

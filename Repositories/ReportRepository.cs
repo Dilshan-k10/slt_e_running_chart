@@ -156,6 +156,81 @@ public sealed class ReportRepository(OracleConnectionFactory connectionFactory)
             ReadNullableText(reader, 8));
     }
 
+    public async Task<IReadOnlyList<RegionOptionDto>> GetRegionsAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT REGION, REGION_HEAD_SVCNO, REGION_HEAD_NAME
+            FROM RUN_REGIONS
+            WHERE REGION IS NOT NULL
+            ORDER BY REGION ASC
+            """;
+
+        var regions = new List<RegionOptionDto>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var region = reader.GetString(0).Trim();
+            var headSvcNo = ReadNullableText(reader, 1);
+            var headName = ReadNullableText(reader, 2);
+            var label = string.IsNullOrWhiteSpace(headName)
+                ? region
+                : $"{region.PadRight(10, '-')}{headName}";
+
+            regions.Add(new RegionOptionDto(region, headSvcNo, headName, label));
+        }
+
+        return regions;
+    }
+
+    public async Task<IReadOnlyList<SummaryNotApprovedRowDto>> GetSummaryNotApprovedAsync(
+        int year,
+        int month,
+        string regionHeadServiceNo,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.BindByName = true;
+        command.CommandText = """
+            SELECT VEHICLENO,
+                   VEHICLETYPE,
+                   RC_APPR1_NAME,
+                   RC_APPR2_NAME,
+                   USERDIVISION,
+                   USERSECTION
+            FROM VDB_ALLCURALLO
+            WHERE (VEHICLETYPE IS NULL OR UPPER(VEHICLETYPE) <> 'LEASED')
+              AND UPPER(TRIM(LEVEL1_VIEWER)) = UPPER(:regionHeadSvcNo)
+              AND VEHICLENO NOT IN (
+                  SELECT VEHICLENO
+                  FROM RUN_MONTHLY_SUMMARY
+                  WHERE SUMMARY_YEAR = :summaryYear
+                    AND SUMMARY_MONTH = :summaryMonth
+              )
+            ORDER BY VEHICLETYPE DESC, VEHICLENO ASC
+            """;
+        command.Parameters.Add("regionHeadSvcNo", OracleDbType.Varchar2).Value = regionHeadServiceNo.Trim();
+        command.Parameters.Add("summaryYear", OracleDbType.Int32).Value = year;
+        command.Parameters.Add("summaryMonth", OracleDbType.Int32).Value = month;
+
+        var rows = new List<SummaryNotApprovedRowDto>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add(new SummaryNotApprovedRowDto(
+                reader.GetString(0).Trim(),
+                ReadNullableText(reader, 1),
+                ReadNullableText(reader, 2),
+                ReadNullableText(reader, 3),
+                ReadNullableText(reader, 4),
+                ReadNullableText(reader, 5)));
+        }
+
+        return rows;
+    }
+
     private static string? ReadNullableText(OracleDataReader reader, int index) =>
         reader.IsDBNull(index) ? null : Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture)?.Trim();
 }

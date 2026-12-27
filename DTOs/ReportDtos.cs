@@ -152,3 +152,42 @@ public sealed record ReportKeepAliveResponseDto(
     string UserId,
     int KeepAliveIntervalSeconds,
     DateTime ServerTimeUtc);
+
+/// <summary>
+/// Region option returned from RUN_REGIONS for Monthly Summary Not Approved reports.
+/// </summary>
+public sealed record RegionOptionDto(
+    string Region,
+    string? RegionHeadServiceNo,
+    string? RegionHeadName,
+    string DisplayLabel);
+
+/// <summary>
+/// Regions visible to the logged-in user and whether the region selector is locked to their region.
+/// </summary>
+public sealed record RegionsListResponseDto(
+    bool IsRegionLocked,
+    IReadOnlyList<string> AssignedRegions,
+    IReadOnlyList<RegionOptionDto> Regions);
+
+/// <summary>
+/// Single vehicle row in the Monthly Summary Not Approved report (matching ExcelView columns).
+/// </summary>
+public sealed record SummaryNotApprovedRowDto(
+    string VehicleNo,
+    string? VehicleType,
+    string? RcAppr1Name,
+    string? RcAppr2Name,
+    string? UserDivision,
+    string? UserSection);
+
+/// <summary>
+/// Paginated response for GET /api/reports/summary-not-approved.
+/// </summary>
+public sealed record SummaryNotApprovedResponseDto(
+    int Year,
+    int Month,
+    string Region,
+    string Title,
+    string FileName,
+    PagedResultDto<SummaryNotApprovedRowDto> Report);

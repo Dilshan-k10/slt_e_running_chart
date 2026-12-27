@@ -243,6 +243,140 @@ public sealed partial class ReportService(
             ServerTimeUtc: DateTime.UtcNow);
     }
 
+    public async Task<RegionsListResponseDto> GetRegionsAsync(
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        var access = await userContextService.ResolveReportAccessAsync(context, cancellationToken);
+        var allRegions = await reportRepository.GetRegionsAsync(cancellationToken);
+
+        var visibleRegions = access.CanAccessAllRegions
+            ? allRegions
+            : allRegions
+                .Where(r => access.AssignedRegions.Contains(r.Region, StringComparer.OrdinalIgnoreCase))
+                .ToArray();
+
+        return new RegionsListResponseDto(
+            IsRegionLocked: !access.CanAccessAllRegions,
+            AssignedRegions: access.AssignedRegions,
+            Regions: visibleRegions);
+    }
+
+    public async Task<SummaryNotApprovedResponseDto> GetSummaryNotApprovedAsync(
+        HttpContext context,
+        int? year,
+        int? month,
+        string? region,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        RequestValidationHelper.ValidatePaging(page, pageSize);
+        var loaded = await LoadSummaryNotApprovedAsync(context, year, month, region, cancellationToken);
+
+        var pagedItems = loaded.Rows
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToArray();
+
+        var paged = PagedResultDto<SummaryNotApprovedRowDto>.Create(
+            pagedItems,
+            page,
+            pageSize,
+            loaded.Rows.Count);
+
+        return new SummaryNotApprovedResponseDto(
+            loaded.Year,
+            loaded.Month,
+            loaded.Region,
+            loaded.Title,
+            $"{loaded.BaseFileName}.xlsx",
+            paged);
+    }
+
+    public async Task<ReportExportBuilder.ExportedFile> ExportSummaryNotApprovedAsync(
+        HttpContext context,
+        int? year,
+        int? month,
+        string? region,
+        CancellationToken cancellationToken)
+    {
+        var loaded = await LoadSummaryNotApprovedAsync(context, year, month, region, cancellationToken);
+        return ReportExportBuilder.BuildSummaryNotApprovedExcel(
+            sheetName: loaded.BaseFileName,
+            title: loaded.Title,
+            baseFileName: loaded.BaseFileName,
+            rows: loaded.Rows);
+    }
+
+    private async Task<(int Year, int Month, string Region, string Title, string BaseFileName, IReadOnlyList<SummaryNotApprovedRowDto> Rows)> LoadSummaryNotApprovedAsync(
+        HttpContext context,
+        int? year,
+        int? month,
+        string? region,
+        CancellationToken cancellationToken)
+    {
+        var access = await userContextService.ResolveReportAccessAsync(context, cancellationToken);
+
+        var now = DateTime.Today;
+        var defaultDate = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
+        var resolvedYear = year ?? defaultDate.Year;
+        var resolvedMonth = month ?? defaultDate.Month;
+
+        if (resolvedYear < 2000 || resolvedYear > 2100)
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, "Invalid Year",
+                "Query parameter 'year' must be between 2000 and 2100.");
+        }
+
+        if (resolvedMonth < 1 || resolvedMonth > 12)
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, "Invalid Month",
+                "Query parameter 'month' must be between 1 and 12.");
+        }
+
+        var targetRegion = string.IsNullOrWhiteSpace(region)
+            ? (!access.CanAccessAllRegions && access.AssignedRegions.Count > 0
+                ? access.AssignedRegions[0]
+                : throw new ApiException(StatusCodes.Status400BadRequest, "Validation Failed",
+                    "Query parameter 'region' is required."))
+            : region.Trim();
+
+        var allRegions = await reportRepository.GetRegionsAsync(cancellationToken);
+        var matchedRegion = allRegions.FirstOrDefault(r =>
+            string.Equals(r.Region, targetRegion, StringComparison.OrdinalIgnoreCase));
+
+        if (matchedRegion is null)
+        {
+            throw new ApiException(StatusCodes.Status404NotFound, "Region Not Found",
+                $"Region '{targetRegion}' was not found.");
+        }
+
+        if (!access.CanAccessAllRegions
+            && !access.AssignedRegions.Contains(matchedRegion.Region, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new ApiException(StatusCodes.Status403Forbidden, "Access Denied",
+                $"You do not have permission to view Monthly Summary Not Approved reports for region '{matchedRegion.Region}'.");
+        }
+
+        if (string.IsNullOrWhiteSpace(matchedRegion.RegionHeadServiceNo))
+        {
+            throw new ApiException(StatusCodes.Status422UnprocessableEntity, "Region Head Missing",
+                $"Region '{matchedRegion.Region}' does not have a region head service number configured.");
+        }
+
+        var rows = await reportRepository.GetSummaryNotApprovedAsync(
+            resolvedYear,
+            resolvedMonth,
+            matchedRegion.RegionHeadServiceNo,
+            cancellationToken);
+
+        var title = $"Monthly Summary Not Approved List for - {matchedRegion.Region} - {resolvedYear}/{resolvedMonth:D2}";
+        var baseFileName = $"MONSUM_NT_APRVD_{matchedRegion.Region}_{resolvedYear}{resolvedMonth:D2}";
+
+        return (resolvedYear, resolvedMonth, matchedRegion.Region, title, baseFileName, rows);
+    }
+
     private async Task<(IReadOnlyList<RunningChartReportRowDto> Rows, ReportParametersDto Parameters, ReportSummaryDto Summary)> LoadRunningChartAsync(
         string userId,
         bool isPrivileged,
