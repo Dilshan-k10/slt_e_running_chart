@@ -16,7 +16,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
             SELECT v.VEHICLENO,
                    v.VEHICLETYPE,
                    (v.VEHICLENO || ' - ' || v.VEHICLETYPE) AS VEHICLEDESC
-            FROM MONICA.VDB_ALLCURALLO v
+            FROM VDB_ALLCURALLO v
             WHERE v.STATUS <> 'DISPOSED'
               AND (:groupId = '0'
                    OR v.RC_APPR1_SVCNO = :userId
@@ -26,8 +26,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
             ORDER BY v.VEHICLENO
             """;
 
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         await using var command = CreateCommand(sql, connection);
         AddAccessParameters(command, userId, groupId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -59,10 +58,10 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
                    ov.FUEL_CONSUMPTION_RATE,
                    tb.UPDATEDBY,
                    tb.UPDATEDON
-            FROM MONICA.VDB_ALLCURALLO v
-            LEFT JOIN MONICA.RUN_TANKBALANCE tb
+            FROM VDB_ALLCURALLO v
+            LEFT JOIN RUN_TANKBALANCE tb
               ON tb.VEHICLENO = v.VEHICLENO
-            LEFT JOIN MONICA.VDB_OWNEDVEHICLES ov
+            LEFT JOIN VDB_OWNEDVEHICLES ov
               ON ov.VEHICLENO = v.VEHICLENO
             WHERE v.VEHICLENO = :vehicleNo
               AND v.STATUS <> 'DISPOSED'
@@ -73,8 +72,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
                    OR v.EXOFFSVCNO = :userId)
             """;
 
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         await using var command = CreateCommand(sql, connection);
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = vehicleNo;
         AddAccessParameters(command, userId, groupId);
@@ -102,13 +100,12 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
         UpdateTankBalanceRequestDto request,
         CancellationToken cancellationToken)
     {
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         using var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
 
         const string eligibilitySql = """
             SELECT COUNT(*)
-            FROM MONICA.VDB_ALLCURALLO v
+            FROM VDB_ALLCURALLO v
             WHERE v.VEHICLENO = :vehicleNo
               AND v.STATUS <> 'DISPOSED'
               AND (:groupId = '0'
@@ -134,7 +131,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
 
         const string existingBalanceSql = """
             SELECT COUNT(*)
-            FROM MONICA.RUN_TANKBALANCE
+            FROM RUN_TANKBALANCE
             WHERE VEHICLENO = :vehicleNo
             """;
         bool existingBalance;
@@ -152,7 +149,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
         {
             const string approvedSummarySql = """
                 SELECT COUNT(*)
-                FROM MONICA.RUN_MONTHLY_SUMMARY
+                FROM RUN_MONTHLY_SUMMARY
                 WHERE VEHICLENO = :vehicleNo
                 """;
             await using var summaryCommand = CreateCommand(
@@ -168,7 +165,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
 
         const string ownedVehicleSql = """
             SELECT COUNT(*)
-            FROM MONICA.VDB_OWNEDVEHICLES
+            FROM VDB_OWNEDVEHICLES
             WHERE VEHICLENO = :vehicleNo
             """;
         await using (var ownedVehicleCommand = CreateCommand(
@@ -187,7 +184,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
         var asAtDate = request.AsAtDate!.Value.DateTime.Date;
         var updatedOn = DateTime.Now;
         const string tankBalanceSql = """
-            MERGE INTO MONICA.RUN_TANKBALANCE target
+            MERGE INTO RUN_TANKBALANCE target
             USING (SELECT :vehicleNo AS VEHICLENO FROM DUAL) source
                ON (target.VEHICLENO = source.VEHICLENO)
             WHEN MATCHED THEN
@@ -214,7 +211,7 @@ public sealed class TankBalanceRepository(OracleConnectionFactory factory)
         }
 
         const string updateRateSql = """
-            UPDATE MONICA.VDB_OWNEDVEHICLES
+            UPDATE VDB_OWNEDVEHICLES
             SET FUEL_CONSUMPTION_RATE = :rate
             WHERE VEHICLENO = :vehicleNo
             """;
