@@ -6,6 +6,7 @@ import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
 import {
   APPROVING_OFFICERS_PATH,
   DAILY_TRIPS_PATH,
+  FUEL_PUMPS_PATH,
   MANUAL_TRIPS_PATH,
   MONTHLY_TRIPS_PATH,
   REMOVE_MONTHLY_SUMMARY_PATH,
@@ -24,6 +25,7 @@ import TripInformationPage from './pages/dashboard/approve-running-chart/daily-t
 import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-trips/ManualTripInfoPage'
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
 import ViewRunningChartPage from './pages/dashboard/view-running-chart/ViewRunningChartPage'
+import FuelPumpsPage from './pages/dashboard/fuel-reconcile/fuel-pumps/FuelPumpsPage'
 import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
 
 const dashboardPages = flattenNavLinks(sidebarMenu)
@@ -35,6 +37,7 @@ const pageElements: Record<string, ReactNode> = {
   [VIEW_RUNNING_CHART_PATH]: <ViewRunningChartPage />,
   [APPROVING_OFFICERS_PATH]: <ApprovingOfficersPage />,
   [REMOVE_MONTHLY_SUMMARY_PATH]: <RemoveMonthlySummaryPage />,
+  [FUEL_PUMPS_PATH]: <FuelPumpsPage />,
 }
 
 const dailyTripsRequires = dashboardPages.find((page) => page.path === DAILY_TRIPS_PATH)?.requires ?? []

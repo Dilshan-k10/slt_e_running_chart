@@ -46,6 +46,18 @@ export const padMonth = (month: number): string => pad(month)
 
 export const formatSlashDate = (value: string | null): string => (value ? value.slice(0, 10).replace(/-/g, '/') : '—')
 
+const groupedFormats = new Map<number, Intl.NumberFormat>()
+
+export const formatGrouped = (value: number | null, decimals = 2): string => {
+  if (value === null) return '—'
+  let format = groupedFormats.get(decimals)
+  if (!format) {
+    format = new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    groupedFormats.set(decimals, format)
+  }
+  return format.format(value)
+}
+
 export const formatAmount = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(2))
 
 export const toIsoDate = (year: number, monthIndex: number, day: number): string =>
