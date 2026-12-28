@@ -23,8 +23,8 @@ public sealed class AuthUserRepository(IConfiguration configuration)
                    u.PASSWORD_HASH,
                    r.ROLE_NAME,
                    u.IS_ACTIVE
-            FROM USERS u
-            INNER JOIN USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
+            FROM ERUN_USERS u
+            INNER JOIN ERUN_USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
             WHERE UPPER(u.USERNAME) = UPPER(:username)
             """;
 

@@ -21,14 +21,22 @@ if (builder.Environment.IsDevelopment())
 
 const string frontendCorsPolicy = "Frontend";
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();
 builder.Services.AddScoped<AuthUserRepository>();
 builder.Services.AddScoped<ManualTripInfoRepository>();
 builder.Services.AddScoped<OracleConnectionFactory>();
 builder.Services.AddScoped<MonthlySummaryRepository>();
+builder.Services.AddScoped<MonthlySummaryRemovalRepository>();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+builder.Services.AddScoped<LoginUserRepository>();
 builder.Services.AddScoped<MonthlySummaryService>();
+builder.Services.AddScoped<VehicleRepository>();
+builder.Services.AddScoped<DailyTripRepository>();
+builder.Services.AddScoped<UserContextService>();
+builder.Services.AddScoped<VehicleService>();
+builder.Services.AddScoped<DailyTripService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 builder.Services.AddCookieSessionAuthentication();
