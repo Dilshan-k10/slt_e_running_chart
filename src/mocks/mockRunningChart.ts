@@ -11,7 +11,13 @@ interface SeedTrip {
   trip: Omit<RunningChartRecord, 'driverName'>
 }
 
-const VEHICLES: ViewableVehicle[] = [{ vehicleNo: 'TST-1001' }, { vehicleNo: 'TST-1002' }, { vehicleNo: 'TST-2001' }]
+const VEHICLES: ViewableVehicle[] = [
+  { vehicleNo: 'TST-1001' },
+  { vehicleNo: 'TST-1002' },
+  { vehicleNo: 'TST-2001' },
+  { vehicleNo: 'TST-3001' },
+  { vehicleNo: 'TST-3002' },
+]
 
 const SEED: SeedTrip[] = [
   {

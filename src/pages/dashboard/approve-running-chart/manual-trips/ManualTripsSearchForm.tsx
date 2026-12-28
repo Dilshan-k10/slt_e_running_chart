@@ -5,7 +5,7 @@ import SearchableSelect from '../../../../components/ui/SearchableSelect'
 import type { ApprovableVehicle } from '../../../../types/dailyTrip'
 
 export interface ManualTripsSearchFormProps {
-  vehicles: readonly ApprovableVehicle[] | null
+  vehicles: readonly Pick<ApprovableVehicle, 'vehicleNo'>[] | null
   vehiclesLoading: boolean
   vehicleNo: string
   onVehicleChange: (vehicleNo: string) => void

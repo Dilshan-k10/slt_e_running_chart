@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import CloseIcon from './icons/CloseIcon'
 
-export type AlertTone = 'success' | 'error' | 'info'
+export type AlertTone = 'success' | 'error' | 'info' | 'notice'
 
 export interface AlertProps {
   tone: AlertTone
@@ -13,6 +13,7 @@ const toneClasses: Record<AlertTone, string> = {
   success: 'bg-success-soft text-success-text ring-success-border',
   error: 'bg-danger-faint text-danger-text ring-danger-border',
   info: 'bg-warning-soft text-warning-text ring-warning-border',
+  notice: 'bg-info-soft text-heading ring-info-border',
 }
 
 export default function Alert({ tone, children, onDismiss }: AlertProps) {

@@ -28,7 +28,7 @@ export const sidebarMenu: NavItem[] = [
     type: 'group',
     label: 'Fuel Reconcile',
     children: [
-      link('Balance in Tank', 'fuel-reconcile/balance-in-tank', 'fuelReconcile'),
+      link('Balance in Tank', DASHBOARD_SEGMENTS.balanceInTank, 'fuelReconcile'),
       link('Fuel Pumps', 'fuel-reconcile/fuel-pumps', 'fuelReconcile'),
     ],
   },

@@ -5,6 +5,7 @@ import RequirePermission from './components/auth/RequirePermission'
 import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
 import {
   APPROVING_OFFICERS_PATH,
+  BALANCE_IN_TANK_PATH,
   DAILY_TRIPS_PATH,
   MANUAL_TRIPS_PATH,
   MONTHLY_SUMMARY_NOT_APPROVED_PATH,
@@ -24,6 +25,7 @@ import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily
 import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
 import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-trips/ManualTripInfoPage'
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
+import BalanceInTankPage from './pages/dashboard/fuel-reconcile/balance-in-tank/BalanceInTankPage'
 import ViewRunningChartPage from './pages/dashboard/view-running-chart/ViewRunningChartPage'
 import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
 import MonthlySummaryNotApprovedPage from './pages/dashboard/reports/monthly-summary-not-approved/MonthlySummaryNotApprovedPage'
@@ -35,6 +37,7 @@ const pageElements: Record<string, ReactNode> = {
   [MONTHLY_TRIPS_PATH]: <ApproveMonthlyTripsPage />,
   [MANUAL_TRIPS_PATH]: <ManualTripInfoPage />,
   [VIEW_RUNNING_CHART_PATH]: <ViewRunningChartPage />,
+  [BALANCE_IN_TANK_PATH]: <BalanceInTankPage />,
   [APPROVING_OFFICERS_PATH]: <ApprovingOfficersPage />,
   [REMOVE_MONTHLY_SUMMARY_PATH]: <RemoveMonthlySummaryPage />,
   [MONTHLY_SUMMARY_NOT_APPROVED_PATH]: <MonthlySummaryNotApprovedPage />,
