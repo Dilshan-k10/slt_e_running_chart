@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import CheckIcon from './icons/CheckIcon'
 import CloseIcon from './icons/CloseIcon'
@@ -7,6 +7,8 @@ import { ToastContext, type ToastApi, type ToastTone } from './useToast'
 const AUTO_CLOSE_MS = 4000
 const EXIT_MS = 200
 const MAX_TOASTS = 3
+
+const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 
 interface ToastEntry {
   id: number
@@ -114,6 +116,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([])
   const nextId = useRef(0)
   const exitTimers = useRef(new Map<number, number>())
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const shownId = useRef(0)
+  const newestId = toasts[0]?.id
 
   const dismiss = useCallback((id: number) => {
     if (exitTimers.current.has(id)) return
@@ -144,6 +149,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport || !SUPPORTS_POPOVER) return
+    const open = viewport.matches(':popover-open')
+    if (newestId === undefined) {
+      if (open) viewport.hidePopover()
+      return
+    }
+    const added = newestId > shownId.current
+    shownId.current = Math.max(shownId.current, newestId)
+    if (open && (!added || !document.querySelector('dialog:modal'))) return
+    if (open) viewport.hidePopover()
+    viewport.showPopover()
+  }, [newestId])
+
   const show = useCallback((tone: ToastTone, message: string) => {
     const id = ++nextId.current
     setToasts((current) => [{ id, tone, message, closing: false }, ...current].slice(0, MAX_TOASTS))
@@ -164,7 +184,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={api}>
       {children}
       {createPortal(
-        <div className="pointer-events-none fixed inset-x-4 top-16 z-50 flex flex-col gap-2 lg:inset-x-auto lg:top-[calc(var(--spacing-topbar)+8px)] lg:right-[35px] lg:w-96">
+        <div
+          ref={viewportRef}
+          popover={SUPPORTS_POPOVER ? 'manual' : undefined}
+          className="pointer-events-none fixed inset-x-4 top-16 bottom-auto z-50 m-0 flex h-auto w-auto flex-col gap-2 overflow-visible border-0 bg-transparent p-0 text-inherit lg:inset-x-auto lg:top-[calc(var(--spacing-topbar)+8px)] lg:right-[35px] lg:w-96"
+        >
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
           ))}
