@@ -18,7 +18,7 @@ import {
 import type { ApprovedMonthlySummary } from '../../../../types/monthlyTrip'
 import { MONTH_NAMES } from '../../../../utils/date'
 import { hasAnyPermission } from '../../../../utils/permissions'
-import ManualTripsSearchForm from '../manual-trips/ManualTripsSearchForm'
+import VehicleSearchForm from '../../../../components/search/VehicleSearchForm'
 import ApprovedSummariesTable from './ApprovedSummariesTable'
 
 interface Flash {
@@ -217,7 +217,7 @@ export default function RemoveMonthlySummaryPage() {
             </div>
           </Alert>
         )}
-        <ManualTripsSearchForm
+        <VehicleSearchForm
           vehicles={vehicles.data}
           vehiclesLoading={vehicles.isLoading}
           vehicleNo={draftVehicle}

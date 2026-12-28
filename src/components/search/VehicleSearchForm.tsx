@@ -1,24 +1,25 @@
 import { useId, type FormEvent } from 'react'
-import Button from '../../../../components/ui/Button'
-import FormField from '../../../../components/ui/FormField'
-import SearchableSelect from '../../../../components/ui/SearchableSelect'
-import type { ApprovableVehicle } from '../../../../types/dailyTrip'
+import Button from '../ui/Button'
+import FormField from '../ui/FormField'
+import SearchableSelect from '../ui/SearchableSelect'
 
-export interface ManualTripsSearchFormProps {
-  vehicles: readonly ApprovableVehicle[] | null
+export interface VehicleSearchFormProps {
+  vehicles: readonly { vehicleNo: string }[] | null
   vehiclesLoading: boolean
   vehicleNo: string
   onVehicleChange: (vehicleNo: string) => void
   onSearch: () => void
+  className?: string
 }
 
-export default function ManualTripsSearchForm({
+export default function VehicleSearchForm({
   vehicles,
   vehiclesLoading,
   vehicleNo,
   onVehicleChange,
   onSearch,
-}: ManualTripsSearchFormProps) {
+  className = '',
+}: VehicleSearchFormProps) {
   const vehicleId = useId()
   const noVehicles = vehicles !== null && vehicles.length === 0
   const canSearch = vehicleNo !== ''
@@ -31,7 +32,7 @@ export default function ManualTripsSearchForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,334px)_minmax(0,1fr)] md:gap-x-[61px]"
+      className={`grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,334px)_minmax(0,1fr)] md:gap-x-[61px] ${className}`}
     >
       <FormField label="Vehicle No" htmlFor={vehicleId} hint={noVehicles ? 'No vehicles are available.' : undefined}>
         <SearchableSelect
