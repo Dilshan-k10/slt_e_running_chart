@@ -32,6 +32,13 @@ builder.Services.AddScoped<MonthlySummaryRemovalRepository>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddScoped<LoginUserRepository>();
 builder.Services.AddScoped<MonthlySummaryService>();
+builder.Services.AddScoped<UserContextService>();
+builder.Services.AddScoped<VehicleRepository>();
+builder.Services.AddScoped<DailyTripRepository>();
+builder.Services.AddScoped<ReportRepository>();
+builder.Services.AddScoped<VehicleService>();
+builder.Services.AddScoped<DailyTripService>();
+builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<VehicleRepository>();
 builder.Services.AddScoped<DailyTripRepository>();
 builder.Services.AddScoped<UserContextService>();
@@ -41,6 +48,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 builder.Services.AddCookieSessionAuthentication();
 builder.Services.AddRoleAuthorization();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
