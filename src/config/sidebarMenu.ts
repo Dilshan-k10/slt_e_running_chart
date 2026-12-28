@@ -36,7 +36,7 @@ export const sidebarMenu: NavItem[] = [
     type: 'group',
     label: 'Reports',
     children: [
-      link('Monthly Summary Not Approved', 'reports/monthly-summary-not-approved', 'viewReports'),
+      link('Monthly Summary Not Approved', DASHBOARD_SEGMENTS.monthlySummaryNotApproved, 'viewReports'),
       link('Status Report', 'reports/status-report', 'statusReport'),
     ],
   },
