@@ -10,7 +10,7 @@ namespace ERunningChart.Api.Controllers;
 
 [ApiController]
 [Authorize(Roles = RoleNames.SuperAdmin + "," + RoleNames.Admin)]
-[Route("api/v1/manual-trip-info")]
+[Route("api/manual-trip-info")]
 [Produces("application/json")]
 public sealed class ManualTripInfoController(ManualTripInfoRepository repository) : ControllerBase
 {
