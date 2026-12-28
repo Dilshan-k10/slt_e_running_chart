@@ -28,6 +28,7 @@ builder.Services.AddScoped<AuthUserRepository>();
 builder.Services.AddScoped<ManualTripInfoRepository>();
 builder.Services.AddScoped<OracleConnectionFactory>();
 builder.Services.AddScoped<MonthlySummaryRepository>();
+builder.Services.AddScoped<FuelPumpRepository>();
 builder.Services.AddScoped<MonthlySummaryRemovalRepository>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddScoped<LoginUserRepository>();
