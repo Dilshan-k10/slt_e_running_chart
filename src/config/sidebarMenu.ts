@@ -42,11 +42,6 @@ export const sidebarMenu: NavItem[] = [
   },
   {
     type: 'group',
-    label: 'Administration',
-    children: [link('Users', 'administration/users', 'manageUsers')],
-  },
-  {
-    type: 'group',
     label: 'Help & Workflows',
     children: [
       link('Process Summary', 'help/process-summary', 'viewHelp'),
