@@ -15,6 +15,7 @@ export interface MenuButtonProps {
   variant?: ButtonVariant
   size?: ButtonSize
   disabled?: boolean
+  busy?: boolean
   className?: string
 }
 
@@ -24,6 +25,7 @@ export default function MenuButton({
   variant = 'secondary',
   size = 'compact',
   disabled = false,
+  busy = false,
   className = '',
 }: MenuButtonProps) {
   const baseId = useId()
@@ -60,6 +62,10 @@ export default function MenuButton({
   }
 
   const handleButtonKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (busy) {
+      if (event.key === 'Enter' || event.key === ' ') event.preventDefault()
+      return
+    }
     if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openAt(0)
@@ -101,11 +107,17 @@ export default function MenuButton({
         variant={variant}
         size={size}
         disabled={disabled}
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? `${baseId}-menu` : undefined}
         id={`${baseId}-button`}
-        onClick={() => (open ? close(false) : openAt(0))}
+        onClick={() => {
+          if (busy) return
+          if (open) close(false)
+          else openAt(0)
+        }}
         onKeyDown={handleButtonKeyDown}
         rightIcon={<ChevronDownIcon className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />}
         className={className}

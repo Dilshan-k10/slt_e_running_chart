@@ -25,6 +25,9 @@ const orEmpty = (value: string | null | undefined): string => value?.trim() || E
 export const fuelSlipRefNo = (recId: number): string =>
   `${FUEL_PUMP_CONFIG.slipRefPrefix}${String(recId).padStart(FUEL_PUMP_CONFIG.slipRefDigits, '0')}`
 
+export const fuelSlipFileName = (data: FuelSlipData, extension: string): string =>
+  `fuel-slip-${data.refNo}.${extension}`
+
 function litersWithFuelType(pump: FuelPump): string {
   const parts = [
     pump.pumpedLiters === null ? null : formatGrouped(pump.pumpedLiters),

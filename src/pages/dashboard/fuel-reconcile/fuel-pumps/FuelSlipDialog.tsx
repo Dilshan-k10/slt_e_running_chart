@@ -6,12 +6,7 @@ import PrintPortal from '../../../../components/ui/PrintPortal'
 import { useToast } from '../../../../components/ui/useToast'
 import type { FuelPump } from '../../../../types/fuelPump'
 import { buildFuelSlipData } from '../../../../utils/fuelSlip/fuelSlipData'
-import {
-  FUEL_SLIP_FORMATS,
-  FuelSlipExportUnavailableError,
-  printFuelSlip,
-  type FuelSlipFormatOption,
-} from '../../../../utils/fuelSlip/fuelSlipExports'
+import { FUEL_SLIP_FORMATS, printFuelSlip, type FuelSlipFormatOption } from '../../../../utils/fuelSlip/fuelSlipExports'
 import { errorMessage } from '../../../../utils/messages'
 import FuelSlip from './FuelSlip'
 
@@ -22,15 +17,19 @@ export interface FuelSlipDialogProps {
 
 export default function FuelSlipDialog({ pump, onClose }: FuelSlipDialogProps) {
   const [data] = useState(() => buildFuelSlipData(pump))
+  const [busyFormat, setBusyFormat] = useState<FuelSlipFormatOption | null>(null)
   const toast = useToast()
 
   const download = async (format: FuelSlipFormatOption) => {
+    if (busyFormat) return
+    setBusyFormat(format)
     try {
       await format.download(data)
       toast.success(`${format.label} downloaded.`)
     } catch (reason) {
-      if (reason instanceof FuelSlipExportUnavailableError) toast.info(reason.message)
-      else toast.error(`The ${format.label} download failed: ${errorMessage(reason)}`)
+      toast.error(`The ${format.label} download failed: ${errorMessage(reason)}`)
+    } finally {
+      setBusyFormat(null)
     }
   }
 
@@ -42,7 +41,8 @@ export default function FuelSlipDialog({ pump, onClose }: FuelSlipDialogProps) {
             Print
           </Button>
           <MenuButton
-            label="Download"
+            label={busyFormat ? `Preparing ${busyFormat.label}…` : 'Download'}
+            busy={busyFormat !== null}
             items={FUEL_SLIP_FORMATS.map((format) => ({
               key: format.key,
               label: format.label,
