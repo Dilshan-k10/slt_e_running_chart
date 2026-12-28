@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ERunningChart.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/role-test")]
+[Route("api/role-test")]
 [Produces("application/json")]
 public sealed class RoleTestController : ControllerBase
 {

@@ -29,6 +29,8 @@ builder.Services.AddScoped<ManualTripInfoRepository>();
 builder.Services.AddScoped<OracleConnectionFactory>();
 builder.Services.AddScoped<MonthlySummaryRepository>();
 builder.Services.AddScoped<MonthlySummaryService>();
+builder.Services.AddScoped<TankBalanceRepository>();
+builder.Services.AddScoped<ITankBalanceService, TankBalanceService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
 builder.Services.AddCookieSessionAuthentication();
