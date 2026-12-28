@@ -12,7 +12,7 @@ namespace slt_e_running_chart.Controllers;
 [Produces("application/json")]
 public sealed class TankBalanceController(
     ITankBalanceService tankBalanceService,
-    MonthlySummaryService monthlySummaryService) : ControllerBase
+    UserContextService userContextService) : ControllerBase
 {
     [HttpGet("tank-balances/vehicles", Name = "GetTankBalanceVehicles")]
     [EndpointSummary("List vehicles available for tank-balance maintenance")]
@@ -24,14 +24,10 @@ public sealed class TankBalanceController(
         CancellationToken cancellationToken)
     {
         var access = await GetAccessAsync(cancellationToken);
-        if (access.Result is not null)
-        {
-            return access.Result;
-        }
 
         return Ok(await tankBalanceService.GetEligibleVehiclesAsync(
-            access.UserId!,
-            access.GroupId!,
+            access.UserId,
+            access.GroupId,
             cancellationToken));
     }
 
@@ -47,15 +43,11 @@ public sealed class TankBalanceController(
         CancellationToken cancellationToken)
     {
         var access = await GetAccessAsync(cancellationToken);
-        if (access.Result is not null)
-        {
-            return access.Result;
-        }
 
         var tankBalance = await tankBalanceService.GetTankBalanceAsync(
             vehicleNo.Trim(),
-            access.UserId!,
-            access.GroupId!,
+            access.UserId,
+            access.GroupId,
             cancellationToken);
         if (tankBalance is null)
         {
@@ -85,10 +77,6 @@ public sealed class TankBalanceController(
         CancellationToken cancellationToken)
     {
         var access = await GetAccessAsync(cancellationToken);
-        if (access.Result is not null)
-        {
-            return access.Result;
-        }
 
         var updatedBy = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(updatedBy))
@@ -103,9 +91,9 @@ public sealed class TankBalanceController(
         var normalizedVehicleNo = vehicleNo.Trim();
         var saveStatus = await tankBalanceService.SaveTankBalanceAsync(
             normalizedVehicleNo,
-            access.UserId!,
+            access.UserId,
             updatedBy,
-            access.GroupId!,
+            access.GroupId,
             request,
             cancellationToken);
 
@@ -141,40 +129,20 @@ public sealed class TankBalanceController(
 
         var response = await tankBalanceService.GetTankBalanceAsync(
             normalizedVehicleNo,
-            access.UserId!,
-            access.GroupId!,
+            access.UserId,
+            access.GroupId,
             cancellationToken);
         return response is null ? NotFound() : Ok(response);
     }
 
     private async Task<UserVehicleAccess> GetAccessAsync(CancellationToken cancellationToken)
     {
-        var userId = monthlySummaryService.GetUserId(HttpContext);
-        if (userId is null)
-        {
-            return new UserVehicleAccess(null, null, Unauthorized(new ProblemDetails
-            {
-                Status = StatusCodes.Status401Unauthorized,
-                Title = "Authentication required."
-            }));
-        }
-
-        var groupId = User.IsInRole(RoleNames.SuperAdmin)
-            ? "0"
-            : await monthlySummaryService.GetGroupAsync(userId, cancellationToken);
-        if (groupId is null)
-        {
-            return new UserVehicleAccess(null, null, StatusCode(
-                StatusCodes.Status403Forbidden,
-                new ProblemDetails
-                {
-                    Status = StatusCodes.Status403Forbidden,
-                    Title = "Vehicle access is not configured for this user."
-                }));
-        }
-
-        return new UserVehicleAccess(userId, groupId, null);
+        var (userId, _) = await userContextService.ResolveUserAsync(
+            HttpContext,
+            cancellationToken);
+        var groupId = User.IsInRole(RoleNames.SuperAdmin) ? "0" : "1";
+        return new UserVehicleAccess(userId, groupId);
     }
 
-    private sealed record UserVehicleAccess(string? UserId, string? GroupId, ActionResult? Result);
+    private sealed record UserVehicleAccess(string UserId, string GroupId);
 }

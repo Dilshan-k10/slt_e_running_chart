@@ -1,22 +1,26 @@
-# e-Running Chart
+# e-Running Chart API
 
 ## Requirements
 
 - .NET 10 SDK
-- An Oracle database with the `MONICA` schema
+- An Oracle database with the application schema
 
 ## Local setup
 
-From the repository root, configure the Oracle connection string as a local user secret:
+From the project root, create local settings if they do not already exist:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:Oracle" "<your Oracle connection string>" --project .\slt_e_running_chart.csproj
+Copy-Item appsettings.Local.example.json appsettings.Local.json
 ```
 
-Alternatively, create the ignored Development-only settings file:
+Set the Oracle connection string in `appsettings.Local.json` using an account that owns the application tables or has the required synonyms and permissions. This file is ignored by Git and loaded only in Development.
+
+For vehicle-specific access, the login username is currently treated as the employee service number.
+
+Run the project from the root:
 
 ```powershell
-Copy-Item .\appsettings.Local.example.json .\appsettings.Local.json
+dotnet run
 ```
 
 Set `ConnectionStrings:Oracle` and `LocalTesting:UserId` in `appsettings.Local.json`. Never commit the populated local file or credentials. Set allowed frontend origins in `appsettings.Development.json` under `Cors:AllowedOrigins` when using a separate frontend.
@@ -31,14 +35,14 @@ The API listens at `http://localhost:5129`.
 
 ## Authentication
 
-The login endpoint validates the username and password against the Oracle `USERS` and `USER_ROLES` tables, then issues an HTTP-only cookie session:
+The login endpoint validates the username and password against the Oracle `ERUN_USERS` and `ERUN_USER_ROLES` tables, then issues an HTTP-only cookie session:
 
 | Method | URL | Purpose |
 | --- | --- | --- |
 | POST | `/api/auth/login` | Sign in with a JSON `username` and `password` |
 | POST | `/api/auth/logout` | Sign out and clear the session cookie |
 
-The password stored in `USERS.PASSWORD_HASH` must use the ASP.NET Core Identity password-hasher format. Protected role-check endpoints are available under `/api/role-test/`.
+The password stored in `ERUN_USERS.PASSWORD_HASH` must use the ASP.NET Core Identity password-hasher format. Protected role-check endpoints are available under `/api/role-test/`.
 
 ## Other endpoints
 
@@ -86,3 +90,5 @@ Tank-balance endpoints require a user whose group and vehicle assignments allow 
 | PUT | `/api/vehicles/{vehicleNo}/tank-balance` | Create or update the tank balance and fuel-consumption rate |
 
 The PUT body requires `asAtDate`, `balanceLiters` (0.01-999.99), and `fuelConsumptionRate` (1-100). An existing balance cannot be changed once a monthly summary exists for the vehicle. A vehicle without an owned-vehicle record cannot save a fuel-consumption rate.
+
+The default HTTP address is `http://localhost:5129`.
