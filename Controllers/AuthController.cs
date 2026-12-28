@@ -37,7 +37,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
                 User: null));
         }
 
-        if (!TryMapRole(user.RoleName, out var role))
+        var role = RoleNames.FromDatabase(user.RoleName);
+        if (role is null)
         {
             return StatusCode(StatusCodes.Status403Forbidden, new LoginResponseDto(
                 Success: false,
@@ -73,18 +74,4 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 
-    private static bool TryMapRole(string databaseRole, out string role)
-    {
-        role = databaseRole.Trim().ToUpperInvariant() switch
-        {
-            "SUPER ADMIN" => RoleNames.SuperAdmin,
-            "ADMIN" => RoleNames.Admin,
-            "USER LEVEL 1" => RoleNames.UserLevel1,
-            "USER LEVEL 2" => RoleNames.UserLevel2,
-            "VIEWER" => RoleNames.Viewer,
-            _ => string.Empty
-        };
-
-        return role.Length > 0;
-    }
 }
