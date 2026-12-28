@@ -63,6 +63,17 @@ export const validateTankBalance = (values: TankBalanceFormValues): TankBalanceF
 
 export const hasErrors = (errors: TankBalanceFormErrors): boolean => Object.values(errors).some(Boolean)
 
+const numberOf = (text: string) => (text.trim() === '' ? null : Number(text.trim()))
+
+export const hasTankBalanceChanges = (
+  values: TankBalanceFormValues,
+  balance: TankBalance,
+  fuelConsumptionKmpl: number | null,
+): boolean =>
+  values.asAtDate !== balance.asAtDate ||
+  numberOf(values.balanceLiters) !== balance.balanceLiters ||
+  numberOf(values.fuelConsumptionKmpl) !== fuelConsumptionKmpl
+
 export const toTankBalanceEntry = (vehicleNo: string, values: TankBalanceFormValues): TankBalanceEntry => ({
   vehicleNo,
   asAtDate: values.asAtDate ?? '',

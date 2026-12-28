@@ -5,6 +5,7 @@ import DatePicker from '../../../../components/ui/DatePicker'
 import DetailsList from '../../../../components/ui/DetailsList'
 import FormField from '../../../../components/ui/FormField'
 import TextInput from '../../../../components/ui/TextInput'
+import Tooltip from '../../../../components/ui/Tooltip'
 import { useToast } from '../../../../components/ui/useToast'
 import { TANK_BALANCE_CONFIG } from '../../../../config/tankBalanceConfig'
 import { insertTankBalance, updateTankBalance } from '../../../../services/tankBalanceService'
@@ -13,6 +14,7 @@ import { formatDmyDateTime, todayIsoDate } from '../../../../utils/date'
 import TankBalanceLayout from './TankBalanceLayout'
 import {
   hasErrors,
+  hasTankBalanceChanges,
   initialTankBalanceValues,
   toTankBalanceEntry,
   validateTankBalance,
@@ -51,6 +53,7 @@ export default function TankBalanceForm({
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
 
+  const unchanged = balance !== null && !hasTankBalanceChanges(values, balance, fuelConsumptionKmpl)
   const errors = submitted ? validateTankBalance(values) : {}
 
   const update = (changes: Partial<TankBalanceFormValues>) => setValues((current) => ({ ...current, ...changes }))
@@ -63,8 +66,9 @@ export default function TankBalanceForm({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
+    if (saving || unchanged) return
     setSubmitted(true)
-    if (saving || hasErrors(validateTankBalance(values))) return
+    if (hasErrors(validateTankBalance(values))) return
     const entry = toTankBalanceEntry(vehicleNo, values)
     setSaving(true)
     try {
@@ -80,15 +84,18 @@ export default function TankBalanceForm({
   }
 
   const submitLabel = balance ? (saving ? 'Updating…' : 'Update') : saving ? 'Inserting…' : 'Insert'
+  const submitButton = (
+    <Button type="submit" variant="navy" size="compact" disabled={saving} aria-disabled={unchanged || undefined}>
+      {submitLabel}
+    </Button>
+  )
 
   return (
     <form noValidate aria-label="Tank balance" aria-busy={saving} onSubmit={(event) => void handleSubmit(event)}>
       <TankBalanceLayout
         actions={
           <>
-            <Button type="submit" variant="navy" size="compact" disabled={saving}>
-              {submitLabel}
-            </Button>
+            {unchanged ? <Tooltip content="Change a value to update.">{submitButton}</Tooltip> : submitButton}
             <Button variant="secondary" size="compact" disabled={saving} onClick={handleCancel}>
               Cancel
             </Button>
