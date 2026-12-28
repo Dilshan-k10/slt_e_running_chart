@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ERunningChart.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/health")]
+[Route("api/health")]
 [Produces("application/json")]
 public sealed class HealthController(HealthService healthService) : ControllerBase
 {

@@ -1,22 +1,16 @@
 using System.Data;
 using ERunningChart.Api.Models;
 using Oracle.ManagedDataAccess.Client;
+using slt_e_running_chart.Data;
 
 namespace ERunningChart.Api.Repositories;
 
-public sealed class AuthUserRepository(IConfiguration configuration)
+public sealed class AuthUserRepository(OracleConnectionFactory factory)
 {
     public async Task<LoginUser?> GetByUsernameAsync(
         string username,
         CancellationToken cancellationToken = default)
     {
-        var connectionString = configuration.GetConnectionString("Oracle");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "Connection string 'Oracle' is not configured. Set ConnectionStrings:Oracle.");
-        }
-
         const string sql = """
             SELECT u.USER_ID,
                    u.USERNAME,
@@ -28,8 +22,7 @@ public sealed class AuthUserRepository(IConfiguration configuration)
             WHERE UPPER(u.USERNAME) = UPPER(:username)
             """;
 
-        await using var connection = new OracleConnection(connectionString);
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
 
         await using var command = new OracleCommand(sql, connection)
         {

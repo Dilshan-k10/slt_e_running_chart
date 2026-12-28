@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ERunningChart.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/auth")]
+[Route("api/auth")]
 [Produces("application/json")]
 public sealed class AuthController(IAuthService authService) : ControllerBase
 {

@@ -1,5 +1,18 @@
 namespace slt_e_running_chart.DTOs;
 
+public class FuelPumpVehicleRequest
+{
+    public string? VehicleNo { get; init; }
+}
+
+public class FuelPumpSearchRequest : FuelPumpVehicleRequest
+{
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = 10;
+    public string? SortBy { get; init; } = "pumpedOn";
+    public string? SortDir { get; init; } = "desc";
+}
+
 public record FuelPumpVehicleDto(string VehicleNo, string? VehicleType);
 
 public record FuelPumpDto(

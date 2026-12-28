@@ -8,7 +8,7 @@ Accept: application/json
 @vehicleNo = VEHICLE_NUMBER
 
 ### Load manual trip entry form data
-POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/new-entry-form
+POST {{slt_e_running_chart_HostAddress}}/api/manual-trip-info/new-entry-form
 Content-Type: application/json
 
 {
@@ -17,7 +17,7 @@ Content-Type: application/json
 }
 
 ### Create a manual trip entry
-POST {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries
+POST {{slt_e_running_chart_HostAddress}}/api/manual-trip-info/entries
 Content-Type: application/json
 
 {
@@ -33,5 +33,27 @@ Content-Type: application/json
 }
 
 ### Get a manual trip entry
-GET {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries/{{vehicleNo}}/2025-01-31
+GET {{slt_e_running_chart_HostAddress}}/api/manual-trip-info/entries/{{vehicleNo}}/2025-01-31
 Accept: application/json
+
+###
+
+@tankBalanceVehicleNo = VEHICLE_NUMBER
+
+### Load vehicles available for tank-balance maintenance
+GET {{slt_e_running_chart_HostAddress}}/api/tank-balances/vehicles
+Accept: application/json
+
+### Read a vehicle's tank balance and fuel-consumption rate
+GET {{slt_e_running_chart_HostAddress}}/api/vehicles/{{tankBalanceVehicleNo}}/tank-balance
+Accept: application/json
+
+### Create or update a vehicle's tank balance
+PUT {{slt_e_running_chart_HostAddress}}/api/vehicles/{{tankBalanceVehicleNo}}/tank-balance
+Content-Type: application/json
+
+{
+  "asAtDate": "2025-01-05T00:00:00+05:30",
+  "balanceLiters": 125.5,
+  "fuelConsumptionRate": 8
+}

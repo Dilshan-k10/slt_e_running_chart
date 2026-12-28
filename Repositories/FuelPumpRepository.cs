@@ -21,8 +21,7 @@ public class FuelPumpRepository(OracleConnectionFactory factory)
 
     public async Task<List<FuelPumpVehicleDto>> GetVehiclesAsync(string userId, bool isSuperAdmin, CancellationToken cancellationToken)
     {
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = "SELECT DISTINCT a.VEHICLENO, a.VEHICLETYPE " + EligibleVehicles + " ORDER BY a.VEHICLENO";
@@ -36,8 +35,7 @@ public class FuelPumpRepository(OracleConnectionFactory factory)
 
     public async Task<bool> HasVehicleAccessAsync(string vehicleNo, string userId, bool isSuperAdmin, CancellationToken cancellationToken)
     {
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = "SELECT COUNT(*) " + EligibleVehicles + " AND a.VEHICLENO = :vehicleNo";
@@ -62,8 +60,7 @@ public class FuelPumpRepository(OracleConnectionFactory factory)
         var filter = " FROM RUN_FUELPUMPINFO f WHERE f.VEHICLENO = :vehicleNo AND EXISTS (SELECT 1 " +
                      EligibleVehicles + " AND a.VEHICLENO = f.VEHICLENO)";
 
-        await using var connection = factory.Create();
-        await connection.OpenAsync(cancellationToken);
+        await using var connection = await factory.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = "SELECT COUNT(*)" + filter;

@@ -22,14 +22,17 @@ public class FuelPumpsController(FuelPumpRepository repository, MonthlySummarySe
         return Ok(await repository.GetVehiclesAsync(userId, User.IsInRole(RoleNames.SuperAdmin), cancellationToken));
     }
 
-    [HttpGet]
-    public async Task<ActionResult<FuelPumpPageDto>> Search([FromQuery] string? vehicleNo,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string sortBy = "pumpedOn",
-        [FromQuery] string sortDir = "desc", CancellationToken cancellationToken = default)
+    [HttpPost("search")]
+    public async Task<ActionResult<FuelPumpPageDto>> Search([FromBody] FuelPumpSearchRequest request,
+        CancellationToken cancellationToken)
     {
         var userId = userService.GetUserId(HttpContext);
         if (userId is null) return Unauthorized();
-        vehicleNo = vehicleNo?.Trim();
+        var vehicleNo = request.VehicleNo?.Trim();
+        var page = request.Page;
+        var pageSize = request.PageSize;
+        var sortBy = request.SortBy;
+        var sortDir = request.SortDir;
         if (string.IsNullOrEmpty(vehicleNo) || vehicleNo.Length > 20)
             return BadRequest(new { message = "A vehicle number of up to 20 characters is required." });
         if (page < 1 || pageSize < 1 || pageSize > 100)
@@ -42,12 +45,12 @@ public class FuelPumpsController(FuelPumpRepository repository, MonthlySummarySe
         return Ok(await repository.SearchAsync(vehicleNo, userId, isSuperAdmin, page, pageSize, sortBy, sortDir == "desc", cancellationToken));
     }
 
-    [HttpGet("new-entry-form")]
-    public async Task<ActionResult<FuelPumpEntryFormDto>> GetNewEntryForm([FromQuery] string? vehicleNo, CancellationToken cancellationToken)
+    [HttpPost("new-entry-form")]
+    public async Task<ActionResult<FuelPumpEntryFormDto>> GetNewEntryForm([FromBody] FuelPumpVehicleRequest request, CancellationToken cancellationToken)
     {
         var userId = userService.GetUserId(HttpContext);
         if (userId is null) return Unauthorized();
-        vehicleNo = vehicleNo?.Trim();
+        var vehicleNo = request.VehicleNo?.Trim();
         if (string.IsNullOrEmpty(vehicleNo) || vehicleNo.Length > 20)
             return BadRequest(new { message = "A vehicle number of up to 20 characters is required." });
         if (!await repository.HasVehicleAccessAsync(vehicleNo, userId, User.IsInRole(RoleNames.SuperAdmin), cancellationToken)) return NotFound();
