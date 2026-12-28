@@ -13,6 +13,7 @@ export interface DialogProps {
   dismissible?: boolean
   variant?: DialogVariant
   size?: DialogSize
+  compact?: boolean
 }
 
 const sizeClasses: Record<DialogSize, string> = {
@@ -29,6 +30,7 @@ export default function Dialog({
   dismissible = true,
   variant = 'default',
   size = 'md',
+  compact = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -67,7 +69,7 @@ export default function Dialog({
       onClick={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose()
       }}
-      className={`m-auto max-h-[92vh] ${sizeClasses[size]} border-0 bg-card p-0 font-inter text-slate-900 shadow-2xl backdrop:bg-navy/50 ${banner ? 'rounded-none' : 'rounded-2xl'}`}
+      className={`m-auto max-h-[92dvh] overflow-y-auto ${sizeClasses[size]} border-0 bg-card p-0 font-inter text-slate-900 shadow-2xl backdrop:bg-navy/50 ${banner ? 'rounded-none' : 'rounded-2xl'}`}
     >
       {banner ? (
         <>
@@ -77,13 +79,13 @@ export default function Dialog({
             </h2>
             {closeButton}
           </div>
-          <div className="flex flex-col gap-6 px-5 py-6 sm:px-14 sm:py-8">
+          <div className={`flex flex-col gap-6 px-5 sm:px-14 ${compact ? 'py-5' : 'py-6 sm:py-8'}`}>
             <div className="text-sm text-body-text">{children}</div>
             {footer && <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start sm:gap-5">{footer}</div>}
           </div>
         </>
       ) : (
-        <div className="flex flex-col gap-4 p-5 sm:p-6">
+        <div className={`flex flex-col gap-4 p-5 ${compact ? '' : 'sm:p-6'}`}>
           <div className="flex items-start justify-between gap-4">
             <h2 id={titleId} className="text-lg font-bold text-heading">
               {title}

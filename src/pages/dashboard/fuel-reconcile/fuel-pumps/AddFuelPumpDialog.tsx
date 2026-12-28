@@ -29,6 +29,8 @@ export interface AddFuelPumpDialogProps {
 
 const readOnlyClass = 'read-only:bg-table-head'
 
+const fieldGapClass = 'gap-1.5!'
+
 export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFuelPumpDialogProps) {
   const baseId = useId()
   const fieldId = (field: string) => `${baseId}-${field}`
@@ -65,7 +67,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
   const fieldError = (field: FuelPumpFormField) => ({ invalid: errors[field] !== undefined })
 
   const textField = (field: 'fuelSupplier' | 'invoiceNo', label: string, maxLength: number) => (
-    <FormField label={label} htmlFor={fieldId(field)} labelStyle="title" error={errors[field]}>
+    <FormField label={label} htmlFor={fieldId(field)} labelStyle="title" className={fieldGapClass} error={errors[field]}>
       <TextInput
         id={fieldId(field)}
         value={values[field]}
@@ -77,7 +79,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
   )
 
   const numberField = (field: 'pumpedLiters' | 'pumpedValue', label: string, step: string) => (
-    <FormField label={label} htmlFor={fieldId(field)} labelStyle="title" error={errors[field]}>
+    <FormField label={label} htmlFor={fieldId(field)} labelStyle="title" className={fieldGapClass} error={errors[field]}>
       <TextInput
         id={fieldId(field)}
         type="number"
@@ -92,19 +94,19 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
   )
 
   return (
-    <Dialog open onClose={onClose} title="Add New Fuel Pump Entry" variant="banner" size="lg" dismissible={!saving}>
-      <form noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6">
+    <Dialog open onClose={onClose} title="Add New Fuel Pump Entry" variant="banner" size="lg" compact dismissible={!saving}>
+      <form noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-5">
         {saveError && (
           <Alert tone="error" onDismiss={() => setSaveError(null)}>
             {saveError}
           </Alert>
         )}
 
-        <div className="grid grid-cols-1 gap-x-20 gap-y-6 md:grid-cols-2">
-          <FormField label="Vehicle No" htmlFor={fieldId('vehicleNo')} labelStyle="title">
+        <div className="grid grid-cols-1 gap-x-20 gap-y-4 md:grid-cols-2">
+          <FormField label="Vehicle No" htmlFor={fieldId('vehicleNo')} labelStyle="title" className={fieldGapClass}>
             <TextInput id={fieldId('vehicleNo')} value={vehicleNo} readOnly className={readOnlyClass} />
           </FormField>
-          <FormField label="Pumped On" htmlFor={fieldId('pumpedOn')} labelStyle="title" error={errors.pumpedOn}>
+          <FormField label="Pumped On" htmlFor={fieldId('pumpedOn')} labelStyle="title" className={fieldGapClass} error={errors.pumpedOn}>
             <DatePicker
               id={fieldId('pumpedOn')}
               value={values.pumpedOn}
@@ -118,7 +120,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
           {numberField('pumpedLiters', 'Liters Pumped (L)', '0.001')}
           {numberField('pumpedValue', 'Pumped Value (Rs)', '0.01')}
 
-          <FormField label="Fuel Type" htmlFor={fieldId('fuelType')} labelStyle="title" error={errors.fuelType}>
+          <FormField label="Fuel Type" htmlFor={fieldId('fuelType')} labelStyle="title" className={fieldGapClass} error={errors.fuelType}>
             <Select
               id={fieldId('fuelType')}
               value={values.fuelType}
@@ -129,7 +131,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
           </FormField>
           {textField('fuelSupplier', 'Fuel Supplier', FUEL_PUMP_CONFIG.fuelSupplierMaxLength)}
 
-          <FormField label="Info Source" htmlFor={fieldId('infoSource')} labelStyle="title" error={errors.infoSource}>
+          <FormField label="Info Source" htmlFor={fieldId('infoSource')} labelStyle="title" className={fieldGapClass} error={errors.infoSource}>
             <Select
               id={fieldId('infoSource')}
               value={values.infoSource}
@@ -140,7 +142,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
           </FormField>
           {textField('invoiceNo', 'Invoice No', FUEL_PUMP_CONFIG.invoiceNoMaxLength)}
 
-          <FormField label="Updated By" htmlFor={fieldId('updatedBy')} labelStyle="title" error={errors.updatedBy}>
+          <FormField label="Updated By" htmlFor={fieldId('updatedBy')} labelStyle="title" className={fieldGapClass} error={errors.updatedBy}>
             <TextInput
               id={fieldId('updatedBy')}
               value={values.updatedBy}
@@ -151,7 +153,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
               {...fieldError('updatedBy')}
             />
           </FormField>
-          <FormField label="Updated On" htmlFor={fieldId('updatedOn')} labelStyle="title" error={errors.updatedOn}>
+          <FormField label="Updated On" htmlFor={fieldId('updatedOn')} labelStyle="title" className={fieldGapClass} error={errors.updatedOn}>
             {autoFill ? (
               <TextInput
                 id={fieldId('updatedOn')}
@@ -171,7 +173,7 @@ export default function AddFuelPumpDialog({ vehicleNo, onClose, onSaved }: AddFu
           </FormField>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:gap-5">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-5">
           <Button type="submit" variant="navy" size="compact" disabled={saving} aria-busy={saving} className="sm:min-w-[64px]">
             {saving ? 'Saving…' : 'Insert'}
           </Button>

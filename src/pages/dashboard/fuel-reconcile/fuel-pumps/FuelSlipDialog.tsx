@@ -34,7 +34,7 @@ export default function FuelSlipDialog({ pump, onClose }: FuelSlipDialogProps) {
   }
 
   return (
-    <Dialog open onClose={onClose} title="Fuel Filling Slip" variant="banner" size="lg">
+    <Dialog open onClose={onClose} title="Fuel Filling Slip" variant="banner" size="lg" compact>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="navy" size="compact" onClick={printFuelSlip}>
