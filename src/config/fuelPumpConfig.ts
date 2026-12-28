@@ -23,6 +23,8 @@ interface FuelPumpConfig {
   invoiceNoMaxLength: number
   fuelSupplierMaxLength: number
   updatedByMaxLength: number
+  slipRefPrefix: string
+  slipRefDigits: number
 }
 
 // These rules are waiting for BA confirmation.
@@ -51,6 +53,8 @@ export const FUEL_PUMP_CONFIG: FuelPumpConfig = {
   invoiceNoMaxLength: 20,
   fuelSupplierMaxLength: 50,
   updatedByMaxLength: 10,
+  slipRefPrefix: 'FP',
+  slipRefDigits: 8,
 }
 
 const labelFrom = (options: readonly FuelPumpOption[], value: string | null): string =>

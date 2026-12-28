@@ -71,6 +71,13 @@ export const formatDmyDate = (value: string | null): string => {
   return `${day}/${month}/${year}`
 }
 
+export const formatDmyDateTime = (date: Date): string => {
+  const hours = date.getHours() % 12 || 12
+  const suffix = date.getHours() < 12 ? 'AM' : 'PM'
+  const day = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
+  return `${day} ${hours}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${suffix}`
+}
+
 export const firstDayOfMonth = (isoDate: string): string => `${monthOf(isoDate)}-01`
 
 export const lastDayOfMonth = (isoDate: string): string => {

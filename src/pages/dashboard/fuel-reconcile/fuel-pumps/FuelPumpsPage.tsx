@@ -19,6 +19,7 @@ import { formatIsoDate } from '../../../../utils/date'
 import { hasAnyPermission } from '../../../../utils/permissions'
 import AddFuelPumpDialog from './AddFuelPumpDialog'
 import FuelPumpsTable from './FuelPumpsTable'
+import FuelSlipDialog from './FuelSlipDialog'
 import { pageOfFuelPumps, parsePage } from './fuelPumpPaging'
 
 const emptyExpanded: ReadonlySet<number> = new Set()
@@ -37,12 +38,14 @@ export default function FuelPumpsPage() {
   const [syncedVehicle, setSyncedVehicle] = useState(queryVehicle)
   const [expanded, setExpanded] = useState(emptyExpanded)
   const [addOpen, setAddOpen] = useState(false)
+  const [slipPump, setSlipPump] = useState<FuelPump | null>(null)
 
   if (syncedVehicle !== queryVehicle) {
     setSyncedVehicle(queryVehicle)
     setDraftVehicle(queryVehicle)
     setExpanded(emptyExpanded)
     setAddOpen(false)
+    setSlipPump(null)
   }
 
   const vehicles = useAsyncData(getViewableVehicles)
@@ -75,7 +78,7 @@ export default function FuelPumpsPage() {
       return next
     })
 
-  const handlePrintSlip: (pump: FuelPump) => void = () => toast.info("Print slip isn't available yet.")
+  const handlePrintSlip = (pump: FuelPump) => setSlipPump(pump)
 
   const handleSaved = (pump: FuelPump) => {
     setAddOpen(false)
@@ -180,6 +183,8 @@ export default function FuelPumpsPage() {
       {addOpen && canAdd && (
         <AddFuelPumpDialog vehicleNo={queryVehicle} onClose={() => setAddOpen(false)} onSaved={handleSaved} />
       )}
+
+      {slipPump && <FuelSlipDialog key={slipPump.recId} pump={slipPump} onClose={() => setSlipPump(null)} />}
     </div>
   )
 }
