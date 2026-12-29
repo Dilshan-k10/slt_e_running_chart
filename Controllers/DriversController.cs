@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -8,6 +9,7 @@ namespace slt_e_running_chart.Controllers;
 /// Looks up driver details by service number for the Trip Info CHECK action.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/drivers")]
 [Produces("application/json")]
 public sealed class DriversController(DailyTripService dailyTripService) : ControllerBase
