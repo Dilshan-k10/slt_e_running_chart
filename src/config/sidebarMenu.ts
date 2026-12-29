@@ -29,7 +29,7 @@ export const sidebarMenu: NavItem[] = [
     label: 'Fuel Reconcile',
     children: [
       link('Balance in Tank', DASHBOARD_SEGMENTS.balanceInTank, 'fuelReconcile'),
-      link('Fuel Pumps', 'fuel-reconcile/fuel-pumps', 'fuelReconcile'),
+      link('Fuel Pumps', DASHBOARD_SEGMENTS.fuelPumps, 'fuelReconcile'),
     ],
   },
   {
@@ -42,16 +42,11 @@ export const sidebarMenu: NavItem[] = [
   },
   {
     type: 'group',
-    label: 'Administration',
-    children: [link('Users', 'administration/users', 'manageUsers')],
-  },
-  {
-    type: 'group',
     label: 'Help & Workflows',
     children: [
       link('Process Summary', 'help/process-summary', 'viewHelp'),
       link('Vehicle Trip Details', DASHBOARD_SEGMENTS.helpVehicleTripDetails, 'viewHelp'),
-      link('Fuel Pumps', 'help/fuel-pumps', 'viewHelp'),
+      link('Fuel Pumps', DASHBOARD_SEGMENTS.helpFuelPumps, 'viewHelp'),
       link('Monthly Summary', DASHBOARD_SEGMENTS.helpMonthlySummary, 'viewHelp'),
       link('Restart e-Running Chart process after a Lapse', 'help/restart-after-lapse', 'viewHelp'),
     ],

@@ -7,6 +7,7 @@ import {
   APPROVING_OFFICERS_PATH,
   BALANCE_IN_TANK_PATH,
   DAILY_TRIPS_PATH,
+  FUEL_PUMPS_PATH,
   MANUAL_TRIPS_PATH,
   MONTHLY_SUMMARY_NOT_APPROVED_PATH,
   MONTHLY_TRIPS_PATH,
@@ -27,6 +28,7 @@ import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-t
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
 import BalanceInTankPage from './pages/dashboard/fuel-reconcile/balance-in-tank/BalanceInTankPage'
 import ViewRunningChartPage from './pages/dashboard/view-running-chart/ViewRunningChartPage'
+import FuelPumpsPage from './pages/dashboard/fuel-reconcile/fuel-pumps/FuelPumpsPage'
 import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
 import MonthlySummaryNotApprovedPage from './pages/dashboard/reports/monthly-summary-not-approved/MonthlySummaryNotApprovedPage'
 
@@ -38,6 +40,7 @@ const pageElements: Record<string, ReactNode> = {
   [MANUAL_TRIPS_PATH]: <ManualTripInfoPage />,
   [VIEW_RUNNING_CHART_PATH]: <ViewRunningChartPage />,
   [BALANCE_IN_TANK_PATH]: <BalanceInTankPage />,
+  [FUEL_PUMPS_PATH]: <FuelPumpsPage />,
 }
 
 const requiresOf = (path: string) => dashboardPages.find((page) => page.path === path)?.requires ?? []

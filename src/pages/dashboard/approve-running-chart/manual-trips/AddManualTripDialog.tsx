@@ -39,6 +39,8 @@ const IDLE_DRIVER: DriverCheck = { status: 'idle', checkedServiceNo: '', message
 
 const NO_EMPLOYEE = 'No employee found'
 
+const fieldGapClass = 'gap-1.5!'
+
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : 'Something went wrong.')
 
 export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: AddManualTripDialogProps) {
@@ -155,9 +157,10 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
       title="Add New Manual Trip Entry"
       variant="banner"
       size="lg"
+      compact
       dismissible={!saving}
     >
-      <form id={fieldId('form')} noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6">
+      <form id={fieldId('form')} noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-5">
         {context.error && (
           <Alert tone="error">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -174,12 +177,12 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
           </Alert>
         )}
 
-        <div className="grid grid-cols-1 gap-x-20 gap-y-6 md:grid-cols-2">
-          <div className="flex flex-col gap-6">
-            <FormField label="Vehicle No" htmlFor={fieldId('vehicleNo')} labelStyle="title">
+        <div className="grid grid-cols-1 gap-x-20 gap-y-4 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <FormField label="Vehicle No" htmlFor={fieldId('vehicleNo')} labelStyle="title" className={fieldGapClass}>
               <TextInput id={fieldId('vehicleNo')} value={vehicleNo} readOnly className="read-only:bg-table-head" />
             </FormField>
-            <FormField label="Event Date" htmlFor={fieldId('eventDate')} labelStyle="title" error={errors.eventDate}>
+            <FormField label="Event Date" htmlFor={fieldId('eventDate')} labelStyle="title" className={fieldGapClass} error={errors.eventDate}>
               <DatePicker
                 id={fieldId('eventDate')}
                 value={values.eventDate}
@@ -188,7 +191,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
                 {...fieldError('eventDate')}
               />
             </FormField>
-            <FormField label="Total Run (Km)" htmlFor={fieldId('mileage')} labelStyle="title" error={errors.mileage}>
+            <FormField label="Total Run (Km)" htmlFor={fieldId('mileage')} labelStyle="title" className={fieldGapClass} error={errors.mileage}>
               <TextInput
                 id={fieldId('mileage')}
                 type="number"
@@ -200,7 +203,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
                 {...fieldError('mileage')}
               />
             </FormField>
-            <FormField label="Start Location" htmlFor={fieldId('startLocation')} labelStyle="title" error={errors.startLocation}>
+            <FormField label="Start Location" htmlFor={fieldId('startLocation')} labelStyle="title" className={fieldGapClass} error={errors.startLocation}>
               <TextInput
                 id={fieldId('startLocation')}
                 value={values.startLocation}
@@ -213,7 +216,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
               label="Trip Info"
               labelHint="(Separated by comma)"
               htmlFor={fieldId('tripInfo')}
-              labelStyle="title"
+              labelStyle="title" className={fieldGapClass}
               error={errors.tripInfo}
             >
               <TextInput
@@ -226,8 +229,8 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
             </FormField>
           </div>
 
-          <div className="flex flex-col gap-6">
-            <FormField label="Purpose" htmlFor={fieldId('purpose')} labelStyle="title" error={errors.purpose}>
+          <div className="flex flex-col gap-4">
+            <FormField label="Purpose" htmlFor={fieldId('purpose')} labelStyle="title" className={fieldGapClass} error={errors.purpose}>
               {MANUAL_TRIP_CONFIG.purposeInput === 'list' ? (
                 <Select
                   id={fieldId('purpose')}
@@ -254,7 +257,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
               label="Driver SVC no:"
               labelHint="(Not required for Hired vehicles)"
               htmlFor={fieldId('driverServiceNo')}
-              labelStyle="title"
+              labelStyle="title" className={fieldGapClass}
               error={errors.driverServiceNo}
             >
               {MANUAL_TRIP_CONFIG.driverLookup === 'button' ? (
@@ -273,7 +276,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
                 driverInput
               )}
             </FormField>
-            <FormField label="Driver Name" htmlFor={fieldId('driverName')} labelStyle="title">
+            <FormField label="Driver Name" htmlFor={fieldId('driverName')} labelStyle="title" className={fieldGapClass}>
               <TextInput
                 id={fieldId('driverName')}
                 value={driverName}
@@ -283,7 +286,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
                 aria-live="polite"
               />
             </FormField>
-            <FormField label="Remarks" htmlFor={fieldId('remarks')} labelStyle="title" error={errors.remarks}>
+            <FormField label="Remarks" htmlFor={fieldId('remarks')} labelStyle="title" className={fieldGapClass} error={errors.remarks}>
               <TextInput
                 id={fieldId('remarks')}
                 value={values.remarks}
@@ -295,7 +298,7 @@ export default function AddManualTripDialog({ vehicleNo, onClose, onSaved }: Add
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:gap-5">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-5">
           <Button
             type="submit"
             variant="navy"

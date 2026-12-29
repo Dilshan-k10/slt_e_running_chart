@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import VehicleSearchForm from '../../../../components/search/VehicleSearchForm'
 import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
@@ -7,10 +8,9 @@ import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
 import { useCurrentUserContext } from '../../../../context/currentUserContext'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
-import { getViewableVehicles } from '../../../../services/runningChartService'
 import { getTankBalance } from '../../../../services/tankBalanceService'
+import { getViewableVehicles } from '../../../../services/vehicleService'
 import type { TankBalanceResult } from '../../../../types/tankBalance'
-import ManualTripsSearchForm from '../../approve-running-chart/manual-trips/ManualTripsSearchForm'
 import TankBalanceDetails from './TankBalanceDetails'
 import TankBalanceForm from './TankBalanceForm'
 
@@ -125,7 +125,7 @@ export default function BalanceInTankPage() {
           </Alert>
         )}
         <div className="sm:pl-5">
-          <ManualTripsSearchForm
+          <VehicleSearchForm
             vehicles={vehicles.data}
             vehiclesLoading={vehicles.isLoading}
             vehicleNo={draftVehicle}
