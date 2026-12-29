@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
 using ERunningChart.Api.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +12,7 @@ namespace slt_e_running_chart.Controllers;
 [Authorize(
     AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
     Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},{RoleNames.Viewer},Super admin,Admin,Viewer")]
-[Route("monthly-summary")]
+[Route("api/monthly-summary")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
 {
@@ -28,25 +27,6 @@ public class ApproveMonthlySummaryController(
     private const int MinMonth = 1;
     private const int MaxMonth = 12;
 
-    [HttpGet("me")]
-    public async Task<IActionResult> GetCurrentUser(CancellationToken cancellationToken)
-    {
-        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
-        if (user is null)
-            return Unauthorized(new { message = "Authentication is required. Please log in first." });
-
-        return Ok(new
-        {
-            user.UserId,
-            Username = User.Identity?.Name,
-            user.RoleId,
-            user.RoleName,
-            user.Region,
-            user.IsElevatedAccess,
-            Claims = User.Claims.Select(c => new { c.Type, c.Value })
-        });
-    }
-
     [HttpGet]
     public async Task<IActionResult> Get(
         [FromQuery] int? year,
@@ -55,10 +35,12 @@ public class ApproveMonthlySummaryController(
         [FromQuery] string? status,
         CancellationToken cancellationToken) =>
         await ExecuteSearchAsync(year, month, vehicleNo, status, cancellationToken);
-
+    [Authorize(
+        AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
+        Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
     [HttpPost("search")]
     public async Task<IActionResult> Search(
-        [FromBody] MonthlySummarySearchRequest? request,
+        [FromBody] ApproveMonthlySummarySearchRequest? request,
         CancellationToken cancellationToken)
     {
         if (request is null)

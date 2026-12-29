@@ -26,40 +26,60 @@ if (builder.Environment.IsDevelopment())
 const string frontendCorsPolicy = "Frontend";
 const string serviceUserScheme = "ServiceUser";
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
-// Repositories & Services
-// Repositories & Services
-builder.Services.AddScoped<ApproveMonthlySummaryRepository>();
-builder.Services.AddScoped<ApproveMonthlySummaryService>();
-builder.Services.AddScoped<AuthUserRepository>();
+// Infrastructure & Data
 builder.Services.AddScoped<OracleConnectionFactory>();
+builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
+
+// Repositories
+builder.Services.AddScoped<AuthUserRepository>();
+builder.Services.AddScoped<LoginUserRepository>();
+builder.Services.AddScoped<ManualTripInfoRepository>();
+builder.Services.AddScoped<MonthlySummaryRepository>();
+builder.Services.AddScoped<MonthlySummaryRemovalRepository>();
+builder.Services.AddScoped<ApproveMonthlySummaryRepository>();
+builder.Services.AddScoped<VehicleRepository>();
+builder.Services.AddScoped<DailyTripRepository>();
+builder.Services.AddScoped<ReportRepository>();
+
+// Services
+builder.Services.AddScoped<HealthService>();
 builder.Services.AddScoped<UserContextService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IPasswordHasher<LoginUser>, PasswordHasher<LoginUser>>();
+builder.Services.AddScoped<MonthlySummaryService>();
+builder.Services.AddScoped<ApproveMonthlySummaryService>();
+builder.Services.AddScoped<VehicleService>();
+builder.Services.AddScoped<DailyTripService>();
+builder.Services.AddScoped<ReportService>();
 
 // Authentication & Authorization
 builder.Services.AddCookieSessionAuthentication();
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, ServiceUserAuthenticationHandler>(serviceUserScheme, _ => { });
+
 builder.Services.AddRoleAuthorization();
 builder.Services.AddAuthorization();
 
+// Error Handling
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
         context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
 });
 
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>() ?? [];
-
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(frontendCorsPolicy, policy =>
     {
+        var allowedOrigins = builder.Configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>() ?? [];
+
         if (allowedOrigins.Length > 0)
         {
             policy.WithOrigins(allowedOrigins)
@@ -87,6 +107,7 @@ else
 app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 var summaries = new[]

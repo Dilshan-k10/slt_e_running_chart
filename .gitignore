@@ -1,6 +1,7 @@
 # Local build tools and generated output
 .tools/
 **/bin/
+**/[Bb]in/
 **/obj/
 **/TestResults/
 **/coverage/
@@ -15,6 +16,10 @@
 .env.*
 !.env.example
 **/appsettings.Local.json
+legacy-webforms/Web.Local.config
 
 # Local database backups
 *.[dD][mM][pP]
+
+# Legacy Web Forms build artifacts and local scheduler data
+legacy-webforms/Schedules/

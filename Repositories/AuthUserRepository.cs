@@ -23,9 +23,9 @@ public sealed class AuthUserRepository(IConfiguration configuration)
                    u.PASSWORD_HASH,
                    r.ROLE_NAME,
                    u.IS_ACTIVE
-            FROM MONICA.ERUN_USERS u
-            INNER JOIN MONICA.ERUN_USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
-            WHERE UPPER(u.USERNAME) = UPPER(:username)
+            FROM ERUN_USERS u
+            INNER JOIN ERUN_USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
+            WHERE u.USERNAME = :USERNAME
             """;
 
         await using var connection = new OracleConnection(connectionString);

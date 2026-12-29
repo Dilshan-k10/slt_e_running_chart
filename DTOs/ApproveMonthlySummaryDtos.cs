@@ -9,7 +9,7 @@ public record CurrentUserDto(
     string? Region,
     bool IsElevatedAccess = false);
 
-public record MonthlySummarySearchRequest(
+public record ApproveMonthlySummarySearchRequest(
     [Range(2000, 2100)] int? Year,
     string? Month,
     string? VehicleNo,
