@@ -5,6 +5,7 @@ import RequirePermission from './components/auth/RequirePermission'
 import { flattenNavLinks, sidebarMenu } from './config/sidebarMenu'
 import {
   APPROVING_OFFICERS_PATH,
+  BALANCE_IN_TANK_PATH,
   DAILY_TRIPS_PATH,
   FUEL_PUMPS_PATH,
   MANUAL_TRIPS_PATH,
@@ -25,6 +26,7 @@ import ApproveDailyTripsPage from './pages/dashboard/approve-running-chart/daily
 import TripInformationPage from './pages/dashboard/approve-running-chart/daily-trips/TripInformationPage'
 import ManualTripInfoPage from './pages/dashboard/approve-running-chart/manual-trips/ManualTripInfoPage'
 import ApproveMonthlyTripsPage from './pages/dashboard/approve-running-chart/monthly-trips/ApproveMonthlyTripsPage'
+import BalanceInTankPage from './pages/dashboard/fuel-reconcile/balance-in-tank/BalanceInTankPage'
 import ViewRunningChartPage from './pages/dashboard/view-running-chart/ViewRunningChartPage'
 import FuelPumpsPage from './pages/dashboard/fuel-reconcile/fuel-pumps/FuelPumpsPage'
 import RemoveMonthlySummaryPage from './pages/dashboard/approve-running-chart/remove-monthly-summary/RemoveMonthlySummaryPage'
@@ -37,13 +39,19 @@ const pageElements: Record<string, ReactNode> = {
   [MONTHLY_TRIPS_PATH]: <ApproveMonthlyTripsPage />,
   [MANUAL_TRIPS_PATH]: <ManualTripInfoPage />,
   [VIEW_RUNNING_CHART_PATH]: <ViewRunningChartPage />,
-  [APPROVING_OFFICERS_PATH]: <ApprovingOfficersPage />,
-  [REMOVE_MONTHLY_SUMMARY_PATH]: <RemoveMonthlySummaryPage />,
+  [BALANCE_IN_TANK_PATH]: <BalanceInTankPage />,
   [FUEL_PUMPS_PATH]: <FuelPumpsPage />,
-  [MONTHLY_SUMMARY_NOT_APPROVED_PATH]: <MonthlySummaryNotApprovedPage />,
 }
 
-const dailyTripsRequires = dashboardPages.find((page) => page.path === DAILY_TRIPS_PATH)?.requires ?? []
+const requiresOf = (path: string) => dashboardPages.find((page) => page.path === path)?.requires ?? []
+
+const explicitlyGuardedPaths = [
+  APPROVING_OFFICERS_PATH,
+  REMOVE_MONTHLY_SUMMARY_PATH,
+  MONTHLY_SUMMARY_NOT_APPROVED_PATH,
+]
+
+const loopedPages = dashboardPages.filter((page) => !explicitlyGuardedPaths.includes(page.path))
 
 export const router = createBrowserRouter([
   { path: ROUTES.home, element: <HomePage /> },
@@ -56,7 +64,7 @@ export const router = createBrowserRouter([
         element: <DashboardLayout />,
         children: [
           { index: true, element: <DashboardIndexRedirect /> },
-          ...dashboardPages.map((page) => ({
+          ...loopedPages.map((page) => ({
             path: page.path,
             element: (
               <RequirePermission anyOf={page.requires}>
@@ -67,8 +75,32 @@ export const router = createBrowserRouter([
           {
             path: `${DAILY_TRIPS_PATH}/:vehicleNo/:date`,
             element: (
-              <RequirePermission anyOf={dailyTripsRequires}>
+              <RequirePermission anyOf={requiresOf(DAILY_TRIPS_PATH)}>
                 <TripInformationPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: APPROVING_OFFICERS_PATH,
+            element: (
+              <RequirePermission anyOf={requiresOf(APPROVING_OFFICERS_PATH)}>
+                <ApprovingOfficersPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: REMOVE_MONTHLY_SUMMARY_PATH,
+            element: (
+              <RequirePermission anyOf={requiresOf(REMOVE_MONTHLY_SUMMARY_PATH)}>
+                <RemoveMonthlySummaryPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: MONTHLY_SUMMARY_NOT_APPROVED_PATH,
+            element: (
+              <RequirePermission anyOf={requiresOf(MONTHLY_SUMMARY_NOT_APPROVED_PATH)}>
+                <MonthlySummaryNotApprovedPage />
               </RequirePermission>
             ),
           },

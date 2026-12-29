@@ -71,11 +71,17 @@ export const formatDmyDate = (value: string | null): string => {
   return `${day}/${month}/${year}`
 }
 
-export const formatDmyDateTime = (date: Date): string => {
-  const hours = date.getHours() % 12 || 12
-  const suffix = date.getHours() < 12 ? 'AM' : 'PM'
-  const day = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
-  return `${day} ${hours}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${suffix}`
+const toIsoDateTime = (date: Date) =>
+  `${todayIsoDate(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+
+export const formatDmyDateTime = (value: Date | string | null, { seconds = false } = {}): string => {
+  const text = value instanceof Date ? toIsoDateTime(value) : value
+  const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(text ?? '')
+  if (!match) return formatDmyDate(text)
+  const [, date, hours, minutes, secs = '00'] = match
+  const hour = Number(hours)
+  const time = `${hour % 12 || 12}:${minutes}${seconds ? `:${secs}` : ''}`
+  return `${formatDmyDate(date)} ${time} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
 export const firstDayOfMonth = (isoDate: string): string => `${monthOf(isoDate)}-01`

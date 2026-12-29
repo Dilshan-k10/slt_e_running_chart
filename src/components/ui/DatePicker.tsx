@@ -14,6 +14,7 @@ export interface DatePickerProps {
   disabled?: boolean
   invalid?: boolean
   placeholder?: string
+  popoverAlign?: 'start' | 'end'
   className?: string
   'aria-describedby'?: string
 }
@@ -49,6 +50,7 @@ export default function DatePicker({
   disabled = false,
   invalid = false,
   placeholder = 'DD/MM/YYYY',
+  popoverAlign = 'start',
   className = '',
   'aria-describedby': describedBy,
 }: DatePickerProps) {
@@ -112,7 +114,7 @@ export default function DatePicker({
           id={popoverId}
           role="dialog"
           aria-label="Choose date"
-          className="absolute top-full left-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-card p-3 text-slate-900 shadow-xl ring-1 ring-table-border"
+          className={`absolute top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-card p-3 text-slate-900 shadow-xl ring-1 ring-table-border ${popoverAlign === 'end' ? 'right-0' : 'left-0'}`}
         >
           <div className="mb-3 flex items-center justify-between">
             <button

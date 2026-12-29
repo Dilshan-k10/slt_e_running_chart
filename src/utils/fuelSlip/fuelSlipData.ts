@@ -50,7 +50,7 @@ export function buildFuelSlipData(pump: FuelPump, now = new Date()): FuelSlipDat
       { label: 'FUEL SUPPLIER', value: orEmpty(pump.fuelSupplier) },
     ],
     updatedBy: { label: 'UPDATED BY', value: orEmpty(pump.updatedBy) },
-    generatedAt: formatDmyDateTime(now),
+    generatedAt: formatDmyDateTime(now, { seconds: true }),
     footer: FOOTER,
   }
 }

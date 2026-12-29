@@ -8,12 +8,15 @@ export interface DetailsListItem {
 
 export interface DetailsListProps {
   items: readonly DetailsListItem[]
+  bare?: boolean
   className?: string
 }
 
-export default function DetailsList({ items, className = '' }: DetailsListProps) {
+export default function DetailsList({ items, bare = false, className = '' }: DetailsListProps) {
   return (
-    <dl className={`m-0 flex flex-col gap-y-5 rounded-card bg-table-head px-5 py-4 font-inter text-[13px] leading-4 ${className}`}>
+    <dl
+      className={`m-0 flex flex-col gap-y-5 font-inter text-[13px] leading-4 ${bare ? '' : 'rounded-card bg-table-head px-5 py-4'} ${className}`}
+    >
       {items.map((item) => (
         <div key={item.label} className="flex items-start justify-between gap-6">
           <dt className="flex shrink-0 flex-col text-body-text">
