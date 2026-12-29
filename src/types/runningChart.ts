@@ -1,7 +1,3 @@
-export interface ViewableVehicle {
-  vehicleNo: string
-}
-
 export interface RunningChartRecord {
   vehicleNo: string
   eventDate: string

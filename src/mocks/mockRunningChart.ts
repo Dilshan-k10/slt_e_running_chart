@@ -1,17 +1,16 @@
 import { RUNNING_CHART_CONFIG } from '../config/runningChartConfig'
 import { ApiError } from '../services/apiClient'
 import type { ApprovalStatus } from '../types/dailyTrip'
-import type { RunningChartRecord, ViewableVehicle } from '../types/runningChart'
+import type { RunningChartRecord } from '../types/runningChart'
 import { mockDelay } from './mockDelay'
 import { mockDriverName } from './mockDailyTrips'
+import { isMockViewableVehicle } from './mockVehicles'
 
 interface SeedTrip {
   approvalStatus: ApprovalStatus
   driverServiceNo: string
   trip: Omit<RunningChartRecord, 'driverName'>
 }
-
-const VEHICLES: ViewableVehicle[] = [{ vehicleNo: 'TST-1001' }, { vehicleNo: 'TST-1002' }, { vehicleNo: 'TST-2001' }]
 
 const SEED: SeedTrip[] = [
   {
@@ -176,11 +175,6 @@ const SEED: SeedTrip[] = [
   },
 ]
 
-export async function mockGetViewableVehicles(signal?: AbortSignal): Promise<ViewableVehicle[]> {
-  await mockDelay(signal)
-  return VEHICLES.map((vehicle) => ({ ...vehicle }))
-}
-
 export async function mockGetRunningChart(
   vehicleNo: string,
   from: string,
@@ -188,7 +182,7 @@ export async function mockGetRunningChart(
   signal?: AbortSignal,
 ): Promise<RunningChartRecord[]> {
   await mockDelay(signal)
-  if (!VEHICLES.some((vehicle) => vehicle.vehicleNo === vehicleNo)) {
+  if (!isMockViewableVehicle(vehicleNo)) {
     throw new ApiError(404, `Vehicle ${vehicleNo} was not found.`, null)
   }
   if (from > to) throw new ApiError(422, 'The start date must not be after the end date.', null)

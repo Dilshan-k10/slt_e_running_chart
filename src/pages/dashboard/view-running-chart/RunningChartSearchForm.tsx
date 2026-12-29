@@ -4,7 +4,7 @@ import DatePicker from '../../../components/ui/DatePicker'
 import FormField from '../../../components/ui/FormField'
 import SearchableSelect from '../../../components/ui/SearchableSelect'
 import { capsLabelClasses } from '../../../components/ui/fieldStyles'
-import type { ViewableVehicle } from '../../../types/runningChart'
+import type { ViewableVehicle } from '../../../types/vehicle'
 import { fromDateLimits, toDateLimits } from './runningChartRange'
 
 export interface RunningChartSearchFormProps {

@@ -18,7 +18,7 @@ export default function SidebarBrand({ size = 'md' }: SidebarBrandProps) {
 
   return (
     <div className="flex min-h-9 items-center gap-2">
-      <SltLogo boxed={false} className="h-[33px]" />
+      <SltLogo boxed={false} className="h-[30px]" />
       <p className="w-[130px] font-inter text-[13.5px] leading-[normal] font-bold text-white text-shadow-glow">
         e-Running Chart Management Portal
       </p>

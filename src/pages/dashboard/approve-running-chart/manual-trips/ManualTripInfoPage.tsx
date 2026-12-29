@@ -7,6 +7,7 @@ import ConfirmDialog from '../../../../components/ui/ConfirmDialog'
 import { useToast } from '../../../../components/ui/useToast'
 import EmptyState from '../../../../components/ui/EmptyState'
 import PageHeader from '../../../../components/ui/PageHeader'
+import VehicleSearchForm from '../../../../components/search/VehicleSearchForm'
 import { MANUAL_TRIP_CONFIG } from '../../../../config/manualTripConfig'
 import { useCurrentUserContext } from '../../../../context/currentUserContext'
 import { useAsyncData, type AsyncLoader } from '../../../../hooks/useAsyncData'
@@ -16,7 +17,6 @@ import type { ManualTrip } from '../../../../types/manualTrip'
 import { formatSlashDate } from '../../../../utils/date'
 import { hasAnyPermission } from '../../../../utils/permissions'
 import AddManualTripDialog from './AddManualTripDialog'
-import ManualTripsSearchForm from './ManualTripsSearchForm'
 import ManualTripsTable from './ManualTripsTable'
 import { manualTripKey } from './manualTripLabels'
 
@@ -172,7 +172,7 @@ export default function ManualTripInfoPage() {
             </div>
           </Alert>
         )}
-        <ManualTripsSearchForm
+        <VehicleSearchForm
           vehicles={vehicles.data}
           vehiclesLoading={vehicles.isLoading}
           vehicleNo={draftVehicle}

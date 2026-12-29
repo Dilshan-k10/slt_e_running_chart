@@ -65,7 +65,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           open ? 'translate-x-0 shadow-2xl lg:shadow-none' : '-translate-x-full',
         ].join(' ')}
       >
-        <div className="pt-10 pl-3.5 lg:pt-6">
+        <div className="pt-10 pl-3.5 lg:pt-0">
           <SidebarBrand />
           <IconButton
             ref={closeButtonRef}

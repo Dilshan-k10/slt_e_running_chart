@@ -46,6 +46,18 @@ export const padMonth = (month: number): string => pad(month)
 
 export const formatSlashDate = (value: string | null): string => (value ? value.slice(0, 10).replace(/-/g, '/') : '—')
 
+const groupedFormats = new Map<number, Intl.NumberFormat>()
+
+export const formatGrouped = (value: number | null, decimals = 2): string => {
+  if (value === null) return '—'
+  let format = groupedFormats.get(decimals)
+  if (!format) {
+    format = new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    groupedFormats.set(decimals, format)
+  }
+  return format.format(value)
+}
+
 export const formatAmount = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(2))
 
 export const toIsoDate = (year: number, monthIndex: number, day: number): string =>
@@ -57,6 +69,13 @@ export const formatDmyDate = (value: string | null): string => {
   if (!value || !isIsoDate(value)) return ''
   const [year, month, day] = value.split('-')
   return `${day}/${month}/${year}`
+}
+
+export const formatDmyDateTime = (date: Date): string => {
+  const hours = date.getHours() % 12 || 12
+  const suffix = date.getHours() < 12 ? 'AM' : 'PM'
+  const day = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
+  return `${day} ${hours}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${suffix}`
 }
 
 export const firstDayOfMonth = (isoDate: string): string => `${monthOf(isoDate)}-01`
