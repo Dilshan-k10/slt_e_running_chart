@@ -31,6 +31,9 @@ public sealed class UserContextService(
                 "User identity is required. Sign in or provide X-User-Id / LocalTesting:UserId in Development.");
         }
 
+        var hasPrivilegedRole = context.User.IsInRole(RoleNames.SuperAdmin)
+            || context.User.IsInRole(RoleNames.Admin);
+
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.BindByName = true;
@@ -53,12 +56,9 @@ public sealed class UserContextService(
                     $"User '{userId}' is inactive and cannot access this resource.");
             }
 
-            var isPrivileged = groupId == "0" || groupId == "1";
+            var isPrivileged = hasPrivilegedRole || groupId == "0" || groupId == "1";
             return (userId, isPrivileged);
         }
-
-        var hasPrivilegedRole = context.User.IsInRole(RoleNames.SuperAdmin)
-            || context.User.IsInRole(RoleNames.Admin);
 
         return (userId, hasPrivilegedRole);
     }

@@ -60,7 +60,7 @@ public sealed record DayTripsResponseDto(
     IReadOnlyList<TripInfoDto> Trips);
 
 /// <summary>
-/// Trip purpose lookup option from MONICA.RUN_TRIP_PURPOSE.
+/// Trip purpose lookup option from RUN_TRIP_PURPOSE.
 /// </summary>
 public sealed record TripPurposeDto(
     string Id,
