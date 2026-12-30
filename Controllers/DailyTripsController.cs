@@ -1,3 +1,5 @@
+using ERunningChart.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -8,6 +10,7 @@ namespace slt_e_running_chart.Controllers;
 /// Provides endpoints for searching daily mileages, viewing trip info, and approving/disapproving/removing daily trips.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/daily-trips")]
 [Produces("application/json")]
 public sealed class DailyTripsController(DailyTripService dailyTripService) : ControllerBase
@@ -65,6 +68,7 @@ public sealed class DailyTripsController(DailyTripService dailyTripService) : Co
     /// Approves or disapproves individual trips and saves driver/purpose/comment details for a day.
     /// </summary>
     [HttpPost("{vehicleNo}/{date}/approval")]
+    [Authorize(Roles = RoleNames.SuperAdmin + "," + RoleNames.Admin + "," + RoleNames.UserLevel1 + "," + RoleNames.UserLevel2)]
     [ProducesResponseType<DailyMileageSummaryDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -92,6 +96,7 @@ public sealed class DailyTripsController(DailyTripService dailyTripService) : Co
     /// Marks all trips for the selected vehicle and date as disapproved.
     /// </summary>
     [HttpPost("{vehicleNo}/{date}/disapprove-all")]
+    [Authorize(Roles = RoleNames.SuperAdmin + "," + RoleNames.Admin + "," + RoleNames.UserLevel1 + "," + RoleNames.UserLevel2)]
     [ProducesResponseType<DailyMileageSummaryDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -120,6 +125,7 @@ public sealed class DailyTripsController(DailyTripService dailyTripService) : Co
     /// </summary>
     [HttpPost("{vehicleNo}/{date}/remove")]
     [HttpDelete("{vehicleNo}/{date}")]
+    [Authorize(Roles = RoleNames.SuperAdmin + "," + RoleNames.Admin + "," + RoleNames.UserLevel1 + "," + RoleNames.UserLevel2)]
     [ProducesResponseType<RemoveTripResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]

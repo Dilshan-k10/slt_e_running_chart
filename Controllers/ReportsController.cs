@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -9,6 +10,7 @@ namespace slt_e_running_chart.Controllers;
 /// print layout payloads, and session keep-alive endpoints.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/reports")]
 [Produces("application/json")]
 public sealed class ReportsController(ReportService reportService) : ControllerBase
