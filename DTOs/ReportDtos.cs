@@ -170,6 +170,28 @@ public sealed record RegionsListResponseDto(
     IReadOnlyList<string> AssignedRegions,
     IReadOnlyList<RegionOptionDto> Regions);
 
+public sealed record ReportMonthOptionDto(int Value, string Label);
+
+public sealed record SummaryNotApprovedFiltersDto(
+    IReadOnlyList<int> Years,
+    IReadOnlyList<ReportMonthOptionDto> Months,
+    int SelectedYear,
+    int SelectedMonth,
+    string? SelectedRegion,
+    bool IsRegionLocked,
+    IReadOnlyList<RegionOptionDto> Regions);
+
+public sealed class SummaryNotApprovedRequestDto
+{
+    public int? Year { get; init; }
+    public int? Month { get; init; }
+    public string? Region { get; init; }
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = 25;
+}
+
+public sealed record SummaryNotApprovedPopupDto(SummaryNotApprovedResponseDto Report, string ExportUrl);
+
 /// <summary>
 /// Single vehicle row in the Monthly Summary Not Approved report (matching ExcelView columns).
 /// </summary>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
 
@@ -155,6 +156,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// Returns selectable regions from RUN_REGIONS filtered according to the signed-in user.
     /// </summary>
     [HttpGet("regions")]
+    [Authorize]
     [ProducesResponseType<RegionsListResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -165,10 +167,50 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
         return Ok(regions);
     }
 
+    /// <summary>Returns the initial year, month, and region filter options.</summary>
+    [HttpGet("summary-not-approved/filters")]
+    [Authorize]
+    public async Task<ActionResult<SummaryNotApprovedFiltersDto>> GetSummaryNotApprovedFilters(
+        CancellationToken cancellationToken)
+    {
+        var regions = await reportService.GetRegionsAsync(HttpContext, cancellationToken);
+        var today = DateTime.Today;
+        var previousMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
+        var months = Enumerable.Range(1, 12)
+            .Select(month => new ReportMonthOptionDto(month,
+                System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month).ToUpperInvariant()))
+            .ToArray();
+
+        return Ok(new SummaryNotApprovedFiltersDto(
+            [today.Year, today.Year - 1], months, previousMonth.Year, previousMonth.Month,
+            regions.Regions.FirstOrDefault()?.Region, regions.IsRegionLocked, regions.Regions));
+    }
+
+    /// <summary>Loads the report selected from the filter form.</summary>
+    [HttpPost("summary-not-approved")]
+    [Authorize]
+    public async Task<ActionResult<SummaryNotApprovedPopupDto>> SearchSummaryNotApproved(
+        [FromBody] SummaryNotApprovedRequestDto request, CancellationToken cancellationToken)
+    {
+        if (request.Year is null || request.Month is null || string.IsNullOrWhiteSpace(request.Region))
+            return BadRequest(new { message = "Year, month and region are required." });
+
+        var report = await reportService.GetSummaryNotApprovedAsync(HttpContext, request.Year, request.Month,
+            request.Region, request.Page, request.PageSize, cancellationToken);
+        var query = QueryString.Create(new Dictionary<string, string?>
+        {
+            ["year"] = report.Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["month"] = report.Month.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["region"] = report.Region
+        });
+        return Ok(new SummaryNotApprovedPopupDto(report, $"/api/reports/summary-not-approved/export{query}"));
+    }
+
     /// <summary>
     /// Lists vehicles whose monthly summary is not approved for the given year, month, and region.
     /// </summary>
     [HttpGet("summary-not-approved")]
+    [Authorize]
     [ProducesResponseType<SummaryNotApprovedResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -199,6 +241,7 @@ public sealed class ReportsController(ReportService reportService) : ControllerB
     /// Exports Monthly Summary Not Approved vehicles as MONSUM_NT_APRVD_&lt;REGION&gt;_&lt;YYYYMM&gt;.xlsx.
     /// </summary>
     [HttpGet("summary-not-approved/export")]
+    [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]

@@ -201,7 +201,7 @@ public sealed class ReportRepository(OracleConnectionFactory connectionFactory)
                    USERDIVISION,
                    USERSECTION
             FROM VDB_ALLCURALLO
-            WHERE (VEHICLETYPE IS NULL OR UPPER(VEHICLETYPE) <> 'LEASED')
+            WHERE VEHICLETYPE <> 'LEASED'
               AND UPPER(TRIM(LEVEL1_VIEWER)) = UPPER(:regionHeadSvcNo)
               AND VEHICLENO NOT IN (
                   SELECT VEHICLENO
