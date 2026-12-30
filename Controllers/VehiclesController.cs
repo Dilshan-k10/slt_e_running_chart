@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -8,6 +9,7 @@ namespace slt_e_running_chart.Controllers;
 /// Provides reusable vehicle catalog endpoints and user-assigned vehicle lookups.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/vehicles")]
 [Produces("application/json")]
 public sealed class VehiclesController(VehicleService vehicleService) : ControllerBase

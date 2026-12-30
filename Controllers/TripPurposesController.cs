@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using slt_e_running_chart.DTOs;
 using slt_e_running_chart.Services;
@@ -8,6 +9,7 @@ namespace slt_e_running_chart.Controllers;
 /// Returns selectable trip purposes for the Trip Info approval grid.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/trip-purposes")]
 [Produces("application/json")]
 public sealed class TripPurposesController(DailyTripService dailyTripService) : ControllerBase

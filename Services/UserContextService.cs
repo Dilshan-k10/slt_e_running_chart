@@ -6,13 +6,9 @@ using slt_e_running_chart.Models;
 namespace slt_e_running_chart.Services;
 
 /// <summary>
-/// Resolves the active user ID and privilege level for Daily Trips and Vehicle endpoints,
-/// following the same user resolution pattern used in dev-backend.
+/// Resolves the active authenticated user ID and privilege level for Daily Trips, Vehicle, and Report endpoints.
 /// </summary>
-public sealed class UserContextService(
-    OracleConnectionFactory connectionFactory,
-    IWebHostEnvironment environment,
-    IConfiguration configuration)
+public sealed class UserContextService(OracleConnectionFactory connectionFactory)
 {
     public sealed record UserReportAccessContext(
         string UserId,
@@ -28,8 +24,11 @@ public sealed class UserContextService(
         if (string.IsNullOrWhiteSpace(userId))
         {
             throw new ApiException(StatusCodes.Status401Unauthorized, "Unauthorized",
-                "User identity is required. Sign in or provide X-User-Id / LocalTesting:UserId in Development.");
+                "Authentication is required. Please log in first.");
         }
+
+        var hasPrivilegedRole = context.User.IsInRole(RoleNames.SuperAdmin)
+            || context.User.IsInRole(RoleNames.Admin);
 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
@@ -53,12 +52,9 @@ public sealed class UserContextService(
                     $"User '{userId}' is inactive and cannot access this resource.");
             }
 
-            var isPrivileged = groupId == "0" || groupId == "1";
+            var isPrivileged = hasPrivilegedRole || groupId == "0" || groupId == "1";
             return (userId, isPrivileged);
         }
-
-        var hasPrivilegedRole = context.User.IsInRole(RoleNames.SuperAdmin)
-            || context.User.IsInRole(RoleNames.Admin);
 
         return (userId, hasPrivilegedRole);
     }
@@ -71,7 +67,7 @@ public sealed class UserContextService(
         if (string.IsNullOrWhiteSpace(userId))
         {
             throw new ApiException(StatusCodes.Status401Unauthorized, "Unauthorized",
-                "User identity is required. Sign in or provide X-User-Id / LocalTesting:UserId in Development.");
+                "Authentication is required. Please log in first.");
         }
 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
@@ -140,25 +136,12 @@ public sealed class UserContextService(
             $"User '{userId}' does not have permission to view Monthly Summary Not Approved reports.");
     }
 
-    private string? ResolveUserId(HttpContext context)
+    private static string? ResolveUserId(HttpContext context)
     {
         var identity = context.User.Identity;
         var userId = identity?.IsAuthenticated == true
             ? identity.Name?.Split('\\').Last().Trim()
             : null;
-
-        if (string.IsNullOrWhiteSpace(userId) && environment.IsDevelopment())
-        {
-            if (context.Request.Headers.TryGetValue("X-User-Id", out var headerValues))
-            {
-                userId = headerValues.FirstOrDefault()?.Trim();
-            }
-
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                userId = configuration["LocalTesting:UserId"]?.Trim();
-            }
-        }
 
         return string.IsNullOrWhiteSpace(userId) ? null : userId;
     }
