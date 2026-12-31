@@ -9,9 +9,7 @@ using slt_e_running_chart.Services;
 namespace slt_e_running_chart.Controllers;
 
 [ApiController]
-[Authorize(
-    AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
-    Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},{RoleNames.Viewer},Super admin,Admin,Viewer")]
+[Authorize(Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
 [Route("api/monthly-summary")]
 public class ApproveMonthlySummaryController(
     ApproveMonthlySummaryService service) : ControllerBase
@@ -35,9 +33,8 @@ public class ApproveMonthlySummaryController(
         [FromQuery] string? status,
         CancellationToken cancellationToken) =>
         await ExecuteSearchAsync(year, month, vehicleNo, status, cancellationToken);
-    [Authorize(
-        AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
-        Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
+
+   [Authorize(Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
     [HttpPost("search")]
     public async Task<IActionResult> Search(
         [FromBody] ApproveMonthlySummarySearchRequest? request,
@@ -50,9 +47,64 @@ public class ApproveMonthlySummaryController(
             request.Year, request.Month, request.VehicleNo, request.Status, cancellationToken);
     }
 
-    [Authorize(
-        AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme + ",ServiceUser",
-        Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
+
+
+    [Authorize(Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
+
+    [HttpGet("history")]
+        public async Task<IActionResult> GetHistory(
+            [FromQuery] string? vehicleNo,
+            [FromQuery] string? lastApprovedSummaryMonth,
+            [FromQuery] int? year,
+            [FromQuery] string? month,
+            CancellationToken cancellationToken)
+        {
+            var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
+            if (user is null)
+                return Unauthorized(new { message = "Authentication is required. Please log in first." });
+
+            int? targetYear = null;
+            int? targetMonth = null;
+
+            if (!string.IsNullOrWhiteSpace(lastApprovedSummaryMonth))
+            {
+                var cleaned = lastApprovedSummaryMonth.Trim().Trim('{', '}');
+                if (!DateOnly.TryParseExact($"{cleaned}-01", "yyyy-MM-dd", out var parsed))
+                    return BadRequest(new { message = "Invalid 'lastApprovedSummaryMonth' format. Expected YYYY-MM." });
+
+                targetYear = parsed.Year;
+                targetMonth = parsed.Month;
+            }
+            else if (year is not null || !string.IsNullOrWhiteSpace(month))
+            {
+                if (!TryResolveYearMonth(year, month, out var resolvedYear, out var resolvedMonth, out var errorMessage))
+                    return BadRequest(new { message = errorMessage });
+
+                targetYear = resolvedYear;
+                targetMonth = resolvedMonth;
+            }
+
+            try
+            {
+                var items = await service.GetHistorySlimAsync(user, targetYear, targetMonth, cancellationToken);
+
+                if (!string.IsNullOrWhiteSpace(vehicleNo))
+                {
+                    var needle = vehicleNo.Trim();
+                    items = items
+                        .Where(x => x.VehicleNo.Contains(needle, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                }
+
+                return Ok(items);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+            }
+        }
+
+    [Authorize(Roles = $"{RoleNames.SuperAdmin},{RoleNames.Admin},Super admin,Admin")]
     [HttpPost("approve")]
     public async Task<IActionResult> SaveApproval(
         [FromBody] SaveMonthlySummaryApprovalRequest? request,
@@ -97,6 +149,36 @@ public class ApproveMonthlySummaryController(
             return NotFound(new { message = "Monthly Summary Approval Help PDF not found." });
 
         return PhysicalFile(fullPath, PdfContentType, HelpFileDownloadName);
+    }
+
+    private async Task<IActionResult> ExecuteHistoryAsync(
+        string? vehicleNo,
+        string? lastApprovedSummaryMonth,
+        bool slim,
+        CancellationToken cancellationToken)
+    {
+        var user = await service.GetCurrentUserAsync(HttpContext, cancellationToken);
+        if (user is null)
+            return Unauthorized(new { message = "Authentication is required. Please log in first." });
+
+        try
+        {
+            var response = await service.GetHistoryAsync(
+                user, vehicleNo, lastApprovedSummaryMonth, cancellationToken);
+
+            if (!slim)
+                return Ok(response);
+
+            var data = response.Items
+                .Select(x => new SummaryHistoryVehicleMonthDto(x.VehicleNo, x.LastApprovedSummaryMonth))
+                .ToList();
+
+            return Ok(data);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
     }
 
     private async Task<IActionResult> ExecuteSearchAsync(

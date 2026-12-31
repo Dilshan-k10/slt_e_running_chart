@@ -7,7 +7,7 @@ public record MonthlySummaryDto(string VehicleNo, decimal? ApprovedKmRun, int Su
 
 public record MonthlySummarySearchResponse(bool ShowRemoveAllButton, IReadOnlyList<MonthlySummaryDto> Summaries);
 
-public class MonthlySummarySearchRequest
+public class MonthlySummaryRemovalSearchRequest
 {
     [Required, StringLength(20, MinimumLength = 1)]
     public string VehicleNo { get; set; } = string.Empty;

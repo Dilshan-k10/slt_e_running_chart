@@ -39,3 +39,17 @@ Content-Type: application/json
 ### Get a manual trip entry
 GET {{slt_e_running_chart_HostAddress}}/api/v1/manual-trip-info/entries/{{vehicleNo}}/2025-01-31
 Accept: application/json
+
+
+### GET summary history (empty or populated)
+GET {{host}}/api/summary-history
+Accept: application/json
+
+### POST summary history (matches legacy form postback / filtered refresh)
+POST {{host}}/api/summary-history
+Content-Type: application/json
+
+{
+  "vehicleNo": "{{vehicleNo}}",
+  "lastApprovedSummaryMonth": "2026-08"
+}

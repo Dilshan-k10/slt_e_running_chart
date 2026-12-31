@@ -12,6 +12,21 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         new(configuration.GetConnectionString("Oracle")
             ?? throw new InvalidOperationException("Oracle connection string is not configured."));
 
+           private static void AddUserScopeParameters(OracleCommand command, CurrentUserDto user)
+{
+    var isElevated = user.IsElevatedAccess ||
+        string.Equals(user.RoleName?.Trim(), "SUPER_ADMIN", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(user.RoleName?.Trim(), "Super admin", StringComparison.OrdinalIgnoreCase);
+
+    var serviceNo = !string.IsNullOrWhiteSpace(user.ServiceNo)
+        ? user.ServiceNo.Trim()
+        : user.UserId?.Trim();
+
+    command.Parameters.Add("isElevated", OracleDbType.Int32).Value = isElevated ? 1 : 0;
+    command.Parameters.Add("userId", OracleDbType.Varchar2).Value =
+        string.IsNullOrWhiteSpace(serviceNo) ? DBNull.Value : serviceNo;
+}
+
     public async Task<CurrentUserDto?> GetUserAsync(string userId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(userId))
@@ -71,30 +86,36 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-                        SELECT m.VEHICLENO,
-                COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
-                m.APPROVED_KMRUN,
-                m.NOT_APPROVED_KMRUN,
-                m.TOTAL_FUEL_PUMPS,
-                m.TANK_BALANCE_BOM,
-                m.TOTAL_FUEL_CONSUMED,
-                m.TANK_BALANCE_EOM,
-                m.KMPL,
-                m.APPROVEDBY,
-                m.APPROVEDON,
-                m.REMARKS,
-                m.STATUS,
-                m.ACTUAL_KMRUN,
-                m.YEARMON
-            FROM   RUN_MONTHLY_SUMMARY m
-                JOIN VDB_ALLCURALLO a
-                        ON a.VEHICLENO = m.VEHICLENO
-            WHERE  m.SUMMARY_YEAR = :year
-                AND m.SUMMARY_MONTH = :month
-                AND a.STATUS <> 'DISPOSED'
-                AND (:vehicleNo IS NULL OR UPPER(m.VEHICLENO) LIKE '%' || UPPER(:vehicleNo) || '%')
-                AND (:status IS NULL OR UPPER(NVL(m.STATUS, '')) = UPPER(:status))
-            ORDER  BY m.VEHICLENO
+            SELECT m.VEHICLENO,
+                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                   m.APPROVED_KMRUN,
+                   m.NOT_APPROVED_KMRUN,
+                   m.TOTAL_FUEL_PUMPS,
+                   m.TANK_BALANCE_BOM,
+                   m.TOTAL_FUEL_CONSUMED,
+                   m.TANK_BALANCE_EOM,
+                   m.KMPL,
+                   m.APPROVEDBY,
+                   m.APPROVEDON,
+                   m.REMARKS,
+                   m.STATUS,
+                   m.ACTUAL_KMRUN,
+                   m.YEARMON
+            FROM RUN_MONTHLY_SUMMARY m
+            JOIN VDB_ALLCURALLO a
+                ON a.VEHICLENO = m.VEHICLENO
+            WHERE m.SUMMARY_YEAR = :year
+              AND m.SUMMARY_MONTH = :month
+              AND NVL(a.STATUS, '') <> 'DISPOSED'
+              AND (:vehicleNo IS NULL OR UPPER(m.VEHICLENO) LIKE '%' || UPPER(:vehicleNo) || '%')
+              AND (:status IS NULL OR UPPER(NVL(m.STATUS, '')) = UPPER(:status))
+              AND (
+                  :isElevated = 1
+                  OR a.EXOFFSVCNO = :userId
+                  OR a.RC_APPR1_SVCNO = :userId
+                  OR a.RC_APPR2_SVCNO = :userId
+              )
+            ORDER BY m.VEHICLENO
             """;
 
         var normalizedVehicle = string.IsNullOrWhiteSpace(vehicleNo) ? null : vehicleNo.Trim();
@@ -104,8 +125,7 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         command.Parameters.Add("month", OracleDbType.Int32).Value = month;
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = (object?)normalizedVehicle ?? DBNull.Value;
         command.Parameters.Add("status", OracleDbType.Varchar2).Value = (object?)normalizedStatus ?? DBNull.Value;
-        //command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
-        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
+        AddUserScopeParameters(command, user);
 
         var defaultYearMon = $"{year:D4}-{month:D2}";
         var items = new List<MonthlySummaryItemDto>();
@@ -137,35 +157,40 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
         await using var command = connection.CreateCommand();
         command.BindByName = true;
         command.CommandText = """
-                            SELECT m.VEHICLENO,
-                    COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
-                    m.APPROVED_KMRUN,
-                    m.NOT_APPROVED_KMRUN,
-                    m.TOTAL_FUEL_PUMPS,
-                    m.TANK_BALANCE_BOM,
-                    m.TOTAL_FUEL_CONSUMED,
-                    m.TANK_BALANCE_EOM,
-                    m.KMPL,
-                    m.APPROVEDBY,
-                    m.APPROVEDON,
-                    m.REMARKS,
-                    m.STATUS,
-                    m.ACTUAL_KMRUN,
-                    m.YEARMON
-                FROM   RUN_MONTHLY_SUMMARY m
-                    JOIN VDB_ALLCURALLO a
-                            ON a.VEHICLENO = m.VEHICLENO
-                WHERE  UPPER(m.VEHICLENO) = :vehicleNo
-                    AND m.SUMMARY_YEAR = :year
-                    AND m.SUMMARY_MONTH = :month
-                    AND NVL(a.STATUS, '') <> 'DISPOSED'
+            SELECT m.VEHICLENO,
+                   COALESCE(m.VEHICLETYPE, a.VEHICLETYPE) AS VEHICLETYPE,
+                   m.APPROVED_KMRUN,
+                   m.NOT_APPROVED_KMRUN,
+                   m.TOTAL_FUEL_PUMPS,
+                   m.TANK_BALANCE_BOM,
+                   m.TOTAL_FUEL_CONSUMED,
+                   m.TANK_BALANCE_EOM,
+                   m.KMPL,
+                   m.APPROVEDBY,
+                   m.APPROVEDON,
+                   m.REMARKS,
+                   m.STATUS,
+                   m.ACTUAL_KMRUN,
+                   m.YEARMON
+            FROM RUN_MONTHLY_SUMMARY m
+            JOIN VDB_ALLCURALLO a
+                ON a.VEHICLENO = m.VEHICLENO
+            WHERE UPPER(m.VEHICLENO) = :vehicleNo
+              AND m.SUMMARY_YEAR = :year
+              AND m.SUMMARY_MONTH = :month
+              AND NVL(a.STATUS, '') <> 'DISPOSED'
+              AND (
+                  :isElevated = 1
+                  OR a.EXOFFSVCNO = :userId
+                  OR a.RC_APPR1_SVCNO = :userId
+                  OR a.RC_APPR2_SVCNO = :userId
+              )
             """;
 
         command.Parameters.Add("vehicleNo", OracleDbType.Varchar2).Value = normalizedVehicleNo;
         command.Parameters.Add("year", OracleDbType.Int32).Value = year;
         command.Parameters.Add("month", OracleDbType.Int32).Value = month;
-        //command.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
-        command.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
+        AddUserScopeParameters(command, user);
 
         var defaultYearMon = $"{year:D4}-{month:D2}";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -212,13 +237,18 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
                 authCmd.BindByName = true;
                 authCmd.Transaction = (OracleTransaction)transaction;
                 authCmd.CommandText = """
-                             SELECT a.VEHICLENO,
-                            a.VEHICLETYPE
-                        FROM   VDB_ALLCURALLO a
-                        WHERE  NVL(a.STATUS, '') <> 'DISPOSED'
+                    SELECT a.VEHICLENO,
+                           a.VEHICLETYPE
+                    FROM VDB_ALLCURALLO a
+                    WHERE NVL(a.STATUS, '') <> 'DISPOSED'
+                      AND (
+                          :isElevated = 1
+                          OR a.EXOFFSVCNO = :userId
+                          OR a.RC_APPR1_SVCNO = :userId
+                          OR a.RC_APPR2_SVCNO = :userId
+                      )
                     """;
-                //authCmd.Parameters.Add("isElevated", OracleDbType.Int32).Value = user.IsElevatedAccess ? 1 : 0;
-                authCmd.Parameters.Add("userId", OracleDbType.Varchar2).Value = user.UserId ?? string.Empty;
+                AddUserScopeParameters(authCmd, user);
 
                 await using var reader = await authCmd.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
@@ -330,11 +360,83 @@ public class ApproveMonthlySummaryRepository(IConfiguration configuration)
 
             await transaction.CommitAsync(cancellationToken);
         }
-        catch
+        catch (Exception ex)
         {
-            try { await transaction.RollbackAsync(cancellationToken); } catch { }
+            try
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+            }
+            catch (Exception rollbackEx)
+            {
+                throw new AggregateException("Approval failed and transaction rollback also failed.", ex, rollbackEx);
+            }
+
             throw;
         }
+    }
+
+    public async Task<List<SummaryHistoryVehicleMonthDto>> GetSummaryHistoryAsync(
+        CurrentUserDto user,
+        int? year,
+        int? month,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = connection.CreateCommand();
+        command.BindByName = true;
+        command.CommandText = """
+            WITH RankedApproved AS (
+                SELECT m.VEHICLENO,
+                       m.SUMMARY_YEAR,
+                       m.SUMMARY_MONTH,
+                       COALESCE(
+                           NULLIF(TRIM(m.YEARMON), ''),
+                           LPAD(TO_CHAR(m.SUMMARY_YEAR), 4, '0') || '-' || LPAD(TO_CHAR(m.SUMMARY_MONTH), 2, '0')
+                       ) AS LAST_APPROVED_SUMMARY_MONTH,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY m.VEHICLENO
+                           ORDER BY m.SUMMARY_YEAR DESC, m.SUMMARY_MONTH DESC, m.APPROVEDON DESC NULLS LAST
+                       ) AS RN
+                FROM RUN_MONTHLY_SUMMARY m
+                JOIN VDB_ALLCURALLO a
+                    ON a.VEHICLENO = m.VEHICLENO
+                WHERE UPPER(NVL(m.STATUS, '')) = 'APPROVED'
+                  AND NVL(a.STATUS, '') <> 'DISPOSED'
+                  AND (
+                      :isElevated = 1
+                      OR a.EXOFFSVCNO = :userId
+                      OR a.RC_APPR1_SVCNO = :userId
+                      OR a.RC_APPR2_SVCNO = :userId
+                  )
+            )
+            SELECT VEHICLENO,
+                   LAST_APPROVED_SUMMARY_MONTH
+            FROM RankedApproved
+            WHERE RN = 1
+              AND (:year IS NULL OR SUMMARY_YEAR = :year)
+              AND (:month IS NULL OR SUMMARY_MONTH = :month)
+            ORDER BY VEHICLENO
+            """;
+
+        AddUserScopeParameters(command, user);
+        command.Parameters.Add("year", OracleDbType.Int32).Value = year.HasValue ? year.Value : DBNull.Value;
+        command.Parameters.Add("month", OracleDbType.Int32).Value = month.HasValue ? month.Value : DBNull.Value;
+
+        var items = new List<SummaryHistoryVehicleMonthDto>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var vehicleNo = reader.GetString(0).Trim();
+            var yearMon = reader.IsDBNull(1)
+                ? (year.HasValue && month.HasValue ? $"{year.Value:D4}-{month.Value:D2}" : string.Empty)
+                : reader.GetString(1).Trim();
+
+            items.Add(new SummaryHistoryVehicleMonthDto(vehicleNo, yearMon));
+        }
+
+        return items;
     }
 
     private static MonthlySummaryItemDto MapMonthlySummaryItem(

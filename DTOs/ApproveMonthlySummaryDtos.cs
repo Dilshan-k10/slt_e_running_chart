@@ -7,7 +7,8 @@ public record CurrentUserDto(
     int? RoleId,
     string RoleName,
     string? Region,
-    bool IsElevatedAccess = false);
+    bool IsElevatedAccess = false,
+    string? ServiceNo = null);
 
 public record ApproveMonthlySummarySearchRequest(
     [Range(2000, 2100)] int? Year,
@@ -52,13 +53,25 @@ public record SaveMonthlySummaryApprovalRequest(
     [Range(1, 12)] int Month,
     [Required, MinLength(1)] List<MonthlySummaryApprovalDecisionDto> Decisions);
 
-public record MonthlySummaryHistoryDto(
-    int SummaryYear,
-    int SummaryMonth,
-    string YearMon,
-    int TotalRecords,
-    int ApprovedCount,
-    decimal TotalApprovedKmRun,
-    decimal TotalFuelConsumed,
-    DateTime? LastApprovedOn,
-    string? LastApprovedBy);
+public sealed record SummaryHistoryFilterRequest(
+    string? VehicleNo = null,
+    string? LastApprovedSummaryMonth = null,
+    int? Year = null,
+    string? Month = null);
+
+public sealed record SummaryHistoryItemDto(
+    string VehicleNo,
+    string LastApprovedSummaryMonth,
+    string? VehicleType,
+    int LastApprovedYear,
+    int LastApprovedMonth,
+    DateTime? ApprovedOn,
+    string? ApprovedBy);
+
+public sealed record SummaryHistoryResponseDto(
+    int TotalCount,
+    IReadOnlyList<SummaryHistoryItemDto> Items);
+
+public sealed record SummaryHistoryVehicleMonthDto(
+    string VehicleNo,
+    string LastApprovedSummaryMonth);

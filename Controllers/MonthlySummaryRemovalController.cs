@@ -23,7 +23,7 @@ public class MonthlySummaryRemovalController(MonthlySummaryRepository repository
     }
 
     [HttpPost]
-    public async Task<IActionResult> Search([FromBody] MonthlySummarySearchRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Search([FromBody] MonthlySummaryRemovalSearchRequest request, CancellationToken cancellationToken)
     {
         var userId = service.GetUserId(HttpContext);
         if (userId is null) return Unauthorized();

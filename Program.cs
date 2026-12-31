@@ -1,13 +1,9 @@
-using System.Security.Claims;
-using System.Text.Encodings.Web;
 using ERunningChart.Api.Authorization;
 using ERunningChart.Api.Extensions;
 using ERunningChart.Api.Models;
 using ERunningChart.Api.Repositories;
 using ERunningChart.Api.Services;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using slt_e_running_chart.Data;
 using slt_e_running_chart.Middleware;
 using slt_e_running_chart.Repositories;
@@ -24,7 +20,6 @@ if (builder.Environment.IsDevelopment())
 }
 
 const string frontendCorsPolicy = "Frontend";
-const string serviceUserScheme = "ServiceUser";
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
@@ -57,9 +52,6 @@ builder.Services.AddScoped<ReportService>();
 
 // Authentication & Authorization
 builder.Services.AddCookieSessionAuthentication();
-builder.Services.AddAuthentication()
-    .AddScheme<AuthenticationSchemeOptions, ServiceUserAuthenticationHandler>(serviceUserScheme, _ => { });
-
 builder.Services.AddRoleAuthorization();
 builder.Services.AddAuthorization();
 
@@ -134,35 +126,4 @@ app.Run();
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
-
-public sealed class ServiceUserAuthenticationHandler(
-    IOptionsMonitor<AuthenticationSchemeOptions> options,
-    ILoggerFactory logger,
-    UrlEncoder encoder,
-    ApproveMonthlySummaryService summaryService)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-{
-    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
-    {
-        var user = await summaryService.GetCurrentUserAsync(Context, Context.RequestAborted);
-        if (user is null)
-            return AuthenticateResult.Fail("Missing or inactive user.");
-
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, user.UserId),
-            new(ClaimTypes.Name, user.UserId),
-            new(ClaimTypes.Role, user.RoleName)
-        };
-
-        if (user.RoleId.HasValue)
-            claims.Add(new Claim("RoleId", user.RoleId.Value.ToString()));
-
-        var identity = new ClaimsIdentity(claims, Scheme.Name);
-        var principal = new ClaimsPrincipal(identity);
-        var ticket = new AuthenticationTicket(principal, Scheme.Name);
-
-        return AuthenticateResult.Success(ticket);
-    }
 }

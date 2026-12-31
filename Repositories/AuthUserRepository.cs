@@ -25,7 +25,7 @@ public sealed class AuthUserRepository(IConfiguration configuration)
                    u.IS_ACTIVE
             FROM ERUN_USERS u
             INNER JOIN ERUN_USER_ROLES r ON r.ROLE_ID = u.ROLE_ID
-            WHERE u.USERNAME = :USERNAME
+            WHERE UPPER(u.USERNAME) = UPPER(:username)
             """;
 
         await using var connection = new OracleConnection(connectionString);
