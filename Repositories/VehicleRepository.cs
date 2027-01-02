@@ -109,7 +109,69 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
         CancellationToken cancellationToken)
     {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
+        await using var command = CreateAssignedVehiclesCommand(connection, userId, isPrivilegedUser, search, out var where);
+
+        command.CommandText = "SELECT COUNT(*) FROM VDB_ALLCURALLO a " + where;
+        var totalItems = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
+
+        command.CommandText = $"""
+            {AssignedVehiclesSelectSql}
+            {where}
+            ORDER BY a.VEHICLENO ASC
+            OFFSET :offsetRows ROWS FETCH NEXT :pageSize ROWS ONLY
+            """;
+        command.Parameters.Add("offsetRows", OracleDbType.Int64).Value = ((long)page - 1) * pageSize;
+        command.Parameters.Add("pageSize", OracleDbType.Int32).Value = pageSize;
+
+        var items = await ReadAssignedVehiclesAsync(command, userId, isPrivilegedUser, cancellationToken);
+        return PagedResultDto<AssignedVehicleDto>.Create(items, page, pageSize, totalItems);
+    }
+
+    public async Task<IReadOnlyList<AssignedVehicleDto>> GetAllAssignedVehiclesAsync(
+        string userId,
+        bool isPrivilegedUser,
+        string? search,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var command = CreateAssignedVehiclesCommand(connection, userId, isPrivilegedUser, search, out var where);
+
+        command.CommandText = $"""
+            {AssignedVehiclesSelectSql}
+            {where}
+            ORDER BY a.VEHICLENO ASC
+            """;
+
+        return await ReadAssignedVehiclesAsync(command, userId, isPrivilegedUser, cancellationToken);
+    }
+
+    private const string AssignedVehiclesSelectSql = """
+        SELECT a.VEHICLENO,
+               a.VEHICLETYPE,
+               CASE
+                   WHEN EXISTS (SELECT 1 FROM VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
+                   WHEN EXISTS (SELECT 1 FROM VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
+                   WHEN EXISTS (SELECT 1 FROM VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
+                   WHEN UPPER(a.VEHICLETYPE) IN ('OWNED', 'HIRED', 'LEASED') THEN UPPER(a.VEHICLETYPE)
+                   ELSE 'OTHER'
+               END AS OWNERSHIP_TYPE,
+               a.CATEGORY,
+               a.COSTCENTRE,
+               a.RC_APPR1_SVCNO,
+               a.RC_APPR2_SVCNO,
+               a.EXOFFSVCNO,
+               a.LEVEL1_VIEWER
+        FROM VDB_ALLCURALLO a
+        """;
+
+    private static OracleCommand CreateAssignedVehiclesCommand(
+        OracleConnection connection,
+        string userId,
+        bool isPrivilegedUser,
+        string? search,
+        out string whereClause)
+    {
+        var command = connection.CreateCommand();
         command.BindByName = true;
 
         var where = new StringBuilder("""
@@ -131,33 +193,16 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
             command.Parameters.Add("search", OracleDbType.Varchar2).Value = $"%{search.Trim()}%";
         }
 
-        command.CommandText = "SELECT COUNT(*) FROM VDB_ALLCURALLO a " + where;
-        var totalItems = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
+        whereClause = where.ToString();
+        return command;
+    }
 
-        command.CommandText = $"""
-            SELECT a.VEHICLENO,
-                   a.VEHICLETYPE,
-                   CASE
-                       WHEN EXISTS (SELECT 1 FROM VDB_OWNEDVEHICLES o WHERE o.VEHICLENO = a.VEHICLENO) THEN 'OWNED'
-                       WHEN EXISTS (SELECT 1 FROM VDB_HIREDVEHICLES h WHERE h.VEHICLENO = a.VEHICLENO) THEN 'HIRED'
-                       WHEN EXISTS (SELECT 1 FROM VDB_LEASEDVEHICLES l WHERE l.VEHICLENO = a.VEHICLENO) THEN 'LEASED'
-                       WHEN UPPER(a.VEHICLETYPE) IN ('OWNED', 'HIRED', 'LEASED') THEN UPPER(a.VEHICLETYPE)
-                       ELSE 'OTHER'
-                   END AS OWNERSHIP_TYPE,
-                   a.CATEGORY,
-                   a.COSTCENTRE,
-                   a.RC_APPR1_SVCNO,
-                   a.RC_APPR2_SVCNO,
-                   a.EXOFFSVCNO,
-                   a.LEVEL1_VIEWER
-            FROM VDB_ALLCURALLO a
-            {where}
-            ORDER BY a.VEHICLENO ASC
-            OFFSET :offsetRows ROWS FETCH NEXT :pageSize ROWS ONLY
-            """;
-        command.Parameters.Add("offsetRows", OracleDbType.Int64).Value = ((long)page - 1) * pageSize;
-        command.Parameters.Add("pageSize", OracleDbType.Int32).Value = pageSize;
-
+    private static async Task<List<AssignedVehicleDto>> ReadAssignedVehiclesAsync(
+        OracleCommand command,
+        string userId,
+        bool isPrivilegedUser,
+        CancellationToken cancellationToken)
+    {
         var items = new List<AssignedVehicleDto>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
@@ -191,7 +236,7 @@ public sealed class VehicleRepository(OracleConnectionFactory connectionFactory)
                 rolesForVehicle));
         }
 
-        return PagedResultDto<AssignedVehicleDto>.Create(items, page, pageSize, totalItems);
+        return items;
     }
 
     public async Task<(bool Exists, bool HasAccess, bool CanApprove, VehicleDetailsDto? Details)> GetVehicleAccessAndDetailsAsync(
