@@ -41,6 +41,95 @@ public sealed partial class ReportService(
     [GeneratedRegex("[^A-Za-z0-9._-]", RegexOptions.CultureInvariant)]
     private static partial Regex UnsafeFileNamePattern();
 
+    public async Task<ViewRunningChartPageDto> GetViewRunningChartPageAsync(
+        HttpContext context,
+        string? search,
+        CancellationToken cancellationToken)
+    {
+        if (search?.Length > 50)
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, "Validation Failed",
+                "Query parameter 'search' cannot exceed 50 characters.");
+        }
+
+        var (userId, isPrivileged) = await userContextService.ResolveUserAsync(context, cancellationToken);
+        var vehicles = await vehicleRepository.GetAllAssignedVehiclesAsync(userId, isPrivileged, search, cancellationToken);
+
+        var today = DateTime.Today;
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+
+        return new ViewRunningChartPageDto(
+            UserId: userId,
+            ReportName: "Running_Chart.rdlc",
+            DataSetName: "RPT_RUNNING_CHART",
+            DefaultFromDate: monthStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DefaultToDate: today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DefaultFromDateDisplay: monthStart.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+            DefaultToDateDisplay: today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+            Vehicles: vehicles);
+    }
+
+    public async Task<ViewRunningChartResponseDto> GenerateViewRunningChartAsync(
+        HttpContext context,
+        ViewRunningChartRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var (userId, isPrivileged) = await userContextService.ResolveUserAsync(context, cancellationToken);
+        var normalizedVehicleNo = RequestValidationHelper.NormalizeVehicleNo(request.VehicleNo);
+        var fromDate = ParseFlexibleReportDate(request.FromDate, "fromDate");
+        var toDate = ParseFlexibleReportDate(request.ToDate, "toDate");
+
+        var loaded = await LoadRunningChartByDatesAsync(
+            userId,
+            isPrivileged,
+            normalizedVehicleNo,
+            fromDate,
+            toDate,
+            title: null,
+            search: null,
+            cancellationToken);
+
+        var viewType = string.IsNullOrWhiteSpace(request.ViewType) ? string.Empty : request.ViewType.Trim();
+        var isoFrom = fromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var isoTo = toDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        var viewerQueryUrl =
+            $"/api/reports/viewer?reportName={Uri.EscapeDataString("Running_Chart.rdlc")}" +
+            $"&dataSetName={Uri.EscapeDataString("RPT_RUNNING_CHART")}" +
+            $"&title={Uri.EscapeDataString(loaded.Parameters.Title)}" +
+            $"&viewtype={Uri.EscapeDataString(viewType)}";
+
+        var viewerDataQueryUrl =
+            $"/api/reports/viewer/data?reportName={Uri.EscapeDataString("Running_Chart.rdlc")}" +
+            $"&dataSetName={Uri.EscapeDataString("RPT_RUNNING_CHART")}" +
+            $"&vehicleNo={Uri.EscapeDataString(loaded.Vehicle.VehicleNo)}" +
+            $"&fromDate={isoFrom}&toDate={isoTo}" +
+            $"&title={Uri.EscapeDataString(loaded.Parameters.Title)}" +
+            $"&viewtype={Uri.EscapeDataString(viewType)}";
+
+        return new ViewRunningChartResponseDto(
+            UserId: userId,
+            Vehicle: loaded.Vehicle,
+            FromDate: isoFrom,
+            ToDate: isoTo,
+            HasRecords: loaded.Rows.Count > 0,
+            Parameters: loaded.Parameters,
+            Summary: loaded.Summary,
+            ReportViewer: new ReportViewerLaunchDto(
+                ReportName: "Running_Chart.rdlc",
+                DataSetName: "RPT_RUNNING_CHART",
+                Title: loaded.Parameters.Title,
+                ViewType: viewType,
+                OpenInNewWindow: true,
+                WindowTarget: "_blank",
+                ViewerShellEndpoint: "/api/reports/viewer",
+                ViewerDataEndpoint: "/api/reports/viewer/data",
+                ExportEndpoint: "/api/reports/viewer/export",
+                PrintEndpoint: "/api/reports/viewer/print",
+                ViewerQueryUrl: viewerQueryUrl,
+                ViewerDataQueryUrl: viewerDataQueryUrl));
+    }
+
     public async Task<ReportViewerShellDto> GetViewerShellAsync(
         HttpContext context,
         string? reportName,
@@ -391,6 +480,29 @@ public sealed partial class ReportService(
         var fromDate = RequestValidationHelper.ParseIsoDate(fromDateText, "fromDate");
         var toDate = RequestValidationHelper.ParseIsoDate(toDateText, "toDate");
 
+        var loaded = await LoadRunningChartByDatesAsync(
+            userId,
+            isPrivileged,
+            normalizedVehicleNo,
+            fromDate,
+            toDate,
+            title,
+            search,
+            cancellationToken);
+
+        return (loaded.Rows, loaded.Parameters, loaded.Summary);
+    }
+
+    private async Task<(VehicleDetailsDto Vehicle, IReadOnlyList<RunningChartReportRowDto> Rows, ReportParametersDto Parameters, ReportSummaryDto Summary)> LoadRunningChartByDatesAsync(
+        string userId,
+        bool isPrivileged,
+        string normalizedVehicleNo,
+        DateTime fromDate,
+        DateTime toDate,
+        string? title,
+        string? search,
+        CancellationToken cancellationToken)
+    {
         if (toDate < fromDate)
         {
             throw new ApiException(StatusCodes.Status400BadRequest, "Invalid Date Range",
@@ -445,7 +557,23 @@ public sealed partial class ReportService(
             TotalDrivingDuration: totalDuration,
             MatchedRecords: rows.Count);
 
-        return (rows, parameters, summary);
+        return (details, rows, parameters, summary);
+    }
+
+    private static DateTime ParseFlexibleReportDate(string? dateText, string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(dateText) || !DateTime.TryParseExact(
+            dateText.Trim(),
+            ["yyyy-MM-dd", "dd/MM/yyyy"],
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var parsed))
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, "Invalid Date",
+                $"Parameter '{parameterName}' must be in yyyy-MM-dd or dd/MM/yyyy format (e.g., 2026-12-01 or 01/12/2026).");
+        }
+
+        return parsed.Date;
     }
 
     private async Task<(FuelSlipReportRowDto Row, ReportParametersDto Parameters, ReportSummaryDto Summary)> LoadFuelSlipAsync(

@@ -191,3 +191,68 @@ public sealed record SummaryNotApprovedResponseDto(
     string Title,
     string FileName,
     PagedResultDto<SummaryNotApprovedRowDto> Report);
+
+/// <summary>
+/// Initial View Running Chart filter metadata matching GET /Reports/ViewRunningChart.aspx.
+/// </summary>
+public sealed record ViewRunningChartPageDto(
+    string UserId,
+    string ReportName,
+    string DataSetName,
+    string DefaultFromDate,
+    string DefaultToDate,
+    string DefaultFromDateDisplay,
+    string DefaultToDateDisplay,
+    IReadOnlyList<AssignedVehicleDto> Vehicles);
+
+/// <summary>
+/// Request payload for POST /api/reports/running-chart (View Running Chart generation).
+/// Accepts yyyy-MM-dd or dd/MM/yyyy dates.
+/// </summary>
+public sealed class ViewRunningChartRequestDto
+{
+    [Required(ErrorMessage = "VehicleNo is required.")]
+    [StringLength(20, ErrorMessage = "VehicleNo cannot exceed 20 characters.")]
+    public string VehicleNo { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "FromDate is required.")]
+    [StringLength(20, ErrorMessage = "FromDate cannot exceed 20 characters.")]
+    public string FromDate { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ToDate is required.")]
+    [StringLength(20, ErrorMessage = "ToDate cannot exceed 20 characters.")]
+    public string ToDate { get; set; } = string.Empty;
+
+    [StringLength(50, ErrorMessage = "ViewType cannot exceed 50 characters.")]
+    public string? ViewType { get; set; }
+}
+
+/// <summary>
+/// Report Viewer launch target metadata equivalent to ViewRunningChart.aspx window.open(...).
+/// </summary>
+public sealed record ReportViewerLaunchDto(
+    string ReportName,
+    string DataSetName,
+    string Title,
+    string ViewType,
+    bool OpenInNewWindow,
+    string WindowTarget,
+    string ViewerShellEndpoint,
+    string ViewerDataEndpoint,
+    string ExportEndpoint,
+    string PrintEndpoint,
+    string ViewerQueryUrl,
+    string ViewerDataQueryUrl);
+
+/// <summary>
+/// Response returned by POST /api/reports/running-chart with validated filters, summary, and Report Viewer launch URLs.
+/// </summary>
+public sealed record ViewRunningChartResponseDto(
+    string UserId,
+    VehicleDetailsDto Vehicle,
+    string FromDate,
+    string ToDate,
+    bool HasRecords,
+    ReportParametersDto Parameters,
+    ReportSummaryDto Summary,
+    ReportViewerLaunchDto ReportViewer);

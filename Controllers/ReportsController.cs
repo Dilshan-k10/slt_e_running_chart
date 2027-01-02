@@ -16,6 +16,42 @@ namespace slt_e_running_chart.Controllers;
 public sealed class ReportsController(ReportService reportService) : ControllerBase
 {
     /// <summary>
+    /// Returns initial View Running Chart filter controls (vehicles dropdown and default date range).
+    /// Replaces GET /Reports/ViewRunningChart.aspx.
+    /// </summary>
+    [HttpGet("running-chart")]
+    [ProducesResponseType<ViewRunningChartPageDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<ViewRunningChartPageDto>> GetViewRunningChartPage(
+        [FromQuery] string? search = null,
+        CancellationToken cancellationToken = default)
+    {
+        var page = await reportService.GetViewRunningChartPageAsync(HttpContext, search, cancellationToken);
+        return Ok(page);
+    }
+
+    /// <summary>
+    /// Validates filters, prepares summary metadata, and returns the Report Viewer launch parameters.
+    /// Replaces POST /Reports/ViewRunningChart.aspx.
+    /// </summary>
+    [HttpPost("running-chart")]
+    [ProducesResponseType<ViewRunningChartResponseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ViewRunningChartResponseDto>> GenerateViewRunningChart(
+        [FromBody] ViewRunningChartRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await reportService.GenerateViewRunningChartAsync(HttpContext, request, cancellationToken);
+        return Ok(response);
+    }
+
+    /// <summary>
     /// Returns initial Report Viewer shell metadata (replaces GET /Reports/ReportViewer.aspx).
     /// </summary>
     [HttpGet("viewer")]
